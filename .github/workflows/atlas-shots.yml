@@ -40,7 +40,9 @@ jobs:
             "invoice-2026-12.pdf",
             "عقد الإيجار.pdf",
             "meeting-notes.txt",
-            "budget-2027.csv"
+            "budget-2027.csv",
+            "ملف.txt",
+            "صور-2026.zip"
           )
           foreach ($n in $files) { Set-Content -Path (Join-Path $demo $n) -Value "demo file" -Encoding UTF8 }
           New-Item -ItemType Directory -Force "$demo\Photos" | Out-Null
@@ -155,31 +157,25 @@ jobs:
           ShotScreen "11-screen"
           Start-Sleep -Seconds 3
           Shot $h "12-sidebar-later"
-          # the Quick access page in each of the three layouts
-          foreach ($style in @("A","B","C")) {
-            Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Seconds 2
-            $env:ATLAS_QUICK_STYLE = $style
-            $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
-            Start-Sleep -Seconds 18
-            $q.Refresh()
-            $qh = $q.MainWindowHandle
-            Write-Host "style $style hwnd=$qh"
-            if ($qh -ne [IntPtr]::Zero) {
-              [W]::ShowWindow($qh, 3) | Out-Null
-              [W]::SetForegroundWindow($qh) | Out-Null
-              [W]::SetCursorPos(1250, 700) | Out-Null
-              Start-Sleep -Seconds 3
-              Shot $qh "20-page-$style"
-              ShotScreen "21-page-$style-screen"
-            }
-            Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Seconds 2
+          # the Quick access page: one layout now (the A/B/C exploration is gone from the code, so one shot)
+          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          Start-Sleep -Seconds 18
+          $q.Refresh()
+          $qh = $q.MainWindowHandle
+          Write-Host "quick hwnd=$qh"
+          if ($qh -ne [IntPtr]::Zero) {
+            [W]::ShowWindow($qh, 3) | Out-Null
+            [W]::SetForegroundWindow($qh) | Out-Null
+            [W]::SetCursorPos(1250, 700) | Out-Null
+            Start-Sleep -Seconds 3
+            Shot $qh "20-page"
+            ShotScreen "21-page-screen"
           }
           # the same page in Arabic: the language is a setting in the config folder
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
           Set-Content "C:\rfcfg\settings.toml" 'language = "ar"'
-          $env:ATLAS_QUICK_STYLE = "A"
           $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
           $q.Refresh()
