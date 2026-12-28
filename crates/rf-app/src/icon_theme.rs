@@ -42,6 +42,40 @@ fn themes_dir() -> Option<PathBuf> {
     crate::settings::app_dir().map(|d| d.join("icon-themes"))
 }
 
+/// The folder set Atlas ships. It is written into `icon-themes/Atlas` on the first run, so the program's own folder artwork is
+/// what a person sees without installing anything (Mohamed, 2026-12-29: "apply them as the program's folder icons"). A pack the
+/// user installs and picks still wins: this only fills a directory the resolver already looks in.
+const BUILT_IN_PACK: &str = "Atlas";
+static BUILT_IN: &[(&str, &[u8])] = &[
+    ("index.theme", include_bytes!("../assets/icon-themes/Atlas/index.theme")),
+    ("scalable/places/folder.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder.svg")),
+    ("scalable/places/user-desktop.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/user-desktop.svg")),
+    ("scalable/places/folder-downloads.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-downloads.svg")),
+    ("scalable/places/folder-documents.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-documents.svg")),
+    ("scalable/places/folder-pictures.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-pictures.svg")),
+    ("scalable/places/folder-music.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-music.svg")),
+    ("scalable/places/folder-video.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-video.svg")),
+    ("scalable/places/folder-favorites.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/places/folder-favorites.svg")),
+    ("scalable/mimetypes/application-zip.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/mimetypes/application-zip.svg")),
+];
+
+/// Put the shipped pack where the resolver looks for it. A file already there with the same bytes is left alone, so this is ten
+/// small reads at startup and nothing else.
+pub fn install_built_in_pack() {
+    let Some(root) = themes_dir() else { return };
+    let dir = root.join(BUILT_IN_PACK);
+    for (rel, bytes) in BUILT_IN {
+        let path = dir.join(rel);
+        if std::fs::read(&path).map(|have| have.as_slice() == *bytes).unwrap_or(false) {
+            continue;
+        }
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::write(&path, bytes);
+    }
+}
+
 /// Parsed packs are few and small; keep them instead of re-reading `index.theme` for every row.
 static THEME_CACHE: OnceLock<Mutex<HashMap<String, Option<(PathBuf, Theme)>>>> = OnceLock::new();
 /// Light/dark variant chosen for each selected pack and app appearance.
@@ -93,6 +127,8 @@ pub fn available_packs() -> Vec<String> {
     if let Some((_, packs)) = cache.as_ref() {
         return packs.clone();
     }
+    // (only when the list is read cold: the shipped pack is already on disk after the first run)
+    install_built_in_pack();
     let packs = available_packs_in(themes_dir());
     *cache = Some((None, packs.clone()));
     packs

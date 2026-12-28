@@ -311,6 +311,8 @@ pub fn effective_dock_font(s: &Settings) -> Option<String> {
 /// Rasterize the common pack icons before the next paint. A new pack (or a new light/dark variant)
 /// would otherwise make the first folder render parse every SVG on the UI thread.
 pub fn prewarm_icon_pack(cx: &mut App) {
+    // the pack Atlas ships goes into icon-themes/ before anything asks for it: the first window already draws it
+    crate::icon_theme::install_built_in_pack();
     let s = cx.global::<Settings>();
     if s.icon_theme != IconThemePref::Freedesktop || s.icon_theme_pack.is_empty() {
         return;
@@ -942,8 +944,9 @@ mod tests {
         // unknown/missing keys fall back to defaults
         let partial: Settings = toml::from_str("theme = \"dark\"").unwrap();
         assert_eq!(partial.theme, ThemePref::Dark);
-        // a settings file written before icon themes keeps the shell icons
-        assert_eq!(partial.icon_theme, super::IconThemePref::Windows);
+        // a settings file written before icon themes takes the pack Atlas ships, once (see `migrate`)
+        assert_eq!(partial.icon_theme, super::IconThemePref::Freedesktop);
+        assert_eq!(partial.icon_theme_pack, "Atlas");
         let legacy: Settings = toml::from_str("icon_theme = \"xp\"").unwrap();
         assert_eq!(legacy.icon_theme, super::IconThemePref::Legacy);
         assert!(partial.restore_session);

@@ -3134,8 +3134,10 @@ impl Default for Settings {
             smooth_scroll: true,
             show_scrollbar: true,
             scrollbar_always: false,
-            icon_theme: IconThemePref::Windows,
-            icon_theme_pack: String::new(),
+            // the folder set Atlas ships, written into icon-themes/ on the first run (rf-app's icon_theme.rs); a pack the user
+            // installs and picks still wins
+            icon_theme: IconThemePref::Freedesktop,
+            icon_theme_pack: "Atlas".to_string(),
             animations: AnimPref::System,
             selection_fade_ms: default_selection_fade_ms(),
             folder_animations: FolderAnimPref::Off,
@@ -4079,6 +4081,13 @@ impl Settings {
 
     /// Brings settings written by older versions up to date.
     pub fn migrate(&mut self) {
+        // The folder set Atlas ships became the program's own artwork (Mohamed, 2026-12-29): a file written while the shell's icons
+        // were the only default says "windows" with no pack, which is the old default and not a choice, so it moves to the shipped
+        // pack once. A pack the user installed and picked is kept as it is.
+        if self.icon_theme == IconThemePref::Windows && self.icon_theme_pack.is_empty() {
+            self.icon_theme = IconThemePref::Freedesktop;
+            self.icon_theme_pack = "Atlas".to_string();
+        }
         // older files: "restore_session = false" means "start with a new tab"
         if !self.restore_session && self.startup == StartupPref::Continue {
             self.startup = StartupPref::NewTab;
