@@ -410,7 +410,8 @@ pub(crate) fn found_mark<E: Styled + ParentElement>(title: &str, p: &Palette, ro
             Animation::new(std::time::Duration::from_millis(FIND_PULSE_MS * FIND_PULSES as u64)),
             move |el, t| {
                 let o = pulse_opacity(t);
-                el.bg(accent.opacity(o)).border_1().border_color(accent.opacity((o * 2.5).min(1.0)))
+                // (the wash alone marks the row a find landed on: a frame drew a second edge around the same shape)
+                el.bg(accent.opacity(o))
             },
         )
         .into_any_element()
@@ -1459,8 +1460,8 @@ fn key_link(p: &Palette, title: &str, link: crate::settings_keys::Link) -> AnyEl
         .px_2()
         .py_0p5()
         .rounded(px(4.))
-        .border_1()
-        .border_color(p.border)
+        // (a key is marked by the quiet fill, as every chip in the program is: the hairline was a frame with nothing to say)
+        .bg(p.hover)
         .text_xs()
         .text_color(if link.own { p.accent } else { p.text_secondary })
         .cursor_pointer()
@@ -2607,7 +2608,7 @@ fn page_pills(p: &Palette, at: Place) -> AnyElement {
                 .text_sm()
                 .cursor_pointer()
                 .when(on, |d| d.bg(p.selection).text_color(p.text))
-                .when(!on, |d| d.border_1().border_color(p.border).text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+                .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
                 .on_click(move |_, window, cx| {
                     open_place(Place::sub(sub), cx);
                     window.refresh();
@@ -2641,11 +2642,11 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
         .px_3()
         .py_1()
         .rounded(px(4.))
-        .border_1()
-        .border_color(if warn { p.danger } else { p.border })
+        .bg(p.hover)
         .text_sm()
         .cursor_pointer()
-        .text_color(if waiting { p.accent } else { p.text })
+        // (no frame: the fill is the chip, and a shortcut that clashes says it in the ink and in the line under it)
+        .text_color(if warn { p.danger } else if waiting { p.accent } else { p.text })
         .hover(|d| d.bg(p.pressed))
         .when(waiting, |d| d.bg(p.selection))
         .child(shown)
@@ -2660,8 +2661,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
         .px_3()
         .py_1()
         .rounded(px(4.))
-        .border_1()
-        .border_color(p.border)
+        .bg(p.hover)
         .text_sm()
         .text_color(if moved { p.text } else { p.text_tertiary })
         .when(moved, |d| {
@@ -2911,8 +2911,9 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
             .px_3()
             .py_2p5()
             .rounded(theme::RADIUS)
-            .border_1()
-            .border_color(if selected { pp.accent } else { pp.border })
+            // (a tile is a card: the fill is the step off the page and the chosen one takes the ink's wash. The hairline drew a second
+            // edge around the same shape, and an unchosen tile had nothing at all behind its words)
+            .bg(pp.hover)
             .when(selected, |d| d.bg(pp.accent.opacity(0.14)))
             .child(
                 v_flex()
@@ -2944,7 +2945,7 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
         }
         tiles.push(
             tile(id, icon, run_mode_name(m), line, selected)
-                .when(!selected, |d| d.cursor_pointer().hover(move |st| st.bg(pp.accent.opacity(0.06))))
+                .when(!selected, |d| d.cursor_pointer().hover(move |st| st.bg(pp.pressed)))
                 .on_click(move |_, window, cx| {
                     if !selected {
                         choose_run_mode(m, facts, guard.clone(), window, cx);
@@ -3893,8 +3894,6 @@ fn hidden_drives_card(p: &Palette, s: &Settings) -> AnyElement {
                 .gap_1p5()
                 .items_center()
                 .rounded(theme::RADIUS_SM)
-                .border_1()
-                .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
                 .text_sm()
                 .when(off || forced, |d| d.text_color(p.text_secondary))
@@ -3943,8 +3942,6 @@ fn more_hidden_row(p: &Palette, bar_hidden: &[String]) -> AnyElement {
                 .gap_1p5()
                 .items_center()
                 .rounded(theme::RADIUS_SM)
-                .border_1()
-                .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
                 .text_sm()
                 .when(off, |d| d.text_color(p.text_secondary))
@@ -3995,8 +3992,6 @@ fn hidden_commands_card(p: &Palette, s: &Settings) -> AnyElement {
                 .gap_1p5()
                 .items_center()
                 .rounded(theme::RADIUS_SM)
-                .border_1()
-                .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
                 .text_sm()
                 .when(off, |d| d.text_color(p.text_secondary))
@@ -4040,8 +4035,6 @@ fn hidden_places_card(p: &Palette, s: &Settings) -> AnyElement {
                 .gap_1p5()
                 .items_center()
                 .rounded(theme::RADIUS_SM)
-                .border_1()
-                .border_color(p.accent)
                 .bg(p.hover)
                 .text_sm()
                 .text_color(p.text_secondary)
@@ -4202,8 +4195,6 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
                     .size(px(THUMB))
                     .rounded_full()
                     .bg(p.card_bg)
-                    .border_1()
-                    .border_color(p.border)
                     .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.text_secondary)),
             ),
         )
@@ -4822,8 +4813,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     .items_center()
                     .p_1()
                     .rounded(theme::RADIUS_SM)
-                    .border_1()
-                    .border_color(if selected { pp.accent } else { transparent_black() })
+                    // (chosen: the ladder's quiet fill. The ring it used to draw was a focus ring by another name)
+                    .when(selected, |d| d.bg(pp.selection))
                     .hover(|s| s.bg(pp.pressed))
                     .child(
                         div()
@@ -7017,8 +7008,7 @@ fn shortcut_grid(p: &Palette, entries: Vec<(&'static str, &'static str, String)>
                                 .px_2()
                                 .py_0p5()
                                 .rounded(px(4.))
-                                .border_1()
-                                .border_color(p.border)
+                                .bg(p.hover)
                                 .text_xs()
                                 .text_color(if clash.is_some() && !waiting {
                                     p.danger
@@ -7027,7 +7017,7 @@ fn shortcut_grid(p: &Palette, entries: Vec<(&'static str, &'static str, String)>
                                 } else {
                                     p.text_secondary
                                 })
-                                .when(clash.is_some() && !waiting, |d| d.border_color(p.danger))
+                                .when(clash.is_some() && !waiting, |d| d.text_color(p.danger))
                                 .child(shown),
                         )
                         .when_some(clash.filter(|_| !waiting), |d, tip| {
@@ -7184,11 +7174,10 @@ fn usb_hotkey_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
         .px_3()
         .py_1()
         .rounded(px(4.))
-        .border_1()
-        .border_color(if usb_warn { p.danger } else { p.border })
+        .bg(p.hover)
         .text_sm()
         .cursor_pointer()
-        .text_color(if usb_waiting { p.accent } else { p.text })
+        .text_color(if usb_warn { p.danger } else if usb_waiting { p.accent } else { p.text })
         .hover(|d| d.bg(p.pressed))
         .when(usb_waiting, |d| d.bg(p.selection))
         .child(usb_shown)
@@ -9170,7 +9159,6 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
     shell(p)
         .relative()
         .overflow_hidden()
-        .when(matches!(state, State::Ready(_)), |d| d.border_color(tint.opacity(0.6)))
         .children(layer)
         .child(card_body(p, icon, t!("Güncellemeler").into(), Some(text.into()), Some(control)))
         .into_any_element()

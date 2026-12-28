@@ -9661,10 +9661,11 @@ impl Workspace {
 
     /// Command bar above the file list (Files' toolbar): create, clipboard and item commands on
     /// the left; sort, view and the preview pane on the right.
-    /// The line under and over the command bar: with the Windows look in light, Explorer's own grey (`DDE2E6`), else the divider.
-    /// The bookmarks bar's line is the same.
-    pub(super) fn bar_border(&self, p: &Palette, windows_theme: bool) -> Hsla {
-        if !windows_theme || p.dark || self.glass_shown || theme::light_explorer_uses_material() { p.divider } else { gpui::rgb(0xDDE2E6).into() }
+    /// The line under and over the command bar: the theme's divider, in every look. The bookmarks bar's line is the same.
+    pub(super) fn bar_border(&self, p: &Palette, _windows_theme: bool) -> Hsla {
+        // (one ladder: the light Windows look used to paint Explorer's own `DDE2E6` here, a grey of this file's rather than the
+        // theme's. Mohamed, 2026-12-28: the program wears one scale.)
+        p.divider
     }
 
     fn render_commandbar(&mut self, p: &Palette, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -11362,11 +11363,7 @@ impl Workspace {
         // are bare dividers with nothing to click on: there every section stays open
         let folded_keys = cx.global::<crate::settings::Settings>().sidebar_folded.clone();
         let folded = |k: &str| !rail && folded_keys.iter().any(|f| f == k);
-        let section_divider = if p.dark || self.glass_shown || theme::light_explorer_uses_material() {
-            p.divider
-        } else {
-            gpui::rgb(0xD1D1D1).into()
-        };
+        let section_divider = p.divider;
         let colors = scroll::classic(p.dark);
         let bar_id = if rail { "sidebar-scrollbar-rail" } else { "sidebar-scrollbar" };
         let sidebar_scroll = self.side_tree.scroll_handle().clone();
@@ -13217,43 +13214,19 @@ struct InactiveTabPaint {
 }
 
 /// Shared visual treatment for inactive tabs across the top strip and the vertical column (issue 5765).
-/// Explicit `Hsla::a` values are used because `Hsla::opacity` multiplies the palette's already low alpha.
-fn inactive_tab_paint(p: &Palette, style: InactiveTabStyle, black: bool, show_divider: bool) -> InactiveTabPaint {
+/// Every step comes from the theme's ladder: a divider is `p.divider`, a frame is `p.border`, a fill is `p.selection`, the pointer's
+/// fill is `p.hover`. (This function used to carry a scale of its own - five hand-written alphas beside the theme's.)
+fn inactive_tab_paint(p: &Palette, style: InactiveTabStyle, _black: bool, show_divider: bool) -> InactiveTabPaint {
     match style {
         InactiveTabStyle::Off => InactiveTabPaint { bg: None, border: None, hover_bg: p.hover, divider: None },
-        InactiveTabStyle::Dividers | InactiveTabStyle::ThickDividers => {
-            let thick = style == InactiveTabStyle::ThickDividers;
-            let min_a = if thick {
-                if p.dark { 0.26 } else { 0.22 }
-            } else if p.dark {
-                0.24
-            } else {
-                0.20
-            };
-            InactiveTabPaint {
-                bg: None,
-                border: None,
-                hover_bg: p.hover,
-                divider: show_divider.then_some((if thick { 2. } else { 1. }, Hsla { a: p.divider.a.max(min_a), ..p.divider })),
-            }
-        }
-        InactiveTabStyle::Outlines => InactiveTabPaint {
-            bg: Some(Hsla { a: if p.dark { 0.03 } else { 0.025 }, ..p.hover }),
-            border: Some(Hsla { a: p.border.a.max(if p.dark { 0.18 } else { 0.16 }), ..p.border }),
+        InactiveTabStyle::Dividers | InactiveTabStyle::ThickDividers => InactiveTabPaint {
+            bg: None,
+            border: None,
             hover_bg: p.hover,
-            divider: None,
+            divider: show_divider.then_some((if style == InactiveTabStyle::ThickDividers { 2. } else { 1. }, p.divider)),
         },
-        InactiveTabStyle::Pills => {
-            let bg = if black {
-                Hsla { a: 0.045, ..p.text }
-            } else if p.dark {
-                Hsla { h: 0., s: 0., l: 0., a: 0.24 }
-            } else {
-                Hsla { h: 0., s: 0., l: 0., a: 0.055 }
-            };
-            let hover_bg = if p.dark { p.hover } else { Hsla { h: 0., s: 0., l: 0., a: 0.095 } };
-            InactiveTabPaint { bg: Some(bg), border: None, hover_bg, divider: None }
-        }
+        InactiveTabStyle::Outlines => InactiveTabPaint { bg: None, border: Some(p.border), hover_bg: p.hover, divider: None },
+        InactiveTabStyle::Pills => InactiveTabPaint { bg: Some(p.selection), border: None, hover_bg: p.pressed, divider: None },
     }
 }
 
