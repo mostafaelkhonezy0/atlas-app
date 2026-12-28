@@ -217,9 +217,11 @@ impl Palette {
     }
 
     pub fn dark() -> Self {
-        // Atlas dark: opaque tokens, no transparency, no blur, no shadow. The accent is the same blue as in the light
-        // theme (#0a2fc8) and the text on it is white - no lifted variant (reference file, 2026-12-28).
-        let accent = system_accent().map(|a| a.base()).unwrap_or(0x0A2FC8);
+        // Atlas dark: opaque tokens, no transparency, no blur, no shadow. The accent is lifted from the light theme's
+        // #0a2fc8 to #3d61f5: the same hue and saturation, lighter, so the fill reads against the dark page and the white
+        // ink on it still clears 4.5:1 (Mohamed, 2026-12-28: "make the blue in dark mode a lighter shade for contrast").
+        // White on #3d61f5 is 4.97:1; #3d61f5 on the page #16161a is 3.63:1, on the card #1b1e1d 3.38:1.
+        let accent = system_accent().map(|a| a.base()).unwrap_or(0x3D61F5);
         Self {
             dark: true,
             window_bg: hex(0x16161A),
@@ -243,8 +245,9 @@ impl Palette {
             text_secondary: hex(0xB6B2AC),
             text_tertiary: hex(0x8A8680),
             accent: hex(accent),
-            // dark text on the lifted accent fill
-            accent_text: hex(0x1B1A1F),
+            // white on the accent, as in the light theme: the dark ink this used to carry was for the old lifted fill and
+            // sat at 1.86:1 on #0a2fc8. White on #3d61f5 is 4.97:1.
+            accent_text: hex(0xFFFFFF),
             hover: hex(0x26262C),
             pressed: hex(0x2E2E35),
             selection: hex(0x2A2A31),
