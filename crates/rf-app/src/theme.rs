@@ -150,7 +150,9 @@ impl Palette {
     // selection is a quiet neutral fill plus an accent pill (see `selection_pill`), and the
     // accent is the user's own Windows accent color.
     pub fn light() -> Self {
-        let accent = system_accent().map(|a| a.dark1()).unwrap_or(0x005FB8);
+        // no colour of our own (Mohamed, 2026-12-28: "remove our blue identity"): the accent is the theme's ink, and the mark on it
+        // is the theme's page. Status colours (red for danger, green and amber for state) are not this token and stay.
+        let accent = 0x000000;
         Self {
             dark: false,
             window_bg: hex(0xF3F3F3),
@@ -221,7 +223,7 @@ impl Palette {
         // #0a2fc8 to #3d61f5: the same hue and saturation, lighter, so the fill reads against the dark page and the white
         // ink on it still clears 4.5:1 (Mohamed, 2026-12-28: "make the blue in dark mode a lighter shade for contrast").
         // White on #3d61f5 is 4.97:1; #3d61f5 on the page #16161a is 3.63:1, on the card #1b1e1d 3.38:1.
-        let accent = system_accent().map(|a| a.base()).unwrap_or(0x3D61F5);
+        let accent = 0xFFFFFF;
         Self {
             dark: true,
             window_bg: hex(0x16161A),
@@ -245,9 +247,8 @@ impl Palette {
             text_secondary: hex(0xB6B2AC),
             text_tertiary: hex(0x8A8680),
             accent: hex(accent),
-            // white on the accent, as in the light theme: the dark ink this used to carry was for the old lifted fill and
-            // sat at 1.86:1 on #0a2fc8. White on #3d61f5 is 4.97:1.
-            accent_text: hex(0xFFFFFF),
+            // the ink of the dark theme on the white accent: 15.85:1 on the page, 17.6:1 on white
+            accent_text: hex(0x16161A),
             hover: hex(0x2A2A30),
             pressed: hex(0x33333A),
             selection: hex(0x2A2A31),
