@@ -141,13 +141,14 @@ fn icon_id(name: &str, what: &str) -> SharedString {
 /// The icon of a state, its colour and its text. `tick`: an item that is simply up to date has its grey tick too.
 fn state_look(status: &SyncStatus, tick: bool, p: &Palette) -> Option<(L, Hsla, &'static str)> {
     // (Explorer's own colours: with a red accent colour, an accent coloured "Syncing" reads as an error)
-    let (green, blue): (Hsla, Hsla) = (gpui::rgb(0x2EA043).into(), gpui::rgb(0x0A84FF).into());
+    // no blue of ours (Mohamed, 2026-12-28): a plain state reads in the quiet ink, and only an error takes the danger red
+    let (green, busy): (Hsla, Hsla) = (gpui::rgb(0x2EA043).into(), p.text_secondary);
     match status.state? {
-        SyncState::OnlineOnly => Some((L::Cloud, blue, t!("Yalnızca çevrimiçi"))),
+        SyncState::OnlineOnly => Some((L::Cloud, busy, t!("Yalnızca çevrimiçi"))),
         SyncState::AlwaysHere => Some((L::CircleCheck, green, t!("Her zaman bu cihazda"))),
         SyncState::Available => tick.then(|| (L::CircleCheck, p.text_tertiary, t!("Bu cihazda kullanılabilir"))),
-        SyncState::Pending => Some((L::RefreshCw, blue, t!("Eşitleme bekliyor"))),
-        SyncState::Syncing => Some((L::RefreshCw, blue, t!("Eşitleniyor"))),
+        SyncState::Pending => Some((L::RefreshCw, busy, t!("Eşitleme bekliyor"))),
+        SyncState::Syncing => Some((L::RefreshCw, busy, t!("Eşitleniyor"))),
         SyncState::Error => Some((L::CircleX, p.danger, t!("Eşitleme hatası"))),
         SyncState::Warning => Some((L::TriangleAlert, gpui::rgb(0xFF9F0A).into(), t!("Eşitleme uyarısı"))),
         // (OneDrive marks these with an icon of its own)

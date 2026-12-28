@@ -230,9 +230,10 @@ fn screen(p: &Palette) -> gpui::Div {
 /// Theme: a window in each look; "Same as Windows" half light, half dark.
 pub(crate) fn theme_preview(p: &Palette, v: View, theme: crate::settings::ThemePref) -> AnyElement {
     use crate::settings::ThemePref;
-    let light: Hsla = rgb(0xF3F3F3).into();
-    let dark: Hsla = rgb(0x202020).into();
-    let black: Hsla = rgb(0x000000).into();
+    // the three ladders the program actually wears, not three greys of this file's own (Mohamed, 2026-12-28: one scale)
+    let light: Hsla = crate::theme::Palette::light().window_bg;
+    let dark: Hsla = crate::theme::Palette::dark().window_bg;
+    let black: Hsla = crate::theme::Palette::black().window_bg;
     let window = |bg: Hsla, text: Hsla| {
         div()
             .relative()
