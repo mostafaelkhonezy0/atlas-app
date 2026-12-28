@@ -43,7 +43,10 @@ pub fn display_text(text: &str) -> String {
     if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
         return text.to_owned();
     }
-    if first_strong_is_rtl(text) {
+    // A name that begins right to left is held as one right-to-left unit only in a window that reads right to left. In an English
+    // window the paragraph runs left to right and the name stays in it; wrapped, the extension moved to the far left, away from the
+    // name it belongs to ("xlsx. تقرير المبيعات - ديسمبر"). The Arabic window is unchanged. (Mohamed, 2026-12-28)
+    if crate::i18n::active().is_rtl() && first_strong_is_rtl(text) {
         format!("\u{2067}{text}\u{2069}")
     } else {
         text.to_owned()
@@ -56,7 +59,7 @@ pub fn display_text(text: &str) -> String {
 pub fn edit_text(name: &str) -> (String, usize) {
     // The box always adds its own pair around a right-to-left name, even when the name carries a pair of its own:
     // that is what lets strip_edit_marks take out exactly the pair added here and leave the name's own marks alone.
-    if first_strong_is_rtl(name) {
+    if crate::i18n::active().is_rtl() && first_strong_is_rtl(name) {
         (format!("\u{2067}{name}\u{2069}"), '\u{2067}'.len_utf8())
     } else {
         (name.to_owned(), 0)
