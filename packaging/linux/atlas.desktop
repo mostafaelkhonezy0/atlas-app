@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=atlas
+Comment=File manager that never waits on the disk
+Exec=/usr/bin/atlas %U
+Icon=atlas
+Terminal=false
+Categories=GNOME;GTK;Utility;FileManager;
+MimeType=inode/directory;
+Keywords=file;manager;explorer;files;
+StartupNotify=true
+StartupWMClass=com.atlas.linux

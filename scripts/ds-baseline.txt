@@ -1,0 +1,10 @@
+button 0
+icon_button 1
+row 4
+card 7
+badge 0
+progress 0
+context_menu 0
+search_field 0
+tabs 0
+switch 0

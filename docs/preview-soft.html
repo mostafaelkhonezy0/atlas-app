@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — soft preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#BD473B; --primary-hover:#A63E34; --primary-pressed:#90362D;
+  --primary-subtle:#FAF0EF; --primary-border:#E1ACA7; --on-primary:#FFFFFF;
+  --bg:#FAF9F8; --surface:#FFFFFF; --surface-2:#F2F1EF;
+  --border:#E3E1DE; --border-strong:#C9C6C1;
+  --text:#1B1A1F; --text-secondary:#5F5C57; --text-disabled:#A8A49E;
+  --success:#2E7D4F; --error:#C0392B;
+  --hairline:1px solid var(--border);
+  --font:"IBM Plex Sans","IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+
+  /* softness scale: distance, blur, alpha. Near, low, never spread. */
+  --soft-1:none;
+  --soft-2:none;
+  --soft-3:none;
+
+  /* motion system */
+  --dur-fast:140ms; --dur-normal:220ms; --dur-slow:320ms;
+  --ease-standard:cubic-bezier(.2,0,0,1);
+  --ease-enter:cubic-bezier(.22,.61,.36,1);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 28px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px}
+h2{font-size:17px;font-weight:600;margin:40px 0 4px}
+h3{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em}
+p.lead{color:var(--text-secondary);margin:0 0 8px;max-width:760px}
+p.note{color:var(--text-secondary);font-size:12px;margin:8px 0 0;max-width:760px}
+.badge{display:inline-block;padding:2px 8px;border-radius:9999px;background:var(--primary-subtle);color:var(--primary-pressed);font-size:11px;font-weight:600}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.panel{background:var(--surface);border-radius:12px;padding:18px;border:1px solid var(--border)}
+.panel.soft{border:0;border:var(--hairline)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tag-old,.tag-new{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px}
+.tag-old{background:var(--surface-2);color:var(--text-secondary)}
+.tag-new{background:var(--primary);color:var(--on-primary)}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* surfaces */
+.card{background:var(--surface);border-radius:8px;padding:14px}
+.card.outline{border:1px solid var(--border)}
+.card.shadow{border:var(--hairline)}
+.menu{background:var(--surface);border-radius:8px;padding:6px;width:230px}
+.menu.outline{border:1px solid var(--border)}
+.menu.shadow{border:var(--hairline)}
+.menu .item{padding:6px 10px;border-radius:6px;display:flex;gap:8px;align-items:center}
+.menu .item:hover{background:var(--surface-2)}
+.menu .sep{height:1px;background:var(--border);margin:6px 4px}
+.toast{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px;background:var(--surface);border-radius:8px}
+.toast.outline{border:1px solid var(--border)}
+.toast.shadow{border:var(--hairline)}
+.toast .ico{width:18px;height:18px;flex:0 0 auto;margin-top:1px;color:var(--primary);font-weight:700}
+.toast b{display:block;font-size:13px;font-weight:600}
+.toast span{color:var(--text-secondary);font-size:12px}
+.toast.success .ico{color:var(--success)} .toast.error .ico{color:var(--error)}
+
+/* controls: rounded vs pill */
+.btn{height:32px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;
+  background:var(--primary);color:var(--on-primary);border:0;cursor:pointer;transition:background var(--dur-fast) var(--ease-standard)}
+.btn.rect{border-radius:6px}
+.btn{height:34px;padding:0 18px}
+.btn.pill{border-radius:9999px}
+.btn.quiet{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.quiet:hover{background:var(--surface-2)}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;font-size:12px;background:var(--surface-2);color:var(--text)}
+.chip.rect{border-radius:6px}
+.chip.pill{border-radius:9999px}
+.search{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:var(--surface);border:1px solid var(--border);width:260px;color:var(--text-secondary)}
+.search.rect{border-radius:6px}
+.search.pill{border-radius:9999px}
+.tabs{display:flex;gap:4px}
+.tab{height:30px;padding:0 12px;display:flex;align-items:center;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;background:transparent;border:0;font-family:inherit}
+.tab.rect{border-radius:6px}
+.tab.pill{border-radius:9999px}
+.tab[aria-selected="true"]{background:var(--primary-subtle);color:var(--primary-pressed);font-weight:600}
+
+/* softness scale specimens */
+.scale{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:12px}
+.spec{background:var(--surface);border-radius:10px;padding:18px;height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.spec code{font-size:11px;color:var(--text-secondary);font-family:ui-monospace,monospace}
+.s1{border:var(--hairline)} .s2{border:var(--hairline)} .s3{border:var(--hairline)}
+
+/* motion */
+.motion{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:12px}
+.mbox{background:var(--surface);border-radius:10px;padding:16px;border:var(--hairline)}
+.track{position:relative;height:34px;margin-top:12px;background:var(--surface-2);border-radius:8px}
+.dot{position:absolute;top:7px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--primary)}
+.mbox.play .d1{animation:slide var(--dur-fast) var(--ease-enter) forwards}
+.mbox.play .d2{animation:slide var(--dur-normal) var(--ease-enter) forwards}
+.mbox.play .d3{animation:slide var(--dur-slow) var(--spring) forwards}
+@keyframes slide{to{left:calc(100% - 26px)}}
+.curve{font-family:ui-monospace,monospace;font-size:11px;color:var(--text-secondary);margin-top:6px}
+
+/* toggle with overshoot */
+.switch{display:flex;align-items:center;gap:12px;margin-top:10px}
+.tg{position:relative;width:56px;height:30px;border-radius:9999px;background:#B9B6B0;border:0;cursor:pointer;padding:0;
+  transition:background var(--dur-fast) var(--ease-standard)}
+.tg[aria-checked="true"]{background:var(--primary)}
+.tg .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  ;
+  transition:left var(--dur-normal) var(--spring), width var(--dur-fast) var(--ease-standard)}
+.tg[aria-checked="true"] .knob{left:29px}
+.tg:active .knob{width:29px}
+.tg[aria-checked="true"]:active .knob{left:24px}
+@media (prefers-reduced-motion: reduce){ .tg .knob,.tg{transition:none} .mbox.play .dot{animation:none;left:calc(100% - 26px)} }
+
+
+/* window mockups */
+.win{background:var(--bg);border-radius:12px;padding:0;overflow:hidden}
+.win.soft{border:var(--hairline)}
+.win-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);font-size:12px}
+.win.soft .win-bar{border:var(--hairline)}
+.dots{width:26px;height:8px;border-radius:9999px;background:var(--surface-2);display:inline-block}
+.win-body{display:grid;grid-template-columns:150px 1fr;min-height:290px}
+.sb{background:var(--surface-2);padding:10px 8px;border-right:1px solid var(--border)}
+.sb.soft{border-right:0;border:var(--hairline)}
+.sb-title{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);padding:8px 8px 4px}
+.sb-row{padding:5px 8px;border-radius:6px;font-size:12px;color:var(--text)}
+.sb.soft .sb-row{border-radius:9999px}
+.sb-row.on{background:var(--primary-subtle);color:var(--primary-pressed);font-weight:600}
+.main{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.tb{display:flex;gap:6px;align-items:center}
+.tb-btn{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:11px}
+.tb-btn.pill{border-radius:9999px;border:0;border:var(--hairline)}
+.tb-path{flex:1;height:26px;display:flex;align-items:center;padding:0 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text-secondary)}
+.tb-path.pill{border-radius:9999px;border:0;border:var(--hairline)}
+.tabs{display:flex;gap:4px}
+.tab{height:26px;padding:0 12px;display:flex;align-items:center;font-size:11px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.tab.pill{border-radius:9999px;border:0;border:var(--hairline)}
+.tab.on{background:var(--primary-subtle);color:var(--primary-pressed);font-weight:600}
+.list{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px;font-size:11px}
+.list.soft{border:0;border:var(--hairline)}
+.lrow{display:grid;grid-template-columns:1fr 60px 56px;gap:6px;padding:5px 8px;border-radius:6px}
+.lrow.pill{border-radius:9999px}
+.lrow.head{color:var(--text-secondary);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.lrow.sel{background:var(--primary-subtle);color:var(--primary-pressed);font-weight:600}
+
+
+.tg.sm{width:44px;height:24px}
+.tg.sm .knob{top:3px;left:3px;width:18px;height:18px}
+.tg.sm[aria-checked="true"] .knob{left:23px}
+.tg.sm:active .knob{width:22px}
+.tg.sm[aria-checked="true"]:active .knob{left:19px}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-secondary);font-size:12px;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Preview only — nothing here is in the app yet</span>
+  <h1 style="margin-top:10px">Soft surfaces, a motion scale, and pills</h1>
+  <p class="lead">Three ideas on one page: a near shadow in place of the outline, a softness scale so every
+  surface takes the shadow it deserves, a single light outline on every surface, a motion system with one set of durations and curves, and
+  pills for the controls. Left is what Atlas does today, right is the proposal.</p>
+
+  <h2>1. One light outline, no shadow</h2>
+  <p class="note">The near shadow was tried and rejected: no shadow anywhere. Every surface separates with the same 1 px line in the same colour, light enough to sit back — cards, menus, toasts, panels, inputs.
+  <div class="compare">
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Today</h3><span class="tag-old">today · mixed weights</span></div>
+      <div class="stack">
+        <div class="card outline" style="border-color:#C9C6C1">
+          <b>Invoices 2026</b>
+          <div style="color:var(--text-secondary);font-size:12px">24 files · 3.4 MB</div>
+        </div>
+        <div class="menu outline" style="border-color:#C9C6C1">
+          <div class="item">Open</div><div class="item">Open in new tab</div>
+          <div class="sep"></div><div class="item">Rename</div><div class="item">Delete</div>
+        </div>
+        <div class="toast outline" style="border-color:#C9C6C1"><div class="ico">&#10003;</div><div><b>Moved 12 files</b><span>Into “Invoices 2026”. Ctrl+Z takes it back.</span></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Proposal</h3><span class="tag-new">one hairline</span></div>
+      <div class="stack">
+        <div class="card shadow">
+          <b>Invoices 2026</b>
+          <div style="color:var(--text-secondary);font-size:12px">24 files · 3.4 MB</div>
+        </div>
+        <div class="menu shadow">
+          <div class="item">Open</div><div class="item">Open in new tab</div>
+          <div class="sep"></div><div class="item">Rename</div><div class="item">Delete</div>
+        </div>
+        <div class="toast shadow"><div class="ico">&#10003;</div><div><b>Moved 12 files</b><span>Into “Invoices 2026”. Ctrl+Z takes it back.</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. One outline for every surface</h2>
+  <p class="note">No scale any more: one token, <code>--hairline: 1px solid #E3E1DE</code>, on every surface and in
+  every state. Nothing gets a heavier line to look more important; importance comes from the fill, the icon and the type.</p>
+  <div class="scale">
+    <div class="spec" style="border:var(--hairline)"><b>cards and rows</b><code>border: var(--hairline)<br>box-shadow: none</code></div>
+    <div class="spec" style="border:var(--hairline)"><b>menus and toasts</b><code>border: var(--hairline)<br>box-shadow: none</code></div>
+    <div class="spec" style="border:var(--hairline)"><b>inputs and buttons</b><code>border: var(--hairline)<br>box-shadow: none</code></div>
+  </div>
+
+  <h2>3. Motion system</h2>
+  <p class="note">Three durations and three curves, used everywhere: 140 ms for a state change inside a
+  control, 220 ms for something appearing or a tab changing, 320 ms with the spring curve for a toggle or a
+  panel settling. Press play to watch the same distance at each speed.</p>
+  <div class="motion">
+    <div class="mbox" id="m1"><b>fast · 140 ms</b><div class="curve">ease-enter cubic-bezier(.22,.61,.36,1)</div>
+      <div class="track"><span class="dot d1"></span></div></div>
+    <div class="mbox" id="m2"><b>normal · 220 ms</b><div class="curve">ease-standard cubic-bezier(.2,0,0,1)</div>
+      <div class="track"><span class="dot d2"></span></div></div>
+    <div class="mbox" id="m3"><b>slow · 320 ms</b><div class="curve">spring cubic-bezier(.34,1.56,.64,1)</div>
+      <div class="track"><span class="dot d3"></span></div></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn rect" onclick="play()">Play all three</button>
+  <span class="note" style="margin:0">Windows “reduce motion” turns all of it into an instant change.</span></div>
+
+  <h2>4. Toggle with overshoot</h2>
+  <div class="panel soft" style="margin-top:12px;max-width:420px">
+    <div class="switch">
+      <button class="tg" id="tg1" role="switch" aria-checked="true" onclick="flip(this)"><span class="knob"></span></button>
+      <span>Use Windows accent colour</span>
+    </div>
+    <div class="switch">
+      <button class="tg" id="tg2" role="switch" aria-checked="false" onclick="flip(this)"><span class="knob"></span></button>
+      <span>Show hidden files</span>
+    </div>
+    <p class="note">The knob stretches while pressed, travels past the end and springs back. On is the accent
+    colour, off is a neutral grey — no blue.</p>
+  </div>
+
+  <h2>8. Switch: two shapes</h2>
+  <p class="note">Both honour the accent (orange, or the Windows colour when that option is on), both turn
+  neutral grey when off, both stretch while pressed and settle with a spring. A is the wide one from the
+  video; B is smaller and quieter.</p>
+  <div class="row" style="gap:36px;align-items:flex-start;margin-top:12px">
+    <div>
+      <div class="note" style="margin:0 0 6px"><b>A · wide</b> — 56 × 30, knob 24</div>
+      <div class="switch"><button class="tg" role="switch" aria-checked="true" onclick="flip(this)"><span class="knob"></span></button><span>Use Windows accent colour</span></div>
+      <div class="switch"><button class="tg" role="switch" aria-checked="false" onclick="flip(this)"><span class="knob"></span></button><span>Show hidden files</span></div>
+    </div>
+    <div>
+      <div class="note" style="margin:0 0 6px"><b>B · compact</b> — 44 × 24, knob 18</div>
+      <div class="switch"><button class="tg sm" role="switch" aria-checked="true" onclick="flip(this)"><span class="knob"></span></button><span>Use Windows accent colour</span></div>
+      <div class="switch"><button class="tg sm" role="switch" aria-checked="false" onclick="flip(this)"><span class="knob"></span></button><span>Show hidden files</span></div>
+    </div>
+  </div>
+
+  <h2>5. Pill controls</h2>
+  <p class="note">Same components, the corners rounded all the way. Tags and the search field gain the most;
+  a full-width primary button is the one to watch.</p>
+  <div class="compare">
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Today</h3><span class="tag-old">6–8 px corners</span></div>
+      <div class="stack">
+        <div class="row"><button class="btn rect">Restart now</button><button class="btn rect quiet">Later</button></div>
+        <div class="row"><span class="chip rect">2026</span><span class="chip rect">Invoices</span><span class="chip rect">Paid</span></div>
+        <div class="search rect">&#9906;&nbsp; Search files and folders</div>
+        <div class="tabs"><button class="tab rect" aria-selected="true">General</button><button class="tab rect">Appearance</button><button class="tab rect">Files</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Proposal</h3><span class="tag-new">pill</span></div>
+      <div class="stack">
+        <div class="row"><button class="btn pill">Restart now</button><button class="btn pill quiet">Later</button></div>
+        <div class="row"><span class="chip pill">2026</span><span class="chip pill">Invoices</span><span class="chip pill">Paid</span></div>
+        <div class="search pill">&#9906;&nbsp; Search files and folders</div>
+        <div class="tabs"><button class="tab pill" aria-selected="true">General</button><button class="tab pill">Appearance</button><button class="tab pill">Files</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>6. The whole window, both ways</h2>
+  <p class="note">Every surface on one screen: sidebar, toolbar, tabs, file list, details column, context menu and
+  a toast. Left is Atlas today (1 px outlines, 6–8 px corners, rectangular controls), right is the proposal
+  (no outlines, a centred near shadow, fully round controls).</p>
+
+  <div class="compare" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">
+    <!-- today -->
+    <div class="win">
+      <div class="win-bar"><span class="dots"></span><b>Invoices 2026</b></div>
+      <div class="win-body">
+        <aside class="sb">
+          <div class="sb-title">Quick access</div>
+          <div class="sb-row on">Invoices 2026</div>
+          <div class="sb-row">Downloads</div>
+          <div class="sb-row">Projects</div>
+          <div class="sb-title">This PC</div>
+          <div class="sb-row">Documents</div>
+          <div class="sb-row">Pictures</div>
+        </aside>
+        <main class="main">
+          <div class="tb"><span class="tb-btn">&#8592;</span><span class="tb-btn">&#8594;</span><span class="tb-path">Invoices 2026</span><span class="tb-btn">&#9906;</span></div>
+          <div class="tabs"><span class="tab on">Invoices 2026</span><span class="tab">Downloads</span></div>
+          <div class="list">
+            <div class="lrow head"><span>Name</span><span>Size</span><span>Modified</span></div>
+            <div class="lrow sel"><span>invoice-2026-014.pdf</span><span>1.2 MB</span><span>12 Dec</span></div>
+            <div class="lrow"><span>invoice-2026-015.pdf</span><span>980 KB</span><span>12 Dec</span></div>
+            <div class="lrow"><span>contract.docx</span><span>240 KB</span><span>9 Dec</span></div>
+            <div class="lrow"><span>notes.txt</span><span>4 KB</span><span>1 Dec</span></div>
+          </div>
+        </main>
+      </div>
+      <div class="toast outline" style="margin:10px"><div class="ico">&#10003;</div><div><b>Moved 12 files</b><span>Into “Invoices 2026”. Ctrl+Z takes it back.</span></div></div>
+    </div>
+
+    <!-- proposal -->
+    <div class="win soft">
+      <div class="win-bar"><span class="dots"></span><b>Invoices 2026</b></div>
+      <div class="win-body">
+        <aside class="sb soft">
+          <div class="sb-title">Quick access</div>
+          <div class="sb-row on">Invoices 2026</div>
+          <div class="sb-row">Downloads</div>
+          <div class="sb-row">Projects</div>
+          <div class="sb-title">This PC</div>
+          <div class="sb-row">Documents</div>
+          <div class="sb-row">Pictures</div>
+        </aside>
+        <main class="main">
+          <div class="tb"><span class="tb-btn pill">&#8592;</span><span class="tb-btn pill">&#8594;</span><span class="tb-path pill">Invoices 2026</span><span class="tb-btn pill">&#9906;</span></div>
+          <div class="tabs"><span class="tab pill on">Invoices 2026</span><span class="tab pill">Downloads</span></div>
+          <div class="list soft">
+            <div class="lrow head"><span>Name</span><span>Size</span><span>Modified</span></div>
+            <div class="lrow sel pill"><span>invoice-2026-014.pdf</span><span>1.2 MB</span><span>12 Dec</span></div>
+            <div class="lrow"><span>invoice-2026-015.pdf</span><span>980 KB</span><span>12 Dec</span></div>
+            <div class="lrow"><span>contract.docx</span><span>240 KB</span><span>9 Dec</span></div>
+            <div class="lrow"><span>notes.txt</span><span>4 KB</span><span>1 Dec</span></div>
+          </div>
+        </main>
+      </div>
+      <div class="toast shadow" style="margin:10px"><div class="ico">&#10003;</div><div><b>Moved 12 files</b><span>Into “Invoices 2026”. Ctrl+Z takes it back.</span></div></div>
+    </div>
+  </div>
+
+  <h2>7. Menus, dialogs and fields</h2>
+  <div class="compare">
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Today</h3><span class="tag-old">outline · 6–8 px</span></div>
+      <div class="stack">
+        <div class="menu outline" style="border-color:#C9C6C1">
+          <div class="item">Open</div><div class="item">Open in new tab</div><div class="item">Pin to sidebar</div>
+          <div class="sep"></div><div class="item">Rename</div><div class="item">Delete</div>
+        </div>
+        <div class="card outline"><b>Rename</b>
+          <div class="search rect" style="width:100%;margin-top:8px">invoice-2026-014</div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn rect quiet">Cancel</button><button class="btn rect">Rename</button></div>
+        </div>
+        <div class="row"><span class="chip rect">Name</span><span class="chip rect">Size</span><span class="chip rect">Date</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3 style="margin:0">Proposal</h3><span class="tag-new">shadow · pill</span></div>
+      <div class="stack">
+        <div class="menu shadow">
+          <div class="item" style="border-radius:9999px">Open</div><div class="item" style="border-radius:9999px">Open in new tab</div><div class="item" style="border-radius:9999px">Pin to sidebar</div>
+          <div class="sep"></div><div class="item" style="border-radius:9999px">Rename</div><div class="item" style="border-radius:9999px">Delete</div>
+        </div>
+        <div class="card shadow"><b>Rename</b>
+          <div class="search pill" style="width:100%;margin-top:8px">invoice-2026-014</div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pill quiet">Cancel</button><button class="btn pill">Rename</button></div>
+        </div>
+        <div class="row"><span class="chip pill">Name</span><span class="chip pill">Size</span><span class="chip pill">Date</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function play(){ ['m1','m2','m3'].forEach(id=>{const b=document.getElementById(id); b.classList.remove('play'); void b.offsetWidth; b.classList.add('play');}); }
+function flip(el){ el.setAttribute('aria-checked', el.getAttribute('aria-checked')==='true' ? 'false':'true'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- Atlas mark, small sizes: the same peak, drawn bigger inside its square so it holds at 16 px. -->
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="#16161a"/>
+  <path d="M 512,227 L 847,774 L 676,774 L 512,475 L 348,774 L 176,774 Z" fill="#ffffff"/>
+  <path d="M 376,631 L 648,631 L 648,715 L 376,715 Z" fill="#f97316"/>
+</svg>

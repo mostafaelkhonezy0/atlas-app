@@ -1,0 +1,144 @@
+//! Choose a material once at open. Paint it with the window's current palette.
+
+use gpui::{Hsla, Styled, WindowBackgroundAppearance};
+
+use crate::tokens::popup;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Material {
+    Automatic,
+    Solid,
+    Mica,
+    MicaAlt,
+    Acrylic,
+    Glass,
+}
+
+/// Menus and flyouts give Card a border. Plain replaces unavailable Acrylic
+/// without changing the content bounds (issue 1877).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Popup {
+    Card,
+    Plain,
+    Mica,
+    MicaAlt,
+    Acrylic,
+    Glass,
+}
+
+impl Material {
+    pub fn resolve(self, _owner_glass: bool, _explorer: bool, _materials: bool, _glass: bool) -> Popup {
+        // Tabify: a menu, a dropdown and a flyout are an opaque card, whatever the window behind them is made of.
+        Popup::Card
+    }
+}
+
+impl Popup {
+    pub fn glass(self) -> bool {
+        self == Self::Glass
+    }
+
+    /// A framed card draws its own edge. On glass and system materials the window supplies it.
+    pub fn panel<T: Styled>(self, panel: T, border: Hsla) -> T {
+        if self == Self::Card { crate::tokens::raised(panel).border_color(border) } else { panel }
+    }
+
+    /// A rounded card needs clear corners unless Windows cuts them for us.
+    pub fn background(self, clear_corners: bool) -> WindowBackgroundAppearance {
+        use WindowBackgroundAppearance::*;
+        match self {
+            Self::Card if clear_corners => Transparent,
+            Self::Card | Self::Plain => Opaque,
+            Self::Mica => MicaBackdrop,
+            Self::MicaAlt => MicaAltBackdrop,
+            Self::Acrylic => Blurred,
+            Self::Glass => Transparent,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Look {
+    pub dark: bool,
+    pub card: Hsla,
+    /// A theme explicitly chose the card colour for its text.
+    pub tint_glass: bool,
+    /// The Black theme uses its window ground under a borderless panel.
+    pub black_ground: Option<Hsla>,
+}
+
+impl Look {
+    pub fn fill(self, surface: Popup, fallback: bool) -> Hsla {
+        if surface == Popup::Glass {
+            return crate::glass::panel_fill(self.dark, fallback, true, self.tint_glass.then_some(self.card));
+        }
+        if surface != Popup::Card && let Some(ground) = self.black_ground {
+            return Hsla { a: 1., ..ground };
+        }
+        // A theme may supply a translucent card even on an opaque window.
+        let a = if matches!(surface, Popup::Card | Popup::Plain) { 1. } else { popup::WASH };
+        Hsla { a, ..self.card }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::rgb;
+    use WindowBackgroundAppearance::*;
+
+    #[test]
+    fn every_material_opens_an_opaque_card() {
+        // Tabify: a menu, a dropdown and a flyout are a card whatever the window behind them is made of, so every combination of the
+        // owner's material, Explorer's look, the materials switch and glass asks for the same one.
+        for choice in [Material::Automatic, Material::Solid, Material::Mica, Material::MicaAlt, Material::Acrylic, Material::Glass] {
+            for owner_glass in [false, true] {
+                for explorer in [false, true] {
+                    for materials in [false, true] {
+                        for glass in [false, true] {
+                            assert_eq!(choice.resolve(owner_glass, explorer, materials, glass), Popup::Card);
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(Popup::Plain.background(true), Opaque);
+        assert_eq!(Popup::Card.background(true), Transparent);
+        assert_eq!(Popup::Card.background(false), Opaque);
+    }
+
+    #[test]
+    fn a_chosen_material_still_opens_a_card() {
+        // (the setting is kept, and read again when the look changes; what it opens stays the opaque card of the Tabify look)
+        for choice in [Material::Mica, Material::MicaAlt, Material::Acrylic, Material::Solid, Material::Glass] {
+            assert_eq!(choice.resolve(true, true, true, true).background(false), Opaque);
+            assert_eq!(choice.resolve(true, false, false, false), Popup::Card);
+        }
+        assert_eq!(Material::Glass.resolve(false, true, false, true), Popup::Card);
+        assert_eq!(Material::Glass.resolve(false, false, true, false), Popup::Card);
+    }
+
+    #[test]
+    fn stock_glass_keeps_its_neutral_wash() {
+        for (dark, card, ground, colour) in [(false, popup::LIGHT, None, 1.), (true, popup::DARK, None, 0.),
+            (true, popup::BLACK, Some(gpui::black()), 0.)] {
+            let look = Look { dark, card, tint_glass: false, black_ground: ground };
+            let wash = look.fill(Popup::Glass, false);
+            assert_eq!(wash, gpui::hsla(0., 0., colour, if dark { 0.28 } else { 0.45 }));
+            assert!(look.fill(Popup::Glass, true).a > wash.a);
+        }
+    }
+
+    #[test]
+    fn the_material_controls_opacity_and_the_palette_controls_colour() {
+        let card = Hsla { a: 0.13, ..rgb(0x754445).into() };
+        let look = Look { dark: true, card, tint_glass: true, black_ground: None };
+        for (surface, a) in [(Popup::Plain, 1.), (Popup::Card, 1.), (Popup::Mica, 0.8),
+            (Popup::MicaAlt, 0.8), (Popup::Acrylic, 0.8), (Popup::Glass, 0.28)] {
+            assert_eq!(look.fill(surface, false), Hsla { a, ..card });
+        }
+        assert_eq!(look.fill(Popup::Glass, true), Hsla { a: 0.82, ..card });
+        let black = Look { black_ground: Some(rgb(0).into()), ..look };
+        assert_eq!(black.fill(Popup::Acrylic, false), Hsla::from(rgb(0)));
+    }
+}

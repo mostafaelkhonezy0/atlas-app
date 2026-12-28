@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas design system</title>
+<style>
+/* ------------------------------------------------------------------
+   The tokens. One place, and everything below is built from them.
+   Mirrored from crates/rf-ui/src/tokens.rs (radius, space, border)
+   and the theme (colours). Change them here and in the code together.
+   ------------------------------------------------------------------ */
+:root {
+  /* brand */
+  --primary:            #BD473B;   /* 5.09 on white, passes AA for text */
+  --primary-hover:      #A63E34;
+  --primary-pressed:    #90362D;
+  --primary-subtle:     #FAF0EF;   /* row hover, selected row, chip fill */
+  --primary-border:     #E1ACA7;
+  --primary-on-dark:    #D48780;   /* the primary as text on a dark surface, 6.51 */
+  --on-primary:         #FFFFFF;   /* text and icons on a primary fill, 5.09 */
+
+  /* neutrals: light */
+  --bg:                 #FAF9F8;
+  --surface:            #FFFFFF;
+  --surface-2:          #F2F1EF;
+  --border:             #E3E1DE;
+  --border-strong:      #C9C6C1;
+  --text:               #1B1A1F;
+  --text-secondary:     #5F5C57;
+  --text-disabled:      #A8A49E;
+
+  /* neutrals: dark */
+  --bg-dark:            #16161A;
+  --surface-dark:       #1E1E23;
+  --surface-2-dark:     #26262C;
+  --border-dark:        #33333A;
+  --border-strong-dark: #4A4A53;
+  --text-dark:          #F2F0EC;
+  --text-secondary-dark:#B6B2AC;
+
+  /* states */
+  --success:            #2E7D4F;
+  --warning:            #8F5A00;
+  --error:              #C0392B;
+  --info:               #2A6FB0;
+
+  /* type */
+  --font: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 11px;  --text-sm: 12px;  --text-md: 13px;
+  --text-lg: 15px;  --text-xl: 17px;  --text-2xl: 20px;  --text-3xl: 26px;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+
+  /* space: the app's rem scale, at a 16 px root */
+  --space-xxs: 2px; --space-xs: 4px; --space-badge: 6px; --space-sm: 8px;
+  --space-md: 12px; --space-lg: 16px; --space-xl: 24px; --space-2xl: 32px;
+
+  /* corners */
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 9999px;
+
+  /* motion: three durations, three curves, one scale for the whole app */
+  --dur-fast: 140ms; --dur-normal: 220ms; --dur-slow: 320ms;
+  --ease-standard: cubic-bezier(.2,0,0,1);
+  --ease-enter: cubic-bezier(.22,.61,.36,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+
+  /* one outline for every surface: same colour, same 1 px weight */
+  --hairline: var(--border-width) solid var(--border);
+
+  /* strokes only: no shadow, no elevation, never glass, never a gradient */
+  --border-width: 1px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 40px 32px 96px;
+  background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: var(--text-md); line-height: 1.5;
+}
+h1 { font-size: var(--text-3xl); font-weight: var(--weight-semibold); margin: 0 0 var(--space-xs); }
+h2 { font-size: var(--text-xl); font-weight: var(--weight-semibold); margin: var(--space-2xl) 0 var(--space-md); }
+h3 { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin: var(--space-lg) 0 var(--space-sm); }
+p.lead { color: var(--text-secondary); max-width: 68ch; margin: 0 0 var(--space-md); }
+p.note { color: var(--text-secondary); font-size: var(--text-sm); max-width: 68ch; }
+code { font-family: ui-monospace, "Cascadia Mono", monospace; font-size: var(--text-sm);
+       background: var(--surface-2); padding: 1px 5px; border-radius: var(--radius-sm); }
+section { max-width: 1120px; }
+hr { border: 0; border-top: var(--border-width) solid var(--border); margin: var(--space-2xl) 0; }
+
+/* swatches */
+.grid { display: grid; gap: var(--space-md); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.cols-6 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+.swatch { border: var(--border-width) solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); }
+.swatch .chip { height: 64px; }
+.swatch .meta { padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); }
+.swatch .meta b { display: block; font-weight: var(--weight-medium); font-size: var(--text-md); }
+.swatch .meta span { color: var(--text-secondary); }
+
+/* buttons */
+.row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; }
+button { font-family: inherit; }
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-sm);
+  height: 32px; padding: 0 var(--space-md);
+  font-size: var(--text-md); font-weight: var(--weight-medium);
+  border-radius: var(--radius-md); border: var(--border-width) solid transparent;
+  cursor: pointer; transition: background-color .12s ease, border-color .12s ease;
+}
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { background: var(--primary-pressed); }
+.btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--surface-2); }
+.btn-ghost { background: transparent; color: var(--text); }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-icon {
+  width: 32px; height: 32px; padding: 0; justify-content: center;
+  background: var(--surface); border-color: var(--border-strong); border-radius: var(--radius-md);
+}
+.btn-icon:hover { background: var(--surface-2); }
+.btn[disabled] { background: var(--surface-2); color: var(--text-disabled); border-color: var(--border); cursor: default; }
+.btn:focus-visible, .btn-icon:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* the update button, redesigned: a real button, not a thin outline */
+/* the update control: the state shows in the button's weight and words, never in a coloured dot */
+.update-btn {
+  display: inline-flex; align-items: center; gap: var(--space-sm);
+  height: 34px; padding: 0 var(--space-md);
+  border-radius: var(--radius-md); font-size: var(--text-md); font-weight: var(--weight-semibold);
+  cursor: pointer; border: var(--border-width) solid transparent;
+}
+.update-btn.available { background: var(--primary); color: var(--on-primary); }
+.update-btn.available:hover { background: var(--primary-hover); }
+.update-btn.available:active { background: var(--primary-pressed); }
+.update-btn.current { background: var(--surface); color: var(--text); border-color: var(--border-strong); font-weight: var(--weight-medium); }
+.update-btn.current:hover { background: var(--surface-2); }
+
+/* fields */
+.field { display: grid; gap: var(--space-xs); max-width: 360px; }
+.field label { font-size: var(--text-sm); color: var(--text-secondary); }
+.input {
+  height: 32px; padding: 0 var(--space-md); font: inherit; color: var(--text);
+  background: var(--surface); border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.input:focus { outline: none; border-color: var(--primary); background: var(--primary-subtle); }
+.switch { width: 56px; height: 30px; border-radius: var(--radius-pill); background: var(--border-strong); position: relative; }
+.switch.on { background: var(--primary); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+  border-radius: var(--radius-pill); background: #fff;
+  transition: left var(--dur-normal) var(--spring), width var(--dur-fast) var(--ease-standard); }
+.switch.on::after { left: 29px; }
+.switch:active::after { width: 29px; }
+.switch.on:active::after { left: 24px; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+
+/* menu, tabs, cards, sidebar */
+.menu { width: 260px; background: var(--surface); border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md); padding: var(--space-xs); }
+.menu .item { display: flex; align-items: center; gap: var(--space-md); height: 30px;
+  padding: 0 var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-md); }
+.menu .item:hover { background: var(--primary-subtle); color: var(--primary-pressed); }
+.menu .sep { height: 1px; background: var(--border); margin: var(--space-xs) 0; }
+.menu .short { margin-left: auto; color: var(--text-secondary); font-size: var(--text-sm); }
+
+.tabs { display: inline-flex; gap: var(--space-xs); background: var(--surface-2); padding: var(--space-xs); border-radius: var(--radius-md); }
+.tabs .tab { height: 28px; padding: 0 var(--space-md); display: inline-flex; align-items: center;
+  border-radius: var(--radius-sm); font-size: var(--text-md); color: var(--text-secondary); }
+.tabs .tab.active { background: var(--surface); color: var(--text); border: var(--border-width) solid var(--border); }
+
+.card { background: var(--surface); border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg); padding: var(--space-lg); }
+
+.sidebar { width: 240px; background: var(--surface); border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg); padding: var(--space-sm); }
+.sidebar .row-item { display: flex; align-items: center; gap: var(--space-md); height: 30px;
+  padding: 0 var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-md); color: var(--text); }
+.sidebar .row-item:hover { background: var(--surface-2); }
+.sidebar .row-item.active { background: var(--surface-2); color: var(--text); font-weight: var(--weight-semibold); }
+.sidebar .group { font-size: var(--text-xs); color: var(--text-secondary); text-transform: uppercase;
+  letter-spacing: .04em; padding: var(--space-md) var(--space-sm) var(--space-xs); }
+
+/* toast: Atlas's own identity, not a copy of the system's */
+.toast {
+  display: flex; gap: var(--space-md); align-items: flex-start;
+  width: 380px; padding: var(--space-md);
+  background: var(--surface); color: var(--text);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.toast .ico { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; color: var(--primary); }
+.toast b { display: block; font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.toast span { color: var(--text-secondary); font-size: var(--text-sm); }
+.toast.success .ico { color: var(--success); }
+.toast.error   .ico { color: var(--error); }
+
+/* icons: Hugeicons Stroke Rounded, drawn at 1.5 px and inheriting the text colour */
+.hci { flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+.sidebar .row-item .hci { color: var(--text-secondary); }
+.sidebar .row-item.active .hci { color: var(--text-secondary); }
+/* icons */
+.icons { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; color: var(--text-secondary); }
+.icons .glyph { width: 24px; height: 24px; border: var(--border-width) dashed var(--border-strong); border-radius: var(--radius-sm); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill); font-size: var(--text-sm); background: var(--primary-subtle); color: var(--primary-pressed); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hc-home-0" viewBox="0 0 24 24"><path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z"/></symbol><symbol id="hc-quick-0" viewBox="0 0 24 24"><path d="M5.22576 11.3294L12.224 2.34651C12.7713 1.64397 13.7972 2.08124 13.7972 3.01707V9.96994C13.7972 10.5305 14.1995 10.985 14.6958 10.985H18.0996C18.8729 10.985 19.2851 12.0149 18.7742 12.6706L11.776 21.6535C11.2287 22.356 10.2028 21.9188 10.2028 20.9829V14.0301C10.2028 13.4695 9.80048 13.015 9.3042 13.015H5.90035C5.12711 13.015 4.71494 11.9851 5.22576 11.3294Z"/></symbol><symbol id="hc-drive-0" viewBox="0 0 24 24"><path d="M20.7104 8.70122L21.9186 12.7288C21.9578 12.8592 21.9773 12.9244 21.9879 12.9914L21.9908 13.0118C22 13.079 22 13.147 22 13.2831C22 16.7797 22 18.528 20.9812 19.6669C20.8824 19.7774 20.7774 19.8824 20.6669 19.9812C19.528 21 17.7797 21 14.2831 21H9.71685C6.22026 21 4.47197 21 3.33311 19.9812C3.22259 19.8824 3.11765 19.7774 3.01877 19.6669C2 18.528 2 16.7797 2 13.2831C2 13.147 2 13.079 2.00915 13.0118L2.01215 12.9914C2.02269 12.9244 2.04225 12.8592 2.08136 12.7288L3.28963 8.70122C4.11355 5.95484 4.5255 4.58166 5.5884 3.79083C6.6513 3 8.08495 3 10.9522 3H13.0478C15.9151 3 17.3487 3 18.4116 3.79083C19.4745 4.58166 19.8865 5.95484 20.7104 8.70122Z"/></symbol><symbol id="hc-drive-1" viewBox="0 0 24 24"><path d="M2 13H22"/></symbol><symbol id="hc-drive-2" viewBox="0 0 24 24"><path d="M18.125 17H18M14.125 17H14M18.25 17C18.25 17.1381 18.1381 17.25 18 17.25C17.8619 17.25 17.75 17.1381 17.75 17C17.75 16.8619 17.8619 16.75 18 16.75C18.1381 16.75 18.25 16.8619 18.25 17ZM14.25 17C14.25 17.1381 14.1381 17.25 14 17.25C13.8619 17.25 13.75 17.1381 13.75 17C13.75 16.8619 13.8619 16.75 14 16.75C14.1381 16.75 14.25 16.8619 14.25 17Z"/></symbol><symbol id="hc-folder-0" viewBox="0 0 24 24"><path d="M13.6656 6.49446H16C18.8284 6.49446 20.2426 6.49446 21.1213 7.37314C22 8.25182 22 9.66603 22 12.4945V14.5C22 17.3284 22 18.7426 21.1213 19.6213C20.2426 20.5 18.8284 20.5 16 20.5H8C5.17157 20.5 3.75736 20.5 2.87868 19.6213C2 18.7426 2 17.3284 2 14.5V8.99183C2 6.65409 2 5.48521 2.61604 4.67881C2.7778 4.46706 2.96706 4.2778 3.17881 4.11604C3.98521 3.5 5.15409 3.5 7.49183 3.5C8.16633 3.5 8.50358 3.5 8.81392 3.60442C8.8976 3.63257 8.97932 3.66623 9.05854 3.70518C9.35239 3.84965 9.59179 4.08719 10.0706 4.56227L10.8483 5.33389C11.4254 5.9066 11.714 6.19295 12.08 6.3437C12.446 6.49446 12.8525 6.49446 13.6656 6.49446Z"/></symbol><symbol id="hc-network-0" viewBox="0 0 24 24"><path d="M12.5 19L12.5 22"/></symbol><symbol id="hc-network-1" viewBox="0 0 24 24"><path d="M10.5 22H14.5"/></symbol><symbol id="hc-network-2" viewBox="0 0 24 24"><path d="M8.5 4C9.15431 4.0385 9.49236 4.35899 10.0735 4.97301C11.1231 6.08206 12.1727 6.1746 12.8724 5.80492C13.922 5.2504 13.04 4.35221 14.2719 3.86409C15.0748 3.54595 15.1868 2.68026 14.7399 2"/></symbol><symbol id="hc-network-3" viewBox="0 0 24 24"><path d="M20 10C18.5 10 18.2338 11.2468 17 11C14.5 10.5 13.7916 11.0589 13.7916 12.2511C13.7916 13.4432 13.7916 13.4432 13.2717 14.3373C12.9335 14.9189 12.8153 15.5004 13.4894 16"/></symbol><symbol id="hc-network-4" viewBox="0 0 24 24"><path d="M6.5 2C4.64864 3.79995 3.5 6.3082 3.5 9.08251C3.5 14.5598 7.97715 19 13.5 19C16.2255 19 18.6962 17.9187 20.5 16.165"/></symbol><symbol id="hc-trash-0" viewBox="0 0 24 24"><path d="M18.8516 16.3743L19.5 6H4.5L5.14839 16.3743C5.315 19.0401 5.39831 20.373 6.26426 21.1865C7.13021 22 8.46571 22 11.1367 22H12.8633C15.5343 22 16.8698 22 17.7357 21.1865C18.6017 20.373 18.685 19.0401 18.8516 16.3743Z"/></symbol><symbol id="hc-trash-1" viewBox="0 0 24 24"><path d="M16 6H21M16 6L15.3778 4.34082C15.0007 3.33524 14.8122 2.83245 14.4402 2.50292C14.3213 2.39765 14.1904 2.3069 14.0501 2.2326C13.6109 2 13.074 2 12 2C10.926 2 10.3891 2 9.9499 2.2326C9.8096 2.3069 9.67865 2.39765 9.55982 2.50292C9.18783 2.83245 8.99928 3.33524 8.62219 4.34082L8 6M16 6H8M3 6H8"/></symbol><symbol id="hc-search-0" viewBox="0 0 24 24"><path d="M17 17L21 21"/></symbol><symbol id="hc-search-1" viewBox="0 0 24 24"><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"/></symbol><symbol id="hc-settings-0" viewBox="0 0 24 24"><path d="M3.95631 10.5829L3.03254 9.07084C2.74505 8.60024 2.7389 8.00978 3.01652 7.5333L3.63533 6.47124C3.90953 6.00064 4.41721 5.71571 4.96162 5.7269L6.69131 5.76245C6.92616 5.76728 7.15379 5.68727 7.34333 5.54846C7.79531 5.21745 8.28334 4.93276 8.80042 4.70139C9.01191 4.60675 9.19222 4.45165 9.30469 4.24903L10.1203 2.77965C10.3847 2.30328 10.8865 2.00781 11.4312 2.00781H12.6937C13.2384 2.00781 13.7403 2.30329 14.0047 2.77966L14.8202 4.24902C14.9327 4.45165 15.113 4.60675 15.3245 4.70139C15.8416 4.93274 16.3296 5.2174 16.7815 5.54838C16.9711 5.68718 17.1987 5.76718 17.4336 5.76235L19.1634 5.72676C19.7078 5.71557 20.2155 6.00049 20.4897 6.47111L21.1085 7.53314C21.3862 8.00963 21.38 8.60009 21.0925 9.07068L20.1687 10.5828C20.0481 10.7803 20.002 11.0134 20.0235 11.2439C20.0707 11.7486 20.0707 12.267 20.0235 12.7717C20.002 13.0022 20.0481 13.2353 20.1687 13.4329L21.0924 14.9448C21.3799 15.4154 21.3861 16.0058 21.1084 16.4823L20.4896 17.5444C20.2154 18.015 19.7077 18.2999 19.1633 18.2887L17.4338 18.2531C17.1989 18.2483 16.9713 18.3283 16.7817 18.4671C16.3297 18.7982 15.8416 19.0829 15.3245 19.3142C15.113 19.4089 14.9327 19.564 14.8202 19.7666L14.0047 21.236C13.7403 21.7123 13.2384 22.0078 12.6937 22.0078H11.4312C10.8866 22.0078 10.3847 21.7123 10.1203 21.236L9.30468 19.7665C9.19222 19.5639 9.01191 19.4088 8.80042 19.3142C8.28329 19.0828 7.79519 18.798 7.34316 18.467C7.15362 18.3282 6.92597 18.2482 6.69111 18.253L4.96175 18.2886C4.41733 18.2998 3.90963 18.0148 3.63543 17.5442L3.01663 16.4822C2.739 16.0057 2.74515 15.4152 3.03264 14.9446L3.95631 13.4327C4.07699 13.2351 4.12309 13.002 4.10154 12.7715C4.05437 12.267 4.05438 11.7486 4.10154 11.244C4.12308 11.0135 4.07699 10.7805 3.95631 10.5829Z"/></symbol><symbol id="hc-download-0" viewBox="0 0 24 24"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002"/></symbol><symbol id="hc-download-1" viewBox="0 0 24 24"><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016"/></symbol><symbol id="hc-upload-0" viewBox="0 0 24 24"><path d="M2.99994 17C2.99994 17.93 2.99994 18.395 3.10216 18.7765C3.37956 19.8117 4.18821 20.6204 5.22348 20.8978C5.60498 21 6.06997 21 6.99994 21L16.9999 21C17.9299 21 18.3949 21 18.7764 20.8978C19.8117 20.6204 20.6203 19.8117 20.8977 18.7765C20.9999 18.395 20.9999 17.93 20.9999 17"/></symbol><symbol id="hc-upload-1" viewBox="0 0 24 24"><path d="M16.5 7.49993C16.5 7.49993 13.1858 2.99997 12 2.99996C10.8141 2.99995 7.50002 7.49996 7.50002 7.49996M12 3.99996V16"/></symbol><symbol id="hc-star-0" viewBox="0 0 24 24"><path d="M12.7972 2.90494C13.2554 3.57043 13.9479 4.70769 14.6514 6.04507C15.1942 7.07701 15.4657 7.59298 15.8551 7.86959C16.2444 8.14621 16.812 8.2313 17.9472 8.40149C19.5204 8.63736 20.6806 8.89214 21.3467 9.05516C21.735 9.15017 21.9976 9.50036 21.9976 9.9001C21.9976 10.1262 21.9127 10.344 21.7606 10.5113C21.0637 11.2777 20.3487 12.0836 19.4701 12.961C18.605 13.8249 18.1724 14.2569 18.0253 14.7261C17.8781 15.1954 17.9834 15.7792 18.1939 16.9469C18.3735 17.9433 18.5569 19.1306 18.6921 20.4219C18.7528 21.0024 18.2921 21.5 17.7085 21.5C17.6522 21.5 17.5967 21.4962 17.542 21.4824C17.0502 21.3578 15.919 20.7845 14.1246 19.7243C13.0722 19.1025 12.5461 18.7917 11.9993 18.7917C11.4526 18.7917 10.9265 19.1026 9.87427 19.7244C8.08025 20.7845 6.94977 21.3578 6.45797 21.4824C6.40334 21.4962 6.34784 21.5 6.29148 21.5C5.70788 21.5 5.24716 21.0024 5.30793 20.4219C5.44314 19.1306 5.6265 17.9433 5.80612 16.9469C6.01661 15.7792 6.12186 15.1954 5.97471 14.7261C5.82756 14.2569 5.395 13.8249 4.52987 12.961C3.65132 12.0836 2.93633 11.2777 2.23944 10.5113C2.08729 10.344 2.00244 10.1262 2.00244 9.9001C2.00244 9.50036 2.265 9.15017 2.65328 9.05516C3.31945 8.89214 4.4796 8.63736 6.05284 8.40149C7.18801 8.2313 7.75559 8.14621 8.14498 7.86958C8.53437 7.59295 8.80577 7.07698 9.34859 6.04505C10.0521 4.70768 10.7445 3.57044 11.2026 2.90495C11.3825 2.64364 11.6827 2.5 11.9999 2.5C12.3171 2.5 12.6173 2.64364 12.7972 2.90494Z"/></symbol><symbol id="hc-pin-0" viewBox="0 0 24 24"><path d="M3 21L8 16"/></symbol><symbol id="hc-pin-1" viewBox="0 0 24 24"><path d="M13.2585 18.8714C9.51516 18.0215 5.97844 14.4848 5.12853 10.7415C4.99399 10.1489 4.92672 9.85266 5.12161 9.37197C5.3165 8.89129 5.55457 8.74255 6.03071 8.44509C7.10705 7.77265 8.27254 7.55888 9.48209 7.66586C11.1793 7.81598 12.0279 7.89104 12.4512 7.67048C12.8746 7.44991 13.1622 6.93417 13.7376 5.90269L14.4664 4.59604C14.9465 3.73528 15.1866 3.3049 15.7513 3.10202C16.316 2.89913 16.6558 3.02199 17.3355 3.26771C18.9249 3.84236 20.1576 5.07505 20.7323 6.66449C20.978 7.34417 21.1009 7.68401 20.898 8.2487C20.6951 8.8134 20.2647 9.05346 19.4039 9.53358L18.0672 10.2792C17.0376 10.8534 16.5229 11.1406 16.3024 11.568C16.0819 11.9955 16.162 12.8256 16.3221 14.4859C16.4399 15.7068 16.2369 16.88 15.5555 17.9697C15.2577 18.4458 15.1088 18.6839 14.6283 18.8786C14.1477 19.0733 13.8513 19.006 13.2585 18.8714Z"/></symbol><symbol id="hc-refresh-0" viewBox="0 0 24 24"><path d="M20.0092 2V5.13219C20.0092 5.42605 19.6418 5.55908 19.4537 5.33333C17.6226 3.2875 14.9617 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12"/></symbol><symbol id="hc-image-0" viewBox="0 0 24 24"><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z"/></symbol><symbol id="hc-image-1" viewBox="0 0 24 24"><path d="M5 21C9.37246 15.775 14.2741 8.88406 21.4975 13.5424"/></symbol><symbol id="hc-music-0" viewBox="0 0 24 24"><path d="M7 9.5C7 10.8807 5.88071 12 4.5 12C3.11929 12 2 10.8807 2 9.5C2 8.11929 3.11929 7 4.5 7C5.88071 7 7 8.11929 7 9.5ZM7 9.5V2C7.33333 2.5 7.6 4.6 10 5"/></symbol><symbol id="hc-music-1" viewBox="0 0 24 24"><path d="M13 19.5L13 11C13 10.09 13 9.63502 13.2466 9.35248C13.4932 9.06993 13.9938 9.00163 14.9949 8.86504C18.0085 8.45385 20.2013 7.19797 21.3696 6.42937C21.6498 6.24509 21.7898 6.15295 21.8949 6.20961C22 6.26627 22 6.43179 22 6.76283V17.9259"/></symbol><symbol id="hc-music-2" viewBox="0 0 24 24"><path d="M13 13C17.8 13 21 10.6667 22 10"/></symbol><symbol id="hc-video-0" viewBox="0 0 24 24"><path d="M2 11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4H10C13.2998 4 14.9497 4 15.9749 5.02513C17 6.05025 17 7.70017 17 11V13C17 16.2998 17 17.9497 15.9749 18.9749C14.9497 20 13.2998 20 10 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11Z"/></symbol><symbol id="hc-video-1" viewBox="0 0 24 24"><path d="M17 8.90585L17.1259 8.80196C19.2417 7.05623 20.2996 6.18336 21.1498 6.60482C22 7.02628 22 8.42355 22 11.2181V12.7819C22 15.5765 22 16.9737 21.1498 17.3952C20.2996 17.8166 19.2417 16.9438 17.1259 15.198L17 15.0941"/></symbol><symbol id="hc-file-0" viewBox="0 0 24 24"><path d="M8 7L16 7"/></symbol><symbol id="hc-file-1" viewBox="0 0 24 24"><path d="M8 11L12 11"/></symbol><symbol id="hc-file-2" viewBox="0 0 24 24"><path d="M13 21.5V21C13 18.1716 13 16.7574 13.8787 15.8787C14.7574 15 16.1716 15 19 15H19.5M20 13.3431V10C20 6.22876 20 4.34315 18.8284 3.17157C17.6569 2 15.7712 2 12 2C8.22877 2 6.34315 2 5.17157 3.17157C4 4.34314 4 6.22876 4 10L4 14.5442C4 17.7892 4 19.4117 4.88607 20.5107C5.06508 20.7327 5.26731 20.9349 5.48933 21.1139C6.58831 22 8.21082 22 11.4558 22C12.1614 22 12.5141 22 12.8372 21.886C12.9044 21.8623 12.9702 21.835 13.0345 21.8043C13.3436 21.6564 13.593 21.407 14.0919 20.9081L18.8284 16.1716C19.4065 15.5935 19.6955 15.3045 19.8478 14.9369C20 14.5694 20 14.1606 20 13.3431Z"/></symbol><symbol id="hc-update-0" viewBox="0 0 24 24"><path d="M17.9997 12.5C17.9997 12.5 13.5807 18.5 11.9996 18.5C10.4185 18.5 5.99966 12.5 5.99966 12.5"/></symbol><symbol id="hc-update-1" viewBox="0 0 24 24"><path d="M17.9997 5.50005C17.9997 5.50005 13.5807 11.5 11.9996 11.5C10.4185 11.5 5.99966 5.5 5.99966 5.5"/></symbol><symbol id="hc-check-0" viewBox="0 0 24 24"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z"/></symbol><symbol id="hc-check-1" viewBox="0 0 24 24"><path d="M8 12.75C8 12.75 9.6 13.6625 10.4 15C10.4 15 12.8 9.75 16 8"/></symbol><symbol id="hc-warn-0" viewBox="0 0 24 24"><path d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z"/></symbol><symbol id="hc-warn-1" viewBox="0 0 24 24"><path d="M12 17V13"/></symbol><symbol id="hc-warn-2" viewBox="0 0 24 24"><path d="M12 9.25H12.125M12.25 9.25C12.25 9.11193 12.1381 9 12 9C11.8619 9 11.75 9.11193 11.75 9.25C11.75 9.38807 11.8619 9.5 12 9.5C12.1381 9.5 12.25 9.38807 12.25 9.25Z"/></symbol></svg>
+<section>
+  <h1>Atlas design system</h1>
+  <p class="lead">The one place the interface's colours, type, spacing, corners and components come from.
+  Everything on this page is drawn from the tokens at the top of the file, so the page is the reference,
+  not a picture of one. Rules that hold everywhere: flat surfaces, no gradients, no glass or blur, no
+  glow, 1 px borders, and one accent colour.</p>
+  <p class="note">Mirrors <code>crates/rf-ui/src/tokens.rs</code> (corners, spacing, strokes) and the theme
+  (colours). When a token changes here it changes there in the same commit.</p>
+
+  <h2>Colour — the brand ramp</h2>
+  <div class="grid cols-6">
+    <div class="swatch"><div class="chip" style="background:var(--primary)"></div>
+      <div class="meta"><b>primary</b><span>#BD473B · 5.09 on white</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--primary-hover)"></div>
+      <div class="meta"><b>hover</b><span>#A63E34 · 6.25</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--primary-pressed)"></div>
+      <div class="meta"><b>pressed</b><span>#90362D · 7.63</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--primary-subtle)"></div>
+      <div class="meta"><b>subtle</b><span>#FAF0EF · row hover</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--primary-border)"></div>
+      <div class="meta"><b>border</b><span>#E1ACA7</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--primary-on-dark)"></div>
+      <div class="meta"><b>on dark</b><span>#D48780 · 6.51 on #16161A</span></div></div>
+  </div>
+  <p class="note">The primary passes AA as text on white (5.09). On the dark surface it does not (3.55),
+  so text and icons there use <code>--primary-on-dark</code>; the base colour stays for fills.</p>
+
+  <h3>Neutrals</h3>
+  <div class="grid cols-6">
+    <div class="swatch"><div class="chip" style="background:var(--bg)"></div><div class="meta"><b>bg</b><span>#FAF9F8</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--surface)"></div><div class="meta"><b>surface</b><span>#FFFFFF</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--surface-2)"></div><div class="meta"><b>surface 2</b><span>#F2F1EF</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--border)"></div><div class="meta"><b>border</b><span>#E3E1DE</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--text)"></div><div class="meta"><b>text</b><span>#1B1A1F</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--text-secondary)"></div><div class="meta"><b>text 2</b><span>#5F5C57</span></div></div>
+  </div>
+
+  <h3>States</h3>
+  <div class="grid cols-4">
+    <div class="swatch"><div class="chip" style="background:var(--success)"></div><div class="meta"><b>success</b><span>#2E7D4F · 5.05</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--warning)"></div><div class="meta"><b>warning</b><span>#8F5A00 · 5.78</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--error)"></div><div class="meta"><b>error</b><span>#C0392B · 5.44</span></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--info)"></div><div class="meta"><b>info</b><span>#2A6FB0 · 5.25</span></div></div>
+  </div>
+
+  <h2>Type</h2>
+  <p class="note">IBM Plex Sans for Latin, IBM Plex Sans Arabic for Arabic, both shipped inside the app
+  (SIL OFL 1.1) so no machine needs the font installed. The Arabic face changes the letters only: the
+  layout, order and alignment stay left to right.</p>
+  <div class="grid" style="gap:var(--space-sm)">
+    <div style="font-size:var(--text-3xl);font-weight:var(--weight-semibold)">26 / semibold — page title</div>
+    <div style="font-size:var(--text-2xl);font-weight:var(--weight-semibold)">20 / semibold — section</div>
+    <div style="font-size:var(--text-xl);font-weight:var(--weight-semibold)">17 / semibold — card title</div>
+    <div style="font-size:var(--text-lg)">15 / regular — dialog text</div>
+    <div style="font-size:var(--text-md)">13 / regular — body, rows, buttons</div>
+    <div style="font-size:var(--text-sm);color:var(--text-secondary)">12 / regular — secondary, captions</div>
+    <div style="font-size:var(--text-xs);color:var(--text-secondary)">11 / regular — group labels</div>
+  </div>
+
+  <h2>Space and corners</h2>
+  <div class="row">
+    <span class="tag">2</span><span class="tag">4</span><span class="tag">6</span><span class="tag">8</span>
+    <span class="tag">12</span><span class="tag">16</span><span class="tag">24</span><span class="tag">32</span>
+  </div>
+  <div class="row" style="margin-top:var(--space-md)">
+    <div style="width:96px;height:48px;background:var(--surface-2);border:var(--border-width) solid var(--border);border-radius:var(--radius-sm)"></div>
+    <div style="width:96px;height:48px;background:var(--surface-2);border:var(--border-width) solid var(--border);border-radius:var(--radius-md)"></div>
+    <div style="width:96px;height:48px;background:var(--surface-2);border:var(--border-width) solid var(--border);border-radius:var(--radius-lg)"></div>
+    <div style="width:96px;height:32px;background:var(--surface-2);border:var(--border-width) solid var(--border);border-radius:var(--radius-pill)"></div>
+  </div>
+  <p class="note">6 for small parts, 8 for rows, buttons and menus, 12 for cards and panels, pill for tags
+  and switches. Nothing is raised by a shadow: a floating surface is told apart by its 1 px border and a
+  lighter or darker fill than what is behind it.</p>
+
+  <h2>Buttons</h2>
+  <div class="row">
+    <button class="btn btn-primary">Apply</button>
+    <button class="btn btn-secondary">Cancel</button>
+    <button class="btn btn-ghost">Skip</button>
+    <button class="btn btn-icon" title="Settings">⚙</button>
+    <button class="btn" disabled>Disabled</button>
+  </div>
+  <p class="note">One primary per view. Hover darkens the fill, pressed darkens it again, focus is a 2 px
+  ring in the primary colour, and a disabled button loses its fill rather than its border.</p>
+
+  <h3>The update button</h3>
+  <div class="row">
+    <button class="update-btn available"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-update-0"/><use href="#hc-update-1"/></svg> Update available</button>
+    <button class="update-btn current"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-check-0"/><use href="#hc-check-1"/></svg> Up to date</button>
+  </div>
+  <p class="note">The state shows in the button's weight and its words, not in a coloured dot: an update that
+  is available is the primary button (filled #BD473B, white text), and a copy that is up to date is a quiet
+  one (surface fill, 1 px border, normal text). No green, no red, and no dot on the primary colour.</p>
+
+  <h2>Fields</h2>
+  <div class="row" style="align-items:flex-end">
+    <div class="field"><label>Search</label><input class="input" placeholder="Type to search"></div>
+    <div class="field"><label>Switch</label>
+      <div class="row"><div class="switch on"></div><div class="switch"></div></div></div>
+  </div>
+
+  <h2>Menus, tabs, cards</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="menu">
+      <div class="item">Open<span class="short">Enter</span></div>
+      <div class="item">Open in new tab</div>
+      <div class="sep"></div>
+      <div class="item">Rename<span class="short">F2</span></div>
+      <div class="item">Copy path<span class="short">Ctrl+C</span></div>
+      <div class="sep"></div>
+      <div class="item" style="color:var(--error)">Delete<span class="short">Del</span></div>
+    </div>
+    <div class="card" style="width:320px">
+      <div style="font-size:var(--text-lg);font-weight:var(--weight-semibold);margin-bottom:var(--space-xs)">Atlas is up to date</div>
+      <div style="color:var(--text-secondary)">Updates come from Atlas's own server.</div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:var(--space-md)">
+    <div class="tabs"><div class="tab active">General</div><div class="tab">Appearance</div><div class="tab">Files</div></div>
+  </div>
+
+  <h2>Sidebar</h2>
+  <div class="sidebar">
+    <div class="row-item active"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-home-0"/></svg> Home</div>
+    <div class="row-item"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-quick-0"/></svg> Quick access</div>
+    <div class="group">Drives</div>
+    <div class="row-item"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-drive-0"/><use href="#hc-drive-1"/><use href="#hc-drive-2"/></svg> Windows (C:)</div>
+    <div class="row-item"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-drive-0"/><use href="#hc-drive-1"/><use href="#hc-drive-2"/></svg> Temporary Storage (D:)</div>
+    <div class="group">Places</div>
+    <div class="row-item"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-network-0"/><use href="#hc-network-1"/><use href="#hc-network-2"/><use href="#hc-network-3"/><use href="#hc-network-4"/></svg> Network</div>
+    <div class="row-item"><svg class="hci " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-trash-0"/><use href="#hc-trash-1"/></svg> Recycle Bin</div>
+  </div>
+
+  <h2>Toasts</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="toast"><div class="ico">✓</div><div><b>Atlas 0.1.1 is ready</b><span>Installs when you restart.</span></div></div>
+    <div class="toast success"><div class="ico">✓</div><div><b>Moved 12 files</b><span>Into “Invoices 2026”. Ctrl+Z takes it back.</span></div></div>
+    <div class="toast error"><div class="ico">!</div><div><b>Could not reach the server</b><span>The update check will try again later.</span></div></div>
+  </div>
+  <p class="note">Atlas's own shape, not a copy of the system's: the same 8 px corner, 1 px border and
+  font as every other surface. No coloured edge: the outcome is carried by the status icon in its own
+  colour (accent, green, red) and by the title, so the card stays one clean surface. Icon on the left,
+  title over a secondary line. No transparency, no blur, no shadow.</p>
+
+  <h2>Icons</h2>
+  <p class="note">Hugeicons Stroke Rounded (MIT), drawn at 1.5 px, 16–24 px, in the text colour. The set is
+  replacing the Lucide SVGs the app still compiles in; the icons on this page are the real ones, not placeholders.</p>
+  <div class="icons"><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-folder-0"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-file-0"/><use href="#hc-file-1"/><use href="#hc-file-2"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-image-0"/><use href="#hc-image-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-music-0"/><use href="#hc-music-1"/><use href="#hc-music-2"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-video-0"/><use href="#hc-video-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-search-0"/><use href="#hc-search-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-settings-0"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-download-0"/><use href="#hc-download-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-upload-0"/><use href="#hc-upload-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-star-0"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-pin-0"/><use href="#hc-pin-1"/></svg><svg class="hci " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#hc-refresh-0"/></svg></div>
+
+  <h2>Selection is neutral</h2>
+  <p class="note">A selected row, a focused field, a pressed control: all neutral. The accent is kept for the
+  things that ask to be pressed or that mark the active place — a primary button, the current tab's underline,
+  the switch when it is on. A list where every selection is orange reads as an alert, not as a position.</p>
+  <div class="row" style="gap:20px;align-items:flex-start;margin-top:12px">
+    <div style="border:var(--hairline);border-radius:8px;padding:8px;width:260px;background:var(--surface)">
+      <div style="padding:6px 10px;border-radius:6px;background:var(--surface-2);font-weight:600">Selected row</div>
+      <div style="padding:6px 10px;border-radius:6px;color:var(--text-secondary)">Another row</div>
+      <div style="padding:6px 10px;border-radius:6px;color:var(--text-secondary)">A third row</div>
+      <div style="margin-top:10px;border:1px solid var(--text-secondary);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--text-secondary)">Focused field · darker line, no colour</div>
+      <div style="margin-top:10px"><span style="background:var(--primary);color:#fff;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:600">Primary action</span></div>
+    </div>
+    <p class="note" style="max-width:420px">Nothing on this page draws an accent outline on focus or press. The
+    keyboard still sees where it is: the line goes a step darker (or the fill a step deeper), which reads at a
+    glance and never looks like a warning.</p>
+  </div>
+
+  <h2>Dark</h2>
+  <p class="note">The same tokens, one step down. Opaque: no transparency, no blur, no shadow. Separation is
+  the same 1 px hairline. The accent is lifted for dark surfaces — <code>#D48780</code> reads 6.51 on
+  <code>#1E1E23</code>, where the brand orange would not pass.</p>
+  <div class="row" style="gap:20px;align-items:flex-start;margin-top:14px">
+    <div style="background:#16161A;border-radius:12px;padding:16px;width:420px">
+      <div style="background:#1E1E23;border:1px solid #33333A;border-radius:8px;padding:12px;color:#F2F0EC">
+        <b>Invoices 2026</b>
+        <div style="color:#B6B2AC;font-size:12px;margin-top:2px">24 files · 3.4 MB</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <span style="background:#D48780;color:#1B1A1F;border-radius:9999px;padding:4px 12px;font-weight:600;font-size:12px">Restart now</span>
+          <span style="border:1px solid #33333A;color:#F2F0EC;border-radius:9999px;padding:4px 12px;font-size:12px">Later</span>
+        </div>
+      </div>
+      <div style="background:#1A1A1F;border:1px solid #33333A;border-radius:8px;padding:10px;margin-top:10px;color:#B6B2AC;font-size:12px">
+        Sidebar row · <span style="color:#D48780">selected</span>
+      </div>
+    </div>
+    <div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;max-width:360px">
+        <span class="chip" style="background:#16161A;color:#F2F0EC">bg #16161A</span>
+        <span class="chip" style="background:#1E1E23;color:#F2F0EC">surface #1E1E23</span>
+        <span class="chip" style="background:#26262C;color:#F2F0EC">surface-2 #26262C</span>
+        <span class="chip" style="background:#33333A;color:#F2F0EC">border #33333A</span>
+        <span class="chip" style="background:#F2F0EC;color:#16161A">text #F2F0EC</span>
+        <span class="chip" style="background:#B6B2AC;color:#16161A">text-2 #B6B2AC</span>
+        <span class="chip" style="background:#D48780;color:#1B1A1F">accent #D48780</span>
+      </div>
+      <p class="note" style="max-width:360px">Settings › Appearance › Theme: Automatic (follows Windows and
+      changes with it at once), Light, Dark. The accent follows the Windows colour when that switch is on.</p>
+    </div>
+  </div>
+
+  <h2>Corners nest: inner = outer − gap</h2>
+  <p class="note">When a surface sits inside another, its corner is smaller by exactly the gap between them,
+  never the same radius twice: <code>inner = max(0, outer - gap)</code>. Two 8 px corners 4 px apart read as
+  one thick corner; the inner one has to be 4 px to look parallel. A control that is a pill stays a pill at
+  any depth — the rule never turns a pill into a number.</p>
+  <div class="row" style="gap:24px;align-items:flex-start;margin-top:14px">
+    <div style="border:var(--hairline);border-radius:20px;padding:8px;background:var(--surface-2);width:210px">
+      <div style="border:var(--hairline);border-radius:12px;padding:8px;background:var(--surface)">
+        <div style="border:var(--hairline);border-radius:4px;padding:10px 12px;background:var(--primary-subtle);font-size:12px;color:var(--primary-pressed)">
+          inner 4 px
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:6px">12 px, 8 px from the edge</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);margin-top:6px">20 px, 8 px from the edge</div>
+    </div>
+    </div>
+    <div style="max-width:420px">
+      <div class="note" style="margin:0 0 6px"><b>Worked example</b></div>
+      <ul class="note" style="margin:0">
+        <li>Card 12 px inside a panel with 4 px padding → 8 px.</li>
+        <li>Row 8 px inside a menu with 6 px padding → 2 px.</li>
+        <li>Thumbnail 6 px inside a card with 3 px padding → 3 px.</li>
+        <li>Field 8 px inside a bar with 4 px padding → 4 px.</li>
+        <li>Tab 8 px inside a tab strip with 2 px padding → 6 px.</li>
+        <li>Button 8 px inside a card with 8 px padding → 0 px, so a pill instead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Motion</h2>
+  <p class="note">Three durations and three curves, used everywhere: 140 ms for a state change inside a control,
+  220 ms for something appearing or a tab changing, 320 ms with the spring curve for a switch or a panel
+  settling. The switch below is the real shape: the knob stretches while pressed, passes the end and springs
+  back. Windows "reduce motion" turns all of it into an instant change.</p>
+  <div class="row" style="align-items:center;gap:24px;margin-top:12px">
+    <div class="switch on" onclick="this.classList.toggle('on')"></div>
+    <div class="switch" onclick="this.classList.toggle('on')"></div>
+    <span class="note" style="margin:0">56 x 30 px track, 24 px knob, on = accent, off = neutral grey (never blue).</span>
+  </div>
+  <div class="row" style="gap:16px;margin-top:14px">
+    <span class="chip">fast 140 ms</span><span class="chip">normal 220 ms</span><span class="chip">slow 320 ms</span>
+    <span class="chip">standard</span><span class="chip">enter</span><span class="chip">spring</span>
+  </div>
+
+  <h2>What not to do</h2>
+  <ul class="note">
+    <li>No shadows or elevation anywhere, and no glow: a near shadow was tried and rejected. Every surface
+        separates with the same 1 px <code>--hairline</code> in <code>--border</code>, never a heavier line
+        to look more important.</li>
+    <li>No gradients, glass, blur, gloss or glow anywhere in the interface.</li>
+    <li>No second accent colour: state colours are for state, not for decoration.</li>
+    <li>No thin, unfilled outlines on a control the user is meant to press.</li>
+    <li>No text in the primary colour on the dark surface: use <code>--primary-on-dark</code>.</li>
+    <li>No size or spacing outside the scale above.</li>
+  </ul>
+</section>
+</body>
+</html>

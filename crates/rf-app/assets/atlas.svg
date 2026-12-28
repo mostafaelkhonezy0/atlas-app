@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- Atlas mark: a peak with a horizon bar. Drawn for Atlas, flat by design: no gradient,
+     no gloss, no shadow. Readable at 16 px. -->
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="#16161a"/>
+  <path d="M 512.0,257.7 L 811.5,746.0 L 658.6,746.0 L 512.0,479.2 L 365.3,746.0 L 212.4,746.0 Z" fill="#ffffff"/>
+  <path d="M 390.3,618.0 L 633.6,618.0 L 633.6,692.9 L 390.3,692.9 Z" fill="#f97316"/>
+</svg>
