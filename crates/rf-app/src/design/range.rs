@@ -3,6 +3,7 @@
 //! motion. No shadow, no glass, no blue in the track beyond the accent itself (DESIGN.md, from Mohamed's reference file).
 
 use gpui::*;
+use rf_ui::FluentBuilder as _;
 
 use crate::theme::Palette;
 
@@ -132,8 +133,8 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
 }
 
 
-//! The slider control itself: a spec (what it changes), the pointer, the keys and the drag. It is here rather than in a screen
-//! because the Dock's size and opacity sliders use it too - the same control that the appearance page had.
+// The slider control itself: a spec (what it changes), the pointer, the keys and the drag. It is here rather than in a screen
+// because the Dock's size and opacity sliders use it too - the same control that the appearance page had.
 
 /// Width of a slider's track and the thumb's size, in logical px.
 pub const SLIDER_W: f32 = 220.;
@@ -192,24 +193,6 @@ impl Render for SliderGhost {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
     }
-}
-
-/// A slider for one HyperGlass value: a thin track filled up to a round thumb. A click puts the thumb there, a drag moves it, the arrow
-/// keys move it while it has the focus. Every step is applied and drawn at once and written to the file once the steps settle.
-fn slider(which: Hg, p: &Palette, value: u8, focus: FocusHandle, dragging: bool) -> AnyElement {
-    let spec = SliderSpec {
-        id: which as usize,
-        max: 100,
-        big: 10,
-        get: std::rc::Rc::new(move |cx| which.get(cx.global::<Settings>())),
-        apply: std::rc::Rc::new(move |v, cx| {
-            if which.get(cx.global::<Settings>()) != v {
-                settings::update_live(cx, |s| which.set(s, v));
-            }
-        }),
-        release: None,
-    };
-    slider_for(spec, p, value, focus, dragging)
 }
 
 /// What a slider is bound to: the positions 0..=`max` it offers, how to read the current one and what to do for each step. The

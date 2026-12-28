@@ -8,7 +8,7 @@ use parking_lot::Mutex;
 use rf_ui::IconName as L;
 use rf_win::taskbar_pin::{self, Pin};
 
-use crate::settings_view::{button, card};
+use crate::settings_view::{button, card as settings_card};
 use crate::t;
 use crate::theme::Palette;
 
@@ -50,7 +50,7 @@ pub(crate) fn card(p: &Palette, cx: &mut App) -> AnyElement {
         _ => t!("Windows önce size sorar. Görev çubuğundaki Dosya Gezgini simgesi yine Dosya Gezgini'ni açabilir."),
     };
     let control = if pin == Some(Pin::NotPinned) && !asking { button("taskbar-pin", p, t!("Sabitle"), ask) } else { div().into_any_element() };
-    card(p, L::Pin, t!("Görev çubuğunda atlas"), Some(text), control)
+    settings_card(p, L::Pin, t!("Görev çubuğunda atlas"), Some(text), control)
 }
 
 /// The Pin button: Windows is made ready on another thread, then asked on this one, the windows' own (it takes the question from no other).

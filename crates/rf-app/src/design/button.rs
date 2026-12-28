@@ -3,6 +3,7 @@
 //! button is a hairline or a quiet icon.
 
 use gpui::*;
+use rf_ui::FluentBuilder as _;
 use rf_ui::{Icon, IconName as L, tokens::icon};
 
 use crate::theme::{self, Palette};

@@ -2,6 +2,7 @@
 //! the light one), the indicator sliding on the logical inline start. No blue: Mohamed, 2026-12-28.
 
 use gpui::*;
+use rf_ui::FluentBuilder as _;
 
 use crate::theme::Palette;
 

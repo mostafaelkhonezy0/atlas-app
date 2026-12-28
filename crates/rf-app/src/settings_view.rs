@@ -4168,7 +4168,7 @@ pub(crate) fn glass_preset_select(p: &Palette, s: &Settings) -> AnyElement {
 
 
 // The slider control and its spec live in the design system now (the Dock's sliders use them too); these keep their names here.
-use crate::design::range::{HG_DRAG, SLIDER_HELD, SLIDER_W, SliderDrag, SliderEnd, SliderGhost, SliderSpec, SliderStep, slider_for, slider_key_in, slider_position_at, THUMB};
+pub(crate) use crate::design::range::{HG_DRAG, SLIDER_HELD, SLIDER_W, SliderDrag, SliderEnd, SliderGhost, SliderSpec, SliderStep, slider_for, slider_key_in, slider_position_at, THUMB};
 #[cfg(test)]
 use crate::design::range::{slider_key, slider_value_at};
 
