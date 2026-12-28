@@ -111,6 +111,7 @@ pub fn bar(
         let ink = if i == chosen { chosen_ink(p) } else { idle_ink(p) };
         bar = bar.child(
             div()
+                .id(("seg-part", i))
                 .flex_1()
                 .flex()
                 .items_center()
