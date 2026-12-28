@@ -547,7 +547,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Buraya taşı", "Move here"),
     ("Temizle", "Clear"),
     ("Rafa ekle", "Add to shelf"),
-    (),
     ("Rafı göster/gizle", "Show/hide shelf"),
     ("Yer imleri çubuğunu göster/gizle", "Show/hide the bookmarks bar"),
     ("Tam ekran", "Full screen"),
