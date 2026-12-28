@@ -1,18 +1,24 @@
 name: Atlas release
 
 # Builds the installer package Atlas updates itself from: vpk turns the built exes into
-# releases.win.json + *-full.nupkg + Setup.exe. No tag, no public release, no signing:
-# the files are an artifact, and they are published to our own update address by hand.
+# releases.win.json + *-full.nupkg + Setup.exe.
+#
+# A tag `v*` builds it and publishes a GitHub release with every file in it, so the releases page is
+# the one place a person looks: the installer, the portable build, the update package, the feed's data
+# files, and the licence files. A manual run only leaves an artifact behind.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to pack (empty reads it from crates/rf-app/Cargo.toml)"
+        description: "Version to pack (empty reads it from the root Cargo.toml)"
         required: false
         default: ""
+  push:
+    tags:
+      - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -55,6 +61,12 @@ jobs:
           $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
           vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --outputDir releases --channel win
 
+          # the licence and the notices travel with the packages, not only inside them: this is a public repository
+          Copy-Item LICENSE releases/LICENSE
+          Copy-Item "crates/rf-ui/assets/icons/LICENSE-LUCIDE" "releases/LICENSE-LUCIDE"
+          if (Test-Path "THIRD-PARTY-NOTICES.md") { Copy-Item "THIRD-PARTY-NOTICES.md" "releases/THIRD-PARTY-NOTICES.md" }
+          "version=$version" | Out-File -FilePath "releases/version.txt" -Encoding utf8
+
           Get-ChildItem releases | Format-Table Name, Length
           # Cloudflare's free static host takes 25 MiB a file: the package has to fit, or the feed has no home
           $big = Get-ChildItem releases | Where-Object { $_.Length -gt 25MB }
@@ -64,3 +76,16 @@ jobs:
           name: atlas-release
           path: releases/*
           if-no-files-found: error
+
+      # a tag is the release: every file the build made is attached, and RELEASE-NOTES.md is the description
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = (Get-Content "releases/version.txt") -replace '^version=', '' -replace '\s', ''
+          Write-Host "publishing $tag (version $version)"
+          $files = Get-ChildItem releases | Where-Object { $_.Name -ne "version.txt" } | ForEach-Object { $_.FullName }
+          gh release create $tag @files --repo "${{ github.repository }}" --title "Atlas $version" --notes-file RELEASE-NOTES.md
