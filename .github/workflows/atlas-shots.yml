@@ -1,0 +1,263 @@
+name: Atlas shots
+
+# Opens the Atlas build on a Windows runner with a real recent-files list and photographs the sidebar
+# and the Quick access page (three layouts, plus Arabic), then the Settings page.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a finished Atlas release run (artifact atlas-release)"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  quick:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Atlas-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name, Length | Format-Table
+
+      - name: Make demo files and put them in Windows' recent items
+        shell: pwsh
+        run: |
+          $demo = "C:\demo"
+          Remove-Item $demo -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $demo | Out-Null
+          $files = @(
+            "تقرير المبيعات - ديسمبر.xlsx",
+            "invoice-2026-12.pdf",
+            "عقد الإيجار.pdf",
+            "meeting-notes.txt",
+            "budget-2027.csv"
+          )
+          foreach ($n in $files) { Set-Content -Path (Join-Path $demo $n) -Value "demo file" -Encoding UTF8 }
+          New-Item -ItemType Directory -Force "$demo\Photos" | Out-Null
+          New-Item -ItemType Directory -Force "$demo\Projects\2026" | Out-Null
+
+          # WScript.Shell refuses an Arabic target ("Value does not fall within the expected range"), so the shortcuts are
+          # written through the Unicode shell-link interface instead.
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          using System.Text;
+          [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+          internal class ShellLink { }
+          [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+          internal interface IShellLinkW {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cch, IntPtr pfd, uint fFlags);
+            void GetIDList(out IntPtr ppidl);
+            void SetIDList(IntPtr pidl);
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cch);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cch);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cch);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+            void GetHotkey(out short pwHotkey);
+            void SetHotkey(short wHotkey);
+            void GetShowCmd(out int piShowCmd);
+            void SetShowCmd(int iShowCmd);
+            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cch, out int piIcon);
+            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+            void Resolve(IntPtr hwnd, uint fFlags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+          }
+          public static class Lnk {
+            public static void Make(string lnk, string target) {
+              var link = (IShellLinkW)new ShellLink();
+              link.SetPath(target);
+              ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(lnk, false);
+            }
+          }
+          "@ -Language CSharp
+
+          $recent = Join-Path $env:APPDATA "Microsoft\Windows\Recent"
+          New-Item -ItemType Directory -Force $recent | Out-Null
+          $i = 0
+          foreach ($n in $files) {
+            $i++
+            $target = Join-Path $demo $n
+            $lnkPath = Join-Path $recent ($n + ".lnk")
+            [Lnk]::Make($lnkPath, $target)
+            Start-Sleep -Milliseconds 200
+            (Get-Item -LiteralPath $lnkPath).LastWriteTime = (Get-Date).AddMinutes(-$i)
+          }
+          Write-Host "--- Recent ---"
+          Get-ChildItem -LiteralPath $recent | Select-Object Name, LastWriteTime | Format-Table
+
+      - name: Open the app and capture the sidebar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class W {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, int extra);
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [W]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [W]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          function ShotScreen($name) {
+            $b = New-Object System.Drawing.Bitmap(1920, 1080)
+            $g = [System.Drawing.Graphics]::FromImage($b)
+            try { $g.CopyFromScreen(0, 0, 0, 0, $b.Size) } catch { Write-Host "screen failed: $_" }
+            $g.Dispose()
+            $b.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $b.Dispose()
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          $p = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "C:\demo" -PassThru
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          $h = $p.MainWindowHandle
+          Write-Host "pid=$($p.Id) hwnd=$h exited=$($p.HasExited)"
+          if ($h -eq [IntPtr]::Zero) { Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle; exit 0 }
+          [W]::ShowWindow($h, 5) | Out-Null
+          [W]::SetForegroundWindow($h) | Out-Null
+          Start-Sleep -Seconds 4
+          Shot $h "10-sidebar"
+          ShotScreen "11-screen"
+          Start-Sleep -Seconds 3
+          Shot $h "12-sidebar-later"
+          # the Quick access page in each of the three layouts
+          foreach ($style in @("A","B","C")) {
+            Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            $env:ATLAS_QUICK_STYLE = $style
+            $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+            Start-Sleep -Seconds 18
+            $q.Refresh()
+            $qh = $q.MainWindowHandle
+            Write-Host "style $style hwnd=$qh"
+            if ($qh -ne [IntPtr]::Zero) {
+              [W]::ShowWindow($qh, 3) | Out-Null
+              [W]::SetForegroundWindow($qh) | Out-Null
+              [W]::SetCursorPos(1250, 700) | Out-Null
+              Start-Sleep -Seconds 3
+              Shot $qh "20-page-$style"
+              ShotScreen "21-page-$style-screen"
+            }
+            Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          # the same page in Arabic: the language is a setting in the config folder
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          Set-Content "C:\rfcfg\settings.toml" 'language = "ar"'
+          $env:ATLAS_QUICK_STYLE = "A"
+          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          Start-Sleep -Seconds 18
+          $q.Refresh()
+          $qh = $q.MainWindowHandle
+          Write-Host "arabic hwnd=$qh"
+          if ($qh -ne [IntPtr]::Zero) {
+            [W]::ShowWindow($qh, 3) | Out-Null
+            [W]::SetForegroundWindow($qh) | Out-Null
+            [W]::SetCursorPos(1250, 700) | Out-Null
+            Start-Sleep -Seconds 3
+            Shot $qh "22-page-A-arabic"
+            ShotScreen "23-page-A-arabic-screen"
+          }
+          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
+      - name: Open Settings and capture the AI rows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class W {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, int extra);
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [W]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [W]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          $p = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "C:\demo" -PassThru
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          $h = $p.MainWindowHandle
+          Write-Host "pid=$($p.Id) hwnd=$h"
+          if ($h -eq [IntPtr]::Zero) { Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle; exit 0 }
+          [W]::ShowWindow($h, 5) | Out-Null
+          [W]::SetForegroundWindow($h) | Out-Null
+          Start-Sleep -Seconds 3
+          # Ctrl+, is the Settings page
+          [System.Windows.Forms.SendKeys]::SendWait("^,")
+          Start-Sleep -Seconds 4
+          Shot $h "30-settings"
+          # the page scrolls: the AI rows are near its end
+          [W]::SetCursorPos(600, 500) | Out-Null
+          for ($i = 0; $i -lt 6; $i++) { [W]::mouse_event(0x0800, 0, 0, -600, 0); Start-Sleep -Milliseconds 300 }
+          Start-Sleep -Seconds 2
+          Shot $h "31-settings-scrolled"
+          for ($i = 0; $i -lt 4; $i++) { [W]::mouse_event(0x0800, 0, 0, -600, 0); Start-Sleep -Milliseconds 300 }
+          Start-Sleep -Seconds 2
+          Shot $h "32-settings-end"
+          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-shots
+          path: shots/*.png
+          if-no-files-found: warn
