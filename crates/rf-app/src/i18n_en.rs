@@ -1040,9 +1040,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Yönetici yardımcısı için bir güvenlik güncellemesi var. Güncellemek için Windows bir kez izin soracak.", "There is a security update for the administrator helper. Windows asks once to update it."),
     ("Yardımcıyı kapat", "Turn the helper off"),
     ("Yılbaşı süsleri açık: Dock'ta kar, arama kutularında buz. Ayarlar › Genel › Sezonsal'dan kapatabilirsin.", "New Year's decorations are on: snow on the Dock, ice on the search fields. You can turn them off in Settings › General › Seasonal."),
-    (
-        
-    ),
     ("Hareketli bir duvar kâğıdı programı çalıştığı için “Hareketli duvar kâğıtlarıyla çalış” açıldı: duvar kâğıdı simgelerin arkasında görünür.", "A live wallpaper program is running, so “Work with live wallpapers” was turned on: the wallpaper shows behind the icons."),
     ("Yılbaşı gibi dönemlerin süsleri", "Decorations for seasons like the New Year"),
     ("Uygulamalar solda", "Apps on the left"),
@@ -1122,9 +1119,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Aramada dizine alma", "Leave out of the search index"),
     ("Dizine alınmayan klasörler", "Folders left out of the index"),
     ("Her zaman:", "Always:"),
-    (
-        
-    ),
     ("Bu klasörlerin içinde arama diskte yapılır. Bir klasörü sağ tıklayıp \"Aramada dizine alma\" ile de ekleyebilirsiniz.", "Searching inside these folders walks the disk. You can also right-click a folder and choose \"Leave out of the search index\"."),
     ("Klasör ekle…", "Add folder…"),
     ("Dizine alınmayacak klasör", "Folder to leave out of the index"),
@@ -2549,9 +2543,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Sonraki kaynak", "Next source"),
     ("Denetim merkezinde gösterilenler", "Shown in the control centre"),
     ("Kartlar ve döşemeler", "Cards and tiles"),
-    (
-        
-    ),
     ("Koyu tema", "Dark mode"),
     ("Uyanık tut", "Keep awake"),
     ("Güç modu", "Power mode"),
@@ -2757,24 +2748,12 @@ pub const EN: &[(&str, &str)] = &[
     ("Vurgu rengi", "Accent color"),
     ("Gizlenen sürücüler", "Hidden drives"),
     ("Bu sürücüyü gizle", "Hide this drive"),
-    (
-        
-    ),
     ("Windows'un rengi", "Windows' color"),
     ("Kendi rengim…", "My own color…"),
     ("Rengi #RRGGBB biçiminde yazın, örneğin #F7630C.", "Write the color as #RRGGBB, for example #F7630C."),
-    (
-        
-    ),
     ("Dosya türlerine göre programlar", "Programs by file type"),
-    (
-        
-    ),
     ("Yeni tür", "New type"),
     ("Henüz liste yok", "No lists yet"),
-    (
-        
-    ),
     ("Listeler", "Lists"),
     ("Uzantıları değiştir", "Change extensions"),
     ("Yeni dosya türü", "New file type"),
@@ -2790,21 +2769,12 @@ pub const EN: &[(&str, &str)] = &[
     ("Bu türdeki dosyalar yeniden Windows'un varsayılan programıyla açılır.", "Files of this type open with Windows' default program again."),
     ("Henüz program yok: bir program ekleyin.", "No program yet: add one."),
     ("Çift tıklama", "Double click"),
-    (
-        
-    ),
     ("çift tıklama", "double click"),
     ("Listeden çıkar", "Remove from the list"),
     ("Program ekle…", "Add program…"),
     ("Yol yaz…", "Type a path…"),
     ("Çift tıklamada ilk programla aç", "Open with the first program on a double click"),
     ("\"Birlikte aç\" menüsünde yalnızca bu programları göster", "Show only these programs under \"Open with\""),
-    (
-        
-    ),
-    (
-        
-    ),
     ("Program başlatılamadı", "The program could not be started"),
     ("Klasör bulunamadı ya da açılamadı; kural kendiliğinden çalışmıyor. Klasör yerine gelince kuralı kaydedin ya da atlas'ı yeniden başlatın.", "The folder was not found or cannot be opened; the rule is not running by itself. Save the rule once the folder is back, or restart Atlas."),
     ("kural kendi sonucunu yeniden yakalıyor; çalıştırılmadı. Koşulu daraltın ya da dosyaları başka bir klasöre gönderin.", "the rule would match its own result again; not run. Narrow the condition or send the files to another folder."),
@@ -3314,9 +3284,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Ayarlanmadı: hava durumu konumunuza göre gösterilir", "Not set: the weather is for your location"),
     // The space between the Dock's icons (issue 3197)
     ("Simgeler arasındaki boşluk", "Space between icons"),
-    (
-        
-    ),
     ("Fahrenheit kullan", "Use Fahrenheit"),
     ("Bilgisayarın yaklaşık konumu (yaklaşık bir kilometreye yuvarlanmış) Windows'tan istenir ve hava durumunu almak için Open-Meteo'ya gönderilir; başka hiçbir yere gönderilmez.", "The PC's approximate position (rounded to about a kilometre) is asked from Windows and sent to Open-Meteo to get the forecast; nothing else is sent anywhere."),
     ("Konum Windows'ta kapalı ya da masaüstü uygulamalara izin verilmemiş; şehir adı yazılmışsa o kullanılır.", "Location is off in Windows, or desktop apps are not allowed to use it; the typed city is used if there is one."),
@@ -3522,9 +3489,6 @@ pub const EN: &[(&str, &str)] = &[
         "When on, turning the mouse wheel over an app's Dock icon turns the overall volume up or down instead of that app's own volume; the level is shown on the icon for a moment. When off, the app's own volume changes.",
     ),
     ("Tekerleğin ses adımı", "Volume step of the wheel"),
-    (
-        
-    ),
     ("Windows Güvenliği", "Windows Security"),
     ("Ses", "Sound"),
     ("Yukarı taşı", "Move up"),
@@ -3730,13 +3694,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Arşivde ad çakışması", "Name clash in the archive"),
     ("İlkini tut", "Keep first"),
     ("Sonunkini tut", "Keep last"),
-    (
-        
-    ),
     ("Arşivdeki bağlantılar", "Links in the archive"),
-    (
-        
-    ),
     ("Desteklenmeyen arşiv türü: {path}", "Unsupported archive type: {path}"),
     ("Tar arşivinde çok fazla girdi var", "The tar archive has too many entries"),
     ("Sıkıştırılmış dosya okunamadı", "Could not read the compressed file"),
@@ -4053,9 +4011,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Klasörler aynı", "The folders are the same"),
     ("Farklı", "Different"),
     ("Okunacak dosya yok", "No files to read"),
-    (
-        
-    ),
     ("İçerikler karşılaştırılıyor:", "Comparing contents:"),
     ("1 dosya okunamadı", "1 file could not be read"),
     ("{n} dosya okunamadı", "{n} files could not be read"),
