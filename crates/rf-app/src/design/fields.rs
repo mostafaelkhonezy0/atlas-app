@@ -23,7 +23,10 @@ pub fn search_field(state: &Entity<InputState>, p: &Palette) -> Input {
 
 /// The search box in a page or a command bar.
 pub fn search(state: &Entity<InputState>, p: &Palette) -> Input {
-    search_field(state, p).form(p.hover)
+    // no frame and no focus shape (Mohamed, 2026-12-29: "remove the outline around the search bar and the focus"): the fill says
+    // where the box is, and the hairline it used to carry turned into an accent ring the moment it had the keyboard. The toolbar
+    // box is built the same way, so the two agree.
+    search_field(state, p).filled(field::FORM_HEIGHT, p.hover)
 }
 
 /// The same box, sized for a toolbar (the Recycle Bin's search travels between the page and the command bar).
