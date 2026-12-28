@@ -13361,7 +13361,7 @@ impl FolderView {
     /// The folders are the tiles (112 px, the folder's symbol at 64 px over its name) and the files are rows of their own: one layout,
     /// the one Mohamed picked on 2026-12-28. The cards that counted a folder's items and the compact rows are gone - the cards read
     /// every pinned folder's directory on every paint, and the rows cut the names too short to read.
-    fn render_quick_access(&mut self, p: &Palette, _window: &Window, cx: &mut Context<Self>) -> AnyElement {
+    fn render_quick_access(&mut self, p: &Palette, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let (pins, recent) = {
             let places = self.places.read(cx);
             let s = cx.global::<crate::settings::Settings>();
@@ -13421,27 +13421,65 @@ impl FolderView {
             page = page.child(div().text_sm().text_color(p.text_secondary).child(t!("Henüz açılmış dosya yok. Windows'un kendi son kullanılanlar listesi burada görünür.")));
         }
         let mut files = v_flex().gap_0p5();
+        // The date column is as wide as the widest date it holds, measured once for the whole list so every row lines up with the
+        // next; the type column has a fixed width. Under a narrow window the type goes first, then the date: the name keeps its
+        // room to the end (Mohamed, 2026-12-28).
+        let dates: Vec<String> = recent.iter().map(|r| r.modified_ms.map(format::datetime).unwrap_or_default()).collect();
+        let date_w = {
+            let sm = px(f32::from(window.rem_size()) * 0.875);
+            let font = window.text_style().font();
+            let ts = window.text_system();
+            let widest = dates
+                .iter()
+                .filter(|s| !s.is_empty())
+                .map(|s| {
+                    let run = TextRun { len: s.len(), font: font.clone(), color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
+                    f32::from(ts.layout_line(s, sm, &[run], None).width)
+                })
+                .fold(0., f32::max);
+            recent_time_width(widest)
+        };
+        let page_w = f32::from(window.viewport_size().width);
+        let show_date = page_w >= 780.;
+        let show_type = page_w >= 940.;
         for (i, item) in recent.iter().enumerate() {
             let path = item.target.clone();
             let open = cx.listener(move |_: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 open_in_background(path.clone(), cx);
             });
             let where_ = item.target.parent().map(rf_core::history::display_name).unwrap_or_default();
-            files = files.child(
-                h_flex()
-                    .id(("qa-file", i))
-                    .h(px(30.))
-                    .px_2()
-                    .gap_2()
-                    .items_center()
-                    .rounded(theme::RADIUS_SM)
-                    .cursor_pointer()
-                    .hover(|s| s.bg(p.hover))
-                    .child(Icon::new(L::File).size(px(20.)).text_color(p.text_secondary))
-                    .child(div().text_sm().text_color(p.text).truncate().child(item.name.clone()))
-                    .child(div().text_xs().text_color(p.text_secondary).truncate().child(where_))
-                    .on_click(open),
-            );
+            let ext = item.target.extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
+            let type_ = crate::icons::type_label_of(item.is_dir, &ext);
+            let mut row = h_flex()
+                .id(("qa-file", i))
+                .h(px(30.))
+                .px_2()
+                .gap_2()
+                .items_center()
+                .rounded(theme::RADIUS_SM)
+                .cursor_pointer()
+                .hover(|s| s.bg(p.hover))
+                .child(Icon::new(L::File).size(px(20.)).text_color(p.text_secondary))
+                // the name comes first in the row and first in the room it gets: it is the last thing to be cut
+                .child(div().flex_1().min_w_0().text_sm().text_color(p.text).truncate().child(crate::rtl::display_text(&item.name)))
+                .child(div().w(px(150.)).flex_shrink_0().text_xs().text_color(p.text_secondary).truncate().child(where_));
+            if show_date {
+                row = row.child(
+                    div()
+                        .w(px(date_w))
+                        .flex_shrink_0()
+                        .text_xs()
+                        .text_color(p.text_secondary)
+                        .whitespace_nowrap()
+                        // tabular figures: the dates sit under one another instead of drifting with the digit widths
+                        .font_features(FontFeatures::new([(FontFeatureTag::expect_valid(*b"tnum"), 1)]))
+                        .child(crate::rtl::display_text(dates.get(i).map(String::as_str).unwrap_or_default())),
+                );
+            }
+            if show_type {
+                row = row.child(div().w(px(140.)).flex_shrink_0().text_xs().text_color(p.text_secondary).truncate().child(crate::rtl::display_text(&type_)));
+            }
+            files = files.child(row.on_click(open));
         }
         page.child(files).into_any_element()
     }
@@ -14713,6 +14751,7 @@ mod tile_tests {
             is_dir,
             size: None,
             created_ms: None,
+            modified_ms: None,
         }
     }
 
@@ -19295,7 +19334,7 @@ mod recent_sort_tests {
     use std::path::PathBuf;
 
     fn r(name: &str, size: Option<u64>) -> Recent {
-        Recent { name: name.into(), target: PathBuf::from(name), used_ms: 0, is_dir: size.is_none(), size, created_ms: None }
+        Recent { name: name.into(), target: PathBuf::from(name), used_ms: 0, is_dir: size.is_none(), size, created_ms: None, modified_ms: None }
     }
 
     #[test]
