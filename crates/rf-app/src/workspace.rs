@@ -10943,7 +10943,7 @@ impl Workspace {
                 if metrics { d.text_size(px(12. * text_scale)) } else { d.text_size(px(14. * text_scale)).line_height(px((20. * text_scale).round())) }
             })
             .relative()
-            .when(fluent, |d| d.bg(p.selection).child(theme::selection_pill(p)))
+            .child(theme::nav_dot_slot(fluent, &p))
             .when(kb_ringed, |d| d.child(div().absolute().inset_0().rounded(theme::RADIUS_SM).border_2().border_color(p.accent)))
             // while the row moves (the sidebar scrolls) the scene paints the pill itself: the engine's lens would trail the row
             .when(lens_key.is_some() && crate::glass::lens_phase(self.glass_hwnd, crate::glass::SLOT_SIDEBAR) != crate::glass::LensPhase::Rest, |d| {

@@ -258,7 +258,7 @@ impl StartView {
             .border_color(transparent_black())
             .cursor_pointer()
             .track_focus(&self.page_focus)
-            .focus_visible(move |s| s.border_color(ring))
+            .focus_visible(|s| s)
             .hover(move |s| s.bg(hover))
             .active(move |s| s.bg(pressed))
             .when(back, |d| d.child(Icon::new(L::ChevronLeft).size(icon::XS).text_color(secondary)))

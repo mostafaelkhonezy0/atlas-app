@@ -1521,7 +1521,7 @@ fn action(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>,
         .text_sm()
         .cursor_pointer()
         .tab_index(0)
-        .focus_visible(move |s| s.border_color(ring))
+        .focus_visible(|s| s)
         .active(|s| s.opacity(0.8));
     let base = if primary {
         let accent = p.accent;
@@ -1685,7 +1685,7 @@ fn addon_row(info: &AddonInfo, p: &Palette, cx: &mut App) -> AnyElement {
         .rounded(crate::theme::RADIUS_SM)
         .border_1()
         .border_color(gpui::transparent_black())
-        .focus_visible(move |s| s.border_color(ring))
+        .focus_visible(|s| s)
         .child(Icon::new(if open { L::ChevronDown } else { L::ChevronRight }).size(icon::SM).text_color(p.text_tertiary))
         .child(mark)
         // three lines (the user, 2026-12-24: "isim, altında taglar, altında açıklama"): the name, with its downloads; under it its

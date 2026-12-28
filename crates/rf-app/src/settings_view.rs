@@ -2050,7 +2050,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
             .relative()
             .rounded(if lens { crate::glass::row_radius(h) } else { theme::RADIUS_SM })
             .text_sm()
-            .when(selected && !lens, |d| d.bg(p.selection).child(theme::selection_pill(p)))
+            .child(theme::nav_dot_slot(selected, &p))
             .when(selected && lens_moving, |d| d.child(crate::glass::lens_stand_in(p.dark, h)))
             .when(selected && lens, |d| d.child(crate::glass::lens_probe(crate::glass::SLOT_SETTINGS, key)))
             .when(!selected, |d| d.group_hover("set-nav-row", |s| s.bg(p.hover)))

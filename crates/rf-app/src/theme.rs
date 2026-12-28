@@ -153,10 +153,10 @@ impl Palette {
         let accent = system_accent().map(|a| a.dark1()).unwrap_or(0x005FB8);
         Self {
             dark: false,
-            window_bg: hexa(0xF3F3F3, 0.30),
-            titlebar_bg: hexa(0xEBEBEB, 0.0),
-            sidebar_bg: hexa(0xFFFFFF, 0.0),
-            content_bg: hexa(0xFFFFFF, 0.50),
+            window_bg: hex(0xF3F3F3),
+            titlebar_bg: hex(0xF3F3F3),
+            sidebar_bg: hex(0xFAFAFA),
+            content_bg: hex(0xFFFFFF),
             address_bar_bg: None,
             menu_hover_bg: None,
             menu_hover_text: None,
@@ -165,21 +165,21 @@ impl Palette {
             card_bg: popup_colours::LIGHT,
             custom_card: false,
             black: false,
-            bar_bg: hexa(0xF9F9F9, 0.0),
-            tile_bg: hexa(0xFFFFFF, 0.70),
-            tile_hover: hexa(0xF9F9F9, 0.50),
-            border: hexa(0x000000, 0.07),
-            divider: hexa(0x000000, 0.07),
+            bar_bg: hex(0xFFFFFF),
+            tile_bg: hex(0xFFFFFF),
+            tile_hover: hex(0xF0F0F0),
+            border: hex(0xCCCCCC),
+            divider: hex(0xE4E4E4),
             text: hexa(0x000000, 0.90),
             text_secondary: hexa(0x000000, 0.62),
             text_tertiary: hexa(0x000000, 0.45),
             accent: hex(accent),
             accent_text: hex(0xFFFFFF),
-            hover: hexa(0x000000, 0.04),
-            pressed: hexa(0x000000, 0.07),
-            selection: hexa(0x000000, 0.06),
-            selection_border: hexa(0x15171A, 0.28),
-            tab_active: hexa(0xFFFFFF, 0.70),
+            hover: hex(0xEDEDED),
+            pressed: hex(0xE6E6E6),
+            selection: hex(0xEBEBEB),
+            selection_border: hex(0xB8BCC2),
+            tab_active: hex(0xFFFFFF),
             danger: hex(0xC42B1C),
             liquid: false,
         }
@@ -201,17 +201,17 @@ impl Palette {
             card_bg: popup_colours::BLACK,
             black: true,
             bar_bg: hexa(0x000000, 0.0),
-            tile_bg: hexa(0xFFFFFF, 0.04),
-            tile_hover: hexa(0xFFFFFF, 0.08),
-            border: hexa(0xFFFFFF, 0.14),
-            divider: hexa(0xFFFFFF, 0.12),
+            tile_bg: hex(0x141414),
+            tile_hover: hex(0x1C1C1C),
+            border: hex(0x2E2E2E),
+            divider: hex(0x1F1F1F),
             text: hex(0xFFFFFF),
             text_secondary: hexa(0xFFFFFF, 0.72),
             text_tertiary: hexa(0xFFFFFF, 0.50),
-            hover: hexa(0xFFFFFF, 0.08),
-            pressed: hexa(0xFFFFFF, 0.12),
-            selection: hexa(0xFFFFFF, 0.11),
-            tab_active: hexa(0xFFFFFF, 0.08),
+            hover: hex(0x1A1A1A),
+            pressed: hex(0x242424),
+            selection: hex(0x1C1C1C),
+            tab_active: hex(0x1A1A1A),
             ..Self::dark()
         }
     }
@@ -231,15 +231,15 @@ impl Palette {
             address_bar_bg: None,
             menu_hover_bg: None,
             menu_hover_text: None,
-            address_bg: hex(0x1E1E23),
+            address_bg: hex(0x242428),
             toolbar_bg: hex(0x16161A),
             card_bg: popup_colours::DARK,
             custom_card: false,
             black: false,
-            bar_bg: hex(0x1E1E23),
-            tile_bg: hex(0x1E1E23),
-            tile_hover: hex(0x26262C),
-            border: hex(0x33333A),
+            bar_bg: hex(0x242428),
+            tile_bg: hex(0x242428),
+            tile_hover: hex(0x2A2A30),
+            border: hex(0x3A3A42),
             divider: hex(0x2A2A30),
             text: hex(0xF2F0EC),
             text_secondary: hex(0xB6B2AC),
@@ -248,11 +248,11 @@ impl Palette {
             // white on the accent, as in the light theme: the dark ink this used to carry was for the old lifted fill and
             // sat at 1.86:1 on #0a2fc8. White on #3d61f5 is 4.97:1.
             accent_text: hex(0xFFFFFF),
-            hover: hex(0x26262C),
-            pressed: hex(0x2E2E35),
+            hover: hex(0x2A2A30),
+            pressed: hex(0x33333A),
             selection: hex(0x2A2A31),
-            selection_border: hexa(0xFFFFFF, 0.30),
-            tab_active: hex(0x26262C),
+            selection_border: hex(0x4A4A52),
+            tab_active: hex(0x2A2A30),
             danger: hex(0xFF9A8F),
             liquid: false,
         }
@@ -740,6 +740,18 @@ fn selected_item_at(p: &Palette, _percent: u8) -> Hsla {
 
 /// The selection marker shared by every list (sidebar, details, columns, menus): a short
 /// rounded accent bar on the left edge of a selected row. The row must be `relative()`.
+/// The mark of the open row in a navigation list: a 5 px dot in the accent at the row's leading edge, and nothing else - no fill
+/// behind the row and no bar down its side (Mohamed, 2026-12-28).
+pub fn nav_dot(p: &Palette) -> Div {
+    div().w(px(5.)).h(px(5.)).flex_shrink_0().rounded_full().bg(p.accent)
+}
+
+/// The room a navigation row keeps for [`nav_dot`] whether it is open or not, so the names do not move when the choice does.
+pub fn nav_dot_slot(open: bool, p: &Palette) -> Div {
+    let dot = div().w(px(5.)).h(px(5.)).flex_shrink_0();
+    if open { dot.rounded_full().bg(p.accent) } else { dot }
+}
+
 pub fn selection_pill(p: &Palette) -> Div {
     selection_pill_joined(p, false, false)
 }

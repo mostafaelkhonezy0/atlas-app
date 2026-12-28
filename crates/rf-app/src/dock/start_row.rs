@@ -77,7 +77,7 @@ impl StartView {
             .border_color(transparent_black())
             .cursor_pointer()
             .track_focus(focus)
-            .focus_visible(move |s| s.border_color(ring))
+            .focus_visible(|s| s)
             .when(on, |d| d.bg(pressed))
             .when(!on, |d| d.hover(move |s| s.bg(hover)))
             .active(move |s| s.bg(pressed))
