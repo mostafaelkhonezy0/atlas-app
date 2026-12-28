@@ -1702,6 +1702,10 @@ pub struct Settings {
     pub icon_theme: IconThemePref,
     /// Folder name of a freedesktop pack under `%APPDATA%\atlas\icon-themes` (empty = none).
     pub icon_theme_pack: String,
+    /// The pack Atlas ships was offered once: a file that still said "windows" with no pack (the old default, not a choice) moved
+    /// onto it, and choosing Native afterwards stays chosen.
+    #[serde(default)]
+    pub icon_pack_offered: bool,
     pub animations: AnimPref,
     /// How long the desktop selection rectangle fades after the button comes up, in ms (0 = gone at once).
     /// The default is KDE Kirigami's short duration, as Plasma's rubber band uses.
@@ -3138,6 +3142,7 @@ impl Default for Settings {
             // installs and picks still wins
             icon_theme: IconThemePref::Freedesktop,
             icon_theme_pack: "Atlas".to_string(),
+            icon_pack_offered: true,
             animations: AnimPref::System,
             selection_fade_ms: default_selection_fade_ms(),
             folder_animations: FolderAnimPref::Off,
@@ -4084,9 +4089,12 @@ impl Settings {
         // The folder set Atlas ships became the program's own artwork (Mohamed, 2026-12-29): a file written while the shell's icons
         // were the only default says "windows" with no pack, which is the old default and not a choice, so it moves to the shipped
         // pack once. A pack the user installed and picked is kept as it is.
-        if self.icon_theme == IconThemePref::Windows && self.icon_theme_pack.is_empty() {
-            self.icon_theme = IconThemePref::Freedesktop;
-            self.icon_theme_pack = "Atlas".to_string();
+        if !self.icon_pack_offered {
+            self.icon_pack_offered = true;
+            if self.icon_theme == IconThemePref::Windows && self.icon_theme_pack.is_empty() {
+                self.icon_theme = IconThemePref::Freedesktop;
+                self.icon_theme_pack = "Atlas".to_string();
+            }
         }
         // older files: "restore_session = false" means "start with a new tab"
         if !self.restore_session && self.startup == StartupPref::Continue {
