@@ -1,0 +1,66 @@
+name: Atlas release
+
+# Builds the installer package Atlas updates itself from: vpk turns the built exes into
+# releases.win.json + *-full.nupkg + Setup.exe. No tag, no public release, no signing:
+# the files are an artifact, and they are published to our own update address by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to pack (empty reads it from crates/rf-app/Cargo.toml)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: atlas
+      - name: Build
+        run: cargo build --release -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
+      - name: Pack
+        shell: pwsh
+        run: |
+          $out = "dist/atlas-release"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          foreach ($f in @("atlas.exe","directlook.exe","atlas-shellguard.exe","atlas-elevated.exe","atlas-launcher.exe","atlas_dialog.dll")) {
+            $src = "target/release/$f"
+            if (-not (Test-Path $src)) { throw "missing $src" }
+            Copy-Item $src $out
+          }
+          Copy-Item LICENSE $out
+          # what a distributed copy has to carry: the ISC notice for the Lucide icons (they are compiled
+          # into the exe, so the notice cannot ride along inside them) and the third-party list beside it
+          Copy-Item "crates/rf-ui/assets/icons/LICENSE-LUCIDE" "$out/LICENSE-LUCIDE"
+          if (Test-Path "THIRD-PARTY-NOTICES.md") { Copy-Item "THIRD-PARTY-NOTICES.md" $out }
+
+          $version = "${{ inputs.version }}"
+          if (-not $version) {
+            # the crates take their version from [workspace.package] in the root Cargo.toml
+            $line = Select-String -Path "Cargo.toml" -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+            if (-not $line) { throw "no version in the root Cargo.toml" }
+            $version = $line.Matches[0].Groups[1].Value
+          }
+          Write-Host "packing version $version"
+
+          dotnet tool install --global vpk
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --outputDir releases --channel win
+
+          Get-ChildItem releases | Format-Table Name, Length
+          # Cloudflare's free static host takes 25 MiB a file: the package has to fit, or the feed has no home
+          $big = Get-ChildItem releases | Where-Object { $_.Length -gt 25MB }
+          if ($big) { Write-Host "OVER 25 MiB: $($big.Name -join ', ')" } else { Write-Host "every file fits in 25 MiB" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-release
+          path: releases/*
+          if-no-files-found: error
