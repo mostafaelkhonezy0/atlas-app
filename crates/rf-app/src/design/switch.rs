@@ -83,8 +83,9 @@ pub struct Rect {
 }
 
 /// The track's colour: the accent when on, Mohamed's grey when off, both at half strength when disabled.
-pub fn track_colour(on: bool, disabled: bool, accent: Hsla) -> Hsla {
-    let mut c = if on { accent } else { rgb(SW_OFF).into() };
+pub fn track_colour(on: bool, disabled: bool, p: &Palette) -> Hsla {
+    // both steps come from the ladder: the ink for on, the element border for off. Nothing written by hand.
+    let mut c = if on { p.text } else { p.border };
     if disabled {
         c.a *= 0.5;
     }
@@ -166,7 +167,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .w(px(rest.w))
         .h(px(rest.h))
         .rounded_full()
-        .bg(white());
+        .bg(if on { p.window_bg } else { p.text });
     let mut track = div()
         .id(id)
         .group(group)
@@ -176,7 +177,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .w(px(SW_W))
         .h(px(SW_H))
         .rounded_full()
-        .bg(track_colour(on, disabled, p.accent))
+        .bg(track_colour(on, disabled, p))
         .child(
             canvas(
                 move |_, window, _| {

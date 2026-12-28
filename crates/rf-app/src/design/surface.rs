@@ -14,7 +14,10 @@ pub fn page_card(p: &Palette) -> Div {
 
 /// The same shell on another fill (a settings row sits on `p.hover`, a page card on `p.card_bg`).
 pub fn page_card_with(p: &Palette, fill: Hsla) -> Div {
-    div().w_full().rounded(theme::RADIUS).bg(fill).border_1().border_color(p.border)
+    // no border on a card (Mohamed, 2026-12-28: "cut the outline down on anything that does not need it"): the fill is the step
+    // off the page, and a border here only drew a second edge around the same shape
+    let _ = p;
+    div().w_full().rounded(theme::RADIUS).bg(fill)
 }
 
 /// The hairline between two rows of a card: one device pixel, the divider colour, full width.
