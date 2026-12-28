@@ -40,14 +40,20 @@ pub fn display_path(path: &str) -> String {
 }
 
 pub fn display_text(text: &str) -> String {
-    if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
+    if (text.starts_with('\u{2067}') || text.starts_with('\u{2066}')) && text.ends_with('\u{2069}') {
         return text.to_owned();
     }
-    // A name that begins right to left is held as one right-to-left unit only in a window that reads right to left. In an English
-    // window the paragraph runs left to right and the name stays in it; wrapped, the extension moved to the far left, away from the
-    // name it belongs to ("xlsx. تقرير المبيعات - ديسمبر"). The Arabic window is unchanged. (Mohamed, 2026-12-28)
-    if crate::i18n::active().is_rtl() && first_strong_is_rtl(text) {
-        format!("\u{2067}{text}\u{2069}")
+    // A name that begins right to left is held in an isolate of the window's own direction. Left plain in an English window, the
+    // toolkit read the paragraph from the name's first letter and the extension moved to the far left, away from the name it belongs
+    // to ("xlsx. تقرير المبيعات - ديسمبر"). (Mohamed, 2026-12-28)
+    if first_strong_is_rtl(text) {
+        // the window's own direction holds the name: right to left in an Arabic window, left to right in an English one, where the
+        // plain string had the toolkit read the paragraph from the name's first letter and put the extension at the far left
+        if crate::i18n::active().is_rtl() {
+            format!("\u{2067}{text}\u{2069}")
+        } else {
+            format!("\u{2066}{text}\u{2069}")
+        }
     } else {
         text.to_owned()
     }
@@ -59,8 +65,10 @@ pub fn display_text(text: &str) -> String {
 pub fn edit_text(name: &str) -> (String, usize) {
     // The box always adds its own pair around a right-to-left name, even when the name carries a pair of its own:
     // that is what lets strip_edit_marks take out exactly the pair added here and leave the name's own marks alone.
-    if crate::i18n::active().is_rtl() && first_strong_is_rtl(name) {
-        (format!("\u{2067}{name}\u{2069}"), '\u{2067}'.len_utf8())
+    if first_strong_is_rtl(name) {
+        // the same isolate the row shows the name in (see display_text), so the box and the row cannot disagree
+        let mark = if crate::i18n::active().is_rtl() { '\u{2067}' } else { '\u{2066}' };
+        (format!("{mark}{name}\u{2069}"), mark.len_utf8())
     } else {
         (name.to_owned(), 0)
     }
@@ -79,7 +87,7 @@ pub fn strip_edit_marks(text: &str) -> String {
 /// Byte offsets, in order, of the marks in `text` that are the box's own.
 fn box_marks(text: &str) -> Vec<usize> {
     let last = text.len().saturating_sub('\u{2069}'.len_utf8());
-    if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
+    if (text.starts_with('\u{2067}') || text.starts_with('\u{2066}')) && text.ends_with('\u{2069}') {
         return vec![0, last];
     }
     // End or Home puts the caret outside the pair, and what is typed there lands beyond a mark. The pair still is the
@@ -110,7 +118,7 @@ fn box_marks(text: &str) -> Vec<usize> {
     // closing mark at the very end of one with more closers than openers.
     let opens = text.chars().filter(|c| matches!(c, '\u{2066}' | '\u{2067}' | '\u{2068}')).count();
     let closes = text.chars().filter(|c| *c == '\u{2069}').count();
-    if opens > closes && text.starts_with('\u{2067}') {
+    if opens > closes && (text.starts_with('\u{2067}') || text.starts_with('\u{2066}')) {
         return vec![0];
     }
     if closes > opens && text.ends_with('\u{2069}') {
