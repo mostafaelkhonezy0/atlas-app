@@ -1,0 +1,28 @@
+name: Dead code report
+
+# rustc's own dead-code analysis, written to one file: which items nothing reads or calls.
+# Manual only: it costs a full build and changes nothing.
+on:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: atlas
+      - name: Check every target and keep the warnings
+        shell: pwsh
+        run: |
+          cargo check -p rf-app --all-targets --message-format=short 2>&1 | Out-File -Encoding utf8 dead-code.txt
+          Write-Host "lines: $((Get-Content dead-code.txt).Count)"
+          Get-Content dead-code.txt | Select-String -Pattern "never used|never read|never constructed|unused" | ForEach-Object { $_.Line }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dead-code
+          path: dead-code.txt
+          if-no-files-found: error
