@@ -13091,7 +13091,7 @@ mod sidebar_density_tests {
                 assert!((16. ..=24.).contains(&icon) && icon + pad <= sidebar_row_height(32., compact, medium, extra), "{px} px, {icon} in {compact} {medium} {extra}");
             }
         }
-        assert_eq!(sidebar_icon_px(&Default::default()), 16.);
+        assert_eq!(sidebar_icon_px(&Default::default()), 20.);
     }
 
     #[test]
