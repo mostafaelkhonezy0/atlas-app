@@ -41,7 +41,6 @@ pub enum Sub {
     GeneralBackup,
     GeneralSeasonal,
     AppearanceTheme,
-    AppearanceGlass,
     AppearanceText,
     AppearanceWindow,
     AppearanceBars,
@@ -150,15 +149,12 @@ const fn s(sub: Sub, cat: Cat, icon: L, name: &'static str, blurb: &'static str,
 }
 
 /// Every sub-page, in the order its category lists them.
-pub static SUBS: [SubInfo; 60] = [
+pub static SUBS: [SubInfo; 59] = [
     s(Sub::Overview, Cat::Overview, L::Grid2x2, "Genel bakış", "En çok sorulan ayarlar, son değişiklikler ve özellikler", true),
     s(Sub::WindowsExplorer, Cat::Windows, L::FolderOpen, "Dosya Gezgini'nin yerine", "Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın ya da Explorer kalsın", true),
     s(Sub::WindowsStartup, Cat::Windows, L::Power, "Açılış ve arka plan", "Windows ile başlatma, pencere kapanınca arka planda çalışma", true),
     s(Sub::WindowsDialogs, Cat::Windows, L::AppWindow, "Aç ve Kaydet pencereleri", "Diğer programların Aç, Kaydet ve klasör seçme pencereleri", true),
     s(Sub::AppearanceTheme, Cat::Appearance, L::Palette, "Tema ve renkler", "Açık ve koyu tema, vurgu rengi, arka plan, simge teması", true),
-    // the one home for "glass" (design 1.2.2, M15; FAQ #2: about thirty answers each had to name three or four switches on two
-    // categories, the window's material under Theme and the Dock's solid background under the Dock)
-    s(Sub::AppearanceGlass, Cat::Appearance, L::Sparkles, "Cam ve saydamlık", "HyperGlass, Mica ve düz arka planlar; ekran görüntülerinde ne görünür", true),
     // (design 1.2.3, M22: the five "compact" places were on three pages; three meet here with the font and the text size)
     s(Sub::AppearanceText, Cat::Appearance, L::Type, "Yazı ve sıklık", "Yazı tipi, yazı boyutu ve ne kadar sık", true),
     s(Sub::AppearanceWindow, Cat::Appearance, L::AppWindow, "Pencere", "Animasyonlar, menüler, Dosya Gezgini görünümü, durum çubuğu, Windows simgeleri", true),
@@ -404,7 +400,6 @@ pub fn drawn_on(page: crate::settings_spec::Page) -> Sub {
         P::TabsOpening => Sub::TabsOpening,
         P::AppearanceTheme => Sub::AppearanceTheme,
         P::AppearanceText => Sub::AppearanceText,
-        P::AppearanceGlass => Sub::AppearanceGlass,
         P::AppearanceWindow => Sub::AppearanceWindow,
         P::AppearanceBars => Sub::AppearanceBars,
         P::AppearanceSidebar => Sub::AppearanceSidebar,
@@ -489,7 +484,6 @@ pub fn arg_of(sub: Sub) -> &'static str {
         Sub::GeneralBackup => "backup",
         Sub::GeneralSeasonal => "decorations",
         Sub::AppearanceTheme => "theme",
-        Sub::AppearanceGlass => "glass",
         Sub::AppearanceText => "text",
         Sub::AppearanceWindow => "window",
         Sub::AppearanceBars => "bars",
@@ -651,12 +645,11 @@ mod tests {
 
     /// The sub-pages the redesign made, or moved to a category it renamed (5.1, M14 on): their pair is their new address, no old
     /// argument (the old ones that named the moved pages are in `MOVED`).
-    const NEW_SUBS: [Sub; 28] = [
+    const NEW_SUBS: [Sub; 27] = [
         Sub::Overview,
         Sub::WindowsExplorer,
         Sub::WindowsStartup,
         Sub::WindowsDialogs,
-        Sub::AppearanceGlass,
         Sub::DockLook,
         Sub::DockAltTab,
         Sub::TabsOpening,

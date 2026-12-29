@@ -977,8 +977,6 @@ mod tests {
     /// or the desktop's entries hold them: their Turkish titles and pages, written out. Each title must still stand in the pages'
     /// source as a text of its own, so that renaming the row breaks this list and not, silently, the search.
     const DRAWN_WITH_CX: &[(&str, Sub)] = &[
-        ("Pencere arka planı", Sub::AppearanceGlass),
-        ("Cam", Sub::AppearanceGlass),
         ("Her zaman klasik Windows menüsü", Sub::ContextMenu),
         ("Masaüstüne kar yağsın", Sub::GeneralSeasonal),
         ("atlas nasıl çalışsın", Sub::WindowsExplorer),

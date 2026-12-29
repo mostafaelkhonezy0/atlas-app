@@ -23,11 +23,9 @@ pub fn related(sub: Sub) -> &'static [(Sub, &'static str)] {
         Sub::FilesBehaviour => &[(Sub::FilesSizes, "Üzerine gelince klasör boyutlarını hesapla")],
         Sub::FileSearch => &[(Sub::HyperSearch, "Web araması"), (Sub::FilesSizes, "Klasör boyutlarını Everything'den al")],
         Sub::FilesSizes => &[(Sub::FileSearch, "atlas'ın ad dizini (hızlı)")],
-        Sub::AppearanceWindow => &[(Sub::AppearanceGlass, "Düz Dock (camsız)")],
+        Sub::AppearanceWindow => &[],
         // (design 1.13: the other two of the five "compact" places, and the Dock's tray, whose homes are their own pages)
         Sub::AppearanceText => &[(Sub::FilesView, "Sıkışık öğeler"), (Sub::AppearanceWindow, "Kompakt menüler"), (Sub::DockRight, "Tepsi simgeleri sık dursun")],
-        // (design 1.2.2: the two other places glass is, whose homes are elsewhere)
-        Sub::AppearanceGlass => &[(Sub::DockAltTab, "Değiştiricinin arkasında cam"), (Sub::WindowsDialogs, "Aç / Kaydet penceresinde de HyperGlass")],
         Sub::DockGeneral => &[(Sub::Desktop, "Masaüstü simgelerini göster")],
         Sub::WindowsExplorer => &[(Sub::WindowsStartup, START_WITH_SYSTEM)],
         Sub::Tabs => &[(Sub::TwinPane, "Yeni sekmeleri çift bölmeyle aç")],
@@ -38,8 +36,7 @@ pub fn related(sub: Sub) -> &'static [(Sub, &'static str)] {
         // so one setting stays one row; the Windows key and Alt+Tab joined when the Dock's parts got their switches, M28)
         // (design 1.12: the update rows went to System › Updates, M21; people looked for them on About)
         Sub::About => &[(Sub::Updates, "Güncelleme kanalı")],
-        // (design 1.13: the Dock has a performance mode of its own, on the Glass page)
-        Sub::Performance => &[(Sub::AppearanceGlass, "Dock performans kipi")],
+        Sub::Performance => &[],
         // (HyperTask's key is on its add-on's page, M23: the link shows only while HyperTask is installed, `related_rows`)
         Sub::ShortcutsGlobal => &[
             (Sub::HyperSearch, "HyperSearch kısayolu"),
@@ -142,7 +139,6 @@ mod tests {
         let g = before.rfind("ag(AppearanceGroup::")? + "ag(AppearanceGroup::".len();
         Some(match before[g..].split(')').next()? {
             "Theme" => Sub::AppearanceTheme,
-            "Glass" => Sub::AppearanceGlass,
             "Text" => Sub::AppearanceText,
             "Window" | "WinIcons" => Sub::AppearanceWindow,
             "Tabs" => Sub::Tabs,
