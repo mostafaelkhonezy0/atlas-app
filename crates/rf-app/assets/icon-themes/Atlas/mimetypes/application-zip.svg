@@ -1,9 +1,0 @@
-<svg viewBox="0 0 200 164" role="img" aria-label="فولدر مضغوط">
-      <use href="#back"/>
-      <use href="#front"/>
-      <!-- السوستة -->
-      <g class="glyph"><rect x="91" y="47.0" width="10" height="4.2" rx="1.5"/><rect x="99" y="52.4" width="10" height="4.2" rx="1.5"/><rect x="91" y="57.8" width="10" height="4.2" rx="1.5"/><rect x="99" y="63.2" width="10" height="4.2" rx="1.5"/><rect x="91" y="68.6" width="10" height="4.2" rx="1.5"/><rect x="99" y="74.0" width="10" height="4.2" rx="1.5"/><rect x="91" y="79.4" width="10" height="4.2" rx="1.5"/><rect x="99" y="84.8" width="10" height="4.2" rx="1.5"/>
-        <path d="M92 93Q92 90 95 90H105Q108 90 108 93L106 103Q105.5 105 103.500 105H96.5Q94.5 105 94 103Z"/>
-        <path fill-rule="evenodd" d="M97.500 102H102.5L105 123Q105.500 129 100 129T95 123ZM98.5 119V122.500Q98.5 124.500 100 124.500T101.500 122.500V119Q101.500 117 100 117T98.5 119Z"/>
-      </g>
-    </svg>
