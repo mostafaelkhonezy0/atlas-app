@@ -568,6 +568,35 @@ fn freedesktop_name(cat: Category, ext: &str) -> &'static str {
 /// Freedesktop folder icon names, standard `folder` first, then MIME and legacy fallbacks.
 pub const FOLDER_NAMES: &[&str] = &["folder", "inode-directory", "directory"];
 
+/// The names a folder wears: its own picture when it holds something ("folder-with-files"), the plain one when it is empty. Only for
+/// the short lists (the sidebar's pins and the Quick access page): a list of files never asks, because that is one read per row.
+pub fn folder_names_for(path: &Path) -> &'static [&'static str] {
+    if folder_has_entries(path) {
+        &["folder-with-files", "folder", "inode-directory", "directory"]
+    } else {
+        FOLDER_NAMES
+    }
+}
+
+/// Whether `path` holds at least one entry, cached for a minute per path: the question is asked while the sidebar is drawn, and the
+/// answer only picks a picture, so a stale one for a minute costs nothing. The read stops at the first entry.
+fn folder_has_entries(path: &Path) -> bool {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::{Duration, Instant};
+    static SEEN: OnceLock<Mutex<HashMap<std::path::PathBuf, (bool, Instant)>>> = OnceLock::new();
+    let cache = SEEN.get_or_init(|| Mutex::new(HashMap::new()));
+    let now = Instant::now();
+    if let Some((answer, at)) = cache.lock().unwrap_or_else(|e| e.into_inner()).get(path) {
+        if now.duration_since(*at) < Duration::from_secs(60) {
+            return *answer;
+        }
+    }
+    let answer = std::fs::read_dir(path).map(|mut d| d.next().is_some()).unwrap_or(false);
+    cache.lock().unwrap_or_else(|e| e.into_inner()).insert(path.to_path_buf(), (answer, now));
+    answer
+}
+
 /// Icon names to try for a file kind. Exposed so the cache can queue one background lookup per entry.
 pub fn image_names(cat: Category, ext: &str) -> Vec<&'static str> {
     if cat == Category::Folder && ext.is_empty() {

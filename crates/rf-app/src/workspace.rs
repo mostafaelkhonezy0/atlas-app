@@ -11470,13 +11470,19 @@ impl Workspace {
         } else {
             // (a click on the name opens the page; it stops there, so it does not also fold the section the way the row's
             // own click does - the chevron beside it is what folds)
+            // the section's own picture from Mohamed's set, before its name (2026-12-29)
+            let qa_pic = crate::icon_theme::image_for_names(&crate::settings::icon_theme_pack(), &["folder-favorites"], 16);
             let label = div()
                 .px_2()
+                .flex()
+                .items_center()
+                .gap(px(6.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(p.text_tertiary)
                 .text_xs()
                 .cursor_pointer()
                 .hover(|s| s.text_color(p.text))
+                .when_some(qa_pic, |d, pic| d.child(img(pic).size(px(14.)).object_fit(ObjectFit::Contain)))
                 .child(t!("Hızlı Erişim"))
                 .id("sb-quick-open")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -11558,7 +11564,7 @@ impl Workspace {
             let drag = PinDrag { ix: i, path: f.path.clone(), title: title.clone().into() };
             let target_path = f.path.clone();
             let recycle_target = f.path.clone();
-            let item = self.sidebar_item(("sb-pin", i).into(), f.icon, p.accent, title, loc, active, true, None, p, cx, crate::icon_theme::FOLDER_NAMES);
+            let item = self.sidebar_item(("sb-pin", i).into(), f.icon, p.accent, title, loc, active, true, None, p, cx, crate::icon_theme::folder_names_for(&f.path));
             // drag a pin onto another to reorder
             head = head.child(
                 div()
@@ -11760,7 +11766,7 @@ impl Workspace {
                 bar,
                 p,
                 cx,
-                places::drive_icon_names(d.kind),
+                places::drive_icon_names_for(d.kind, d.letter),
             );
             if is_net(&d) {
                 net_drive_rows.push(row.into_any_element());
@@ -12033,7 +12039,7 @@ impl Workspace {
                 None,
                 p,
                 cx,
-                &[],
+                crate::tags::icon_names(d.color),
             ));
         }
         col = col.child(div().h(px(if extra_compact { 4. } else { 8. })).when(explorer_look, |d| d.flex_shrink_0()));
@@ -12097,7 +12103,7 @@ impl Workspace {
             None,
             p,
             cx,
-            &[],
+            &["preferences-system"],
         );
         // Files: Settings stays at the bottom of the sidebar, under a divider (unless it is a button of its own, in the address row)
         let settings_on_bar = cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "settings");

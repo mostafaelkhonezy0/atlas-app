@@ -25,6 +25,14 @@ pub struct Thumb {
     pub h: f32,
 }
 
+impl Thumb {
+    /// The middle of the thumb across, which the tests measure the growth from.
+    #[cfg(test)]
+    pub fn centre_x(&self) -> f32 {
+        self.x + self.w / 2.0
+    }
+}
+
 /// The slider's box (the settings page's: its height with the 1 px focus border).
 pub const SL_BOX_H: f32 = 24.0;
 pub const SL_BORDER: f32 = 1.0;

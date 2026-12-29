@@ -246,6 +246,15 @@ pub fn drive_icon_names(kind: DriveKind) -> &'static [&'static str] {
     }
 }
 
+/// The drive's own picture by its letter (Mohamed's icon set, 2026-12-29: every letter A-Z has one, and `C:` — the system drive — has
+/// its own, unlike the rest). A drive the shell gives no letter keeps its kind's art.
+pub fn drive_icon_names_for(kind: DriveKind, letter: char) -> &'static [&'static str] {
+    match letter.to_ascii_uppercase() {
+        'A' => &["drive-harddisk-a"], 'B' => &["drive-harddisk-b"], 'C' => &["drive-harddisk-c"], 'D' => &["drive-harddisk-d"], 'E' => &["drive-harddisk-e"], 'F' => &["drive-harddisk-f"], 'G' => &["drive-harddisk-g"], 'H' => &["drive-harddisk-h"], 'I' => &["drive-harddisk-i"], 'J' => &["drive-harddisk-j"], 'K' => &["drive-harddisk-k"], 'L' => &["drive-harddisk-l"], 'M' => &["drive-harddisk-m"], 'N' => &["drive-harddisk-n"], 'O' => &["drive-harddisk-o"], 'P' => &["drive-harddisk-p"], 'Q' => &["drive-harddisk-q"], 'R' => &["drive-harddisk-r"], 'S' => &["drive-harddisk-s"], 'T' => &["drive-harddisk-t"], 'U' => &["drive-harddisk-u"], 'V' => &["drive-harddisk-v"], 'W' => &["drive-harddisk-w"], 'X' => &["drive-harddisk-x"], 'Y' => &["drive-harddisk-y"], 'Z' => &["drive-harddisk-z"],
+        _ => drive_icon_names(kind),
+    }
+}
+
 #[derive(Clone)]
 pub struct Pinned {
     pub title: String,
