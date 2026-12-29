@@ -14558,7 +14558,6 @@ impl Workspace {
         self.glass_dark = None;
         self.glass_shown = false;
         self.glass_failed = true;
-        crate::glass::set_failure(Some(why));
         cx.notify();
     }
 
@@ -14706,8 +14705,6 @@ impl Render for Workspace {
         // RUSTYFILES_GLASS=1 forces Glass for this run (nothing is saved); a window whose glass failed is on Mica until the setting changes
         if self.backdrop_pref_seen != Some(backdrop) {
             if self.backdrop_pref_seen.is_some() {
-                // the user chose again: whatever was said about an earlier failure is old
-                crate::glass::set_failure(None);
             }
             self.backdrop_pref_seen = Some(backdrop);
             self.glass_failed = false;
