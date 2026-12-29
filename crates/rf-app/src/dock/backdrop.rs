@@ -305,35 +305,10 @@ impl IslandGlass {
     }
 
     fn attach(&mut self, now_ms: u64) {
-        // the solid background has no glass: the engine is not even told about the window (see `set_plain`)
-        if self.plain {
-            return;
-        }
-        // HyperGlass draws itself via DirectComposition + Desktop Duplication on Windows 10 rather than Windows 11's
-        // `DWMWA_SYSTEMBACKDROP_TYPE` (`settings::materials_available`), so gate it on `glass_available` instead.
-        // Users who prefer a solid dock still have Settings > Dock > "Solid background" (`look::plain`), and any
-        // capture failure falls back to `look::fallback_fill` via `Machine`.
-        if self.hwnd == 0 || !crate::settings::glass_available() {
-            self.machine.attach_failed(now_ms);
-            return;
-        }
-        let dark = self.tone.glass_dark();
-        if rf_win::glass::attach_with(self.hwnd, options(dark, self.scale, if self.hidden || self.plain || self.merged || self.opacity_zero { NO_SHAPE } else { self.shape })) {
-            self.sent_dark = dark;
-            self.sent_radius = rf_win::dock::layout::radius();
-            self.attached = true;
-            if self.effects != GlassEffects::default() {
-                rf_win::glass::set_effects(self.hwnd, self.effects);
-            }
-        } else {
-            let why = match rf_win::glass::state(self.hwnd) {
-                GlassState::Failed(why) => why,
-                _ => "the glass engine did not accept the window".into(),
-            };
-            log::warn!("dock glass: {why}");
-            self.release();
-            self.machine.attach_failed(now_ms);
-        }
+        // Atlas draws no glass: the engine is never asked for an island, and the island paints its own fill (Mohamed, 2026-12-29:
+        // "remove the glass entirely, in the Dock too"). The machine is told the attach did not happen, which is the state it already
+        // reaches on a PC without a graphics device, so every reader of `fallback`/`settled` sees what it saw before.
+        self.machine.attach_failed(now_ms);
     }
 
     /// The theme or the monitor's scale changed: the engine is told only what is new. The theme decides the tint only while the
