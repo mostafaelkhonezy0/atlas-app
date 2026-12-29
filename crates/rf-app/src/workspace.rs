@@ -11760,7 +11760,7 @@ impl Workspace {
                 bar,
                 p,
                 cx,
-                places::drive_icon_names(d.kind),
+                places::drive_icon_names_for(d.kind, d.letter),
             );
             if is_net(&d) {
                 net_drive_rows.push(row.into_any_element());
@@ -12097,7 +12097,7 @@ impl Workspace {
             None,
             p,
             cx,
-            &[],
+            &["preferences-system"],
         );
         // Files: Settings stays at the bottom of the sidebar, under a divider (unless it is a button of its own, in the address row)
         let settings_on_bar = cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "settings");
