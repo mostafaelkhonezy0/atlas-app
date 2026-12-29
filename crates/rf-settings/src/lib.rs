@@ -2759,6 +2759,9 @@ pub struct Settings {
     /// With `shell_hide_taskbar`: Explorer's own auto-hide is NOT turned on, so the hidden taskbar does not slide up when the pointer
     /// touches the screen's edge (off: the auto-hide is turned on, as before; see `shell/taskbar_hide.rs`).
     pub shell_taskbar_fully_hidden: bool,
+    /// Whether this file has been through the change of 2026-12-29 that made the taskbar fully hidden the default (see the
+    /// migration): a file from before it is moved once, and a person who turns the switch back off keeps it off.
+    pub shell_taskbar_fully_hidden_set: bool,
     /// The shell's media and volume keys while nobody owns the shell window: the part of `shell/live.rs` that takes the keys
     /// Explorer would have answered (issue 2761). Like the five parts above it is on by default and follows the one dock switch:
     /// with Explorer away these keys are dead without it, and beside Explorer it does nothing either way.
@@ -3547,7 +3550,10 @@ impl Default for Settings {
             shell_own_switcher: true,
             shell_tray_host: true,
             shell_hide_taskbar: true,
-            shell_taskbar_fully_hidden: false,
+            // (fully hidden: Explorer's own auto-hide made the hidden taskbar slide up at the bottom edge, and two bars showed
+            // - Mohamed, 2026-12-29: "one bar only")
+            shell_taskbar_fully_hidden: true,
+            shell_taskbar_fully_hidden_set: false,
             shell_volume_keys: true,
             dock_hide_volume_popup: false,
             // on by default since 1.3.2 (the user, 2026-12-19: windows should keep their minimize motion; a genie into the Dock comes as a choice)
@@ -4101,6 +4107,12 @@ impl Settings {
         if !self.restore_session && self.startup == StartupPref::Continue {
             self.startup = StartupPref::NewTab;
             self.restore_session = true;
+        }
+        // older files: the taskbar was only half hidden, so Explorer's own bar slid up at the bottom edge and stood beside the
+        // Dock. Moved once: a person who turns it back off keeps it off.
+        if !self.shell_taskbar_fully_hidden_set {
+            self.shell_taskbar_fully_hidden = true;
+            self.shell_taskbar_fully_hidden_set = true;
         }
         // older files: "dock_hide_places = true" hid both the Recycle Bin and Downloads together
         if self.dock_hide_places {
