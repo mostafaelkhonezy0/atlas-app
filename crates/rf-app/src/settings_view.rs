@@ -4066,100 +4066,6 @@ pub(crate) fn accent_answer(text: &str) -> Result<String, String> {
     rf_win::accent::parse_hex(text).map(rf_win::accent::to_hex).ok_or_else(|| t!("Rengi #RRGGBB biçiminde yazın, örneğin #F7630C.").to_string())
 }
 
-/// "HyperGlass (GPU only)": the product name, and that it is drawn by the graphics card only.
-fn glass_choice_label() -> String {
-    format!("HyperGlass ({})", t!("yalnızca GPU"))
-}
-
-fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
-    // Tabify: the window is always solid, so the card offers the one material there is. A list of five that all look the same would
-    // be a lie.
-    let choices = vec![(BackdropPref::Solid, t!("Düz").into())];
-    let shown = BackdropPref::Solid;
-    let control = dropdown("backdrop", p, shown, choices, |s, v| {
-        if v == BackdropPref::Glass {
-            crate::settings::set_glass_no_device(false);
-        }
-        s.backdrop = v
-    });
-    let mut notes: Vec<String> = Vec::new();
-    if shown == BackdropPref::Glass {
-        match crate::settings::glass_gpu_block() {
-            Some(true) => notes.push(t!("HyperGlass yalnızca ekran kartıyla çizilir. Arayüz işlemciyle çizilirken (Sistem › Performans › Çizim) yerine Akrilik kullanılır.").to_string()),
-            Some(false) => notes.push(t!("Bu bilgisayarın ekran kartı HyperGlass'ı çizemiyor (Direct3D 11 gerekir); yerine Akrilik kullanılıyor. HyperGlass'ı yeniden seçmek bir kez daha dener.").to_string()),
-            // (the theme keeps every window black, issue 45: someone looked for the glass in three places. Discord, 1.3.4)
-            None if s.theme == ThemePref::Black => notes.push(t!("“Siyah (OLED)” temasında pencereler bilerek siyah kalır, HyperGlass çizilmez. Camı görmek için başka bir tema seçin.").to_string()),
-            None => {}
-        }
-    }
-    if !crate::settings::materials_available() && s.backdrop_in_use() != BackdropPref::Solid {
-        notes.push(t!("Bu Windows sürümünde malzeme yalnızca ana pencereye uygulanır; menüler ve açılır pencereler düz kalır.").to_string());
-    }
-    if s.backdrop_in_use() == BackdropPref::Glass || crate::glass::forced() {
-        notes.push(t!("Pencerenin arkasındaki görüntüyü gerçek cam gibi büker ve buzlar. Ekranı canlı izleyip her değişiklikte yeniden çizdiği için Mica'dan daha fazla ekran kartı ve pil kullanır.").to_string());
-        // Only where the windows really are hidden from screenshots: with a capture session (Windows 11 24H2 and the border-free capture
-        // permission) they are not, and the line would be untrue. Before the engine has chosen (no window has glass yet) the mode is
-        // Off and the line is left out; the page is drawn again once the glass is on the window.
-        if rf_win::glass::capture_mode() == rf_win::glass::CaptureMode::Affinity {
-            notes.push(t!("Bu Windows sürümünde ya da ekran görüntüsü kenarlığı izni kapalıyken atlas pencereleri ekran görüntülerinde, kayıtlarda ve ekran paylaşımında görünmez.").to_string());
-        }
-        if let Some(why) = crate::glass::failure() {
-            notes.push(t!("Cam başlatılamadı: {reason}. Akrilik kullanılıyor.").replace("{reason}", &why));
-        }
-    }
-    shell(p)
-        // (the line about Mica is left out where Windows has no Mica to choose)
-        .child(card_body(
-            p,
-            L::Layers,
-            t!("Pencere arka planı").into(),
-            crate::settings::materials_available().then(|| t!("Mica duvar kâğıdınızdan ton alır; HyperGlass pencerenin arkasındakini gösterir ve ekran görüntülerinde görünmez.").into()),
-            Some(control),
-        ))
-        .children(notes.into_iter().map(|n| crate::rtl::indent(div(), 56., 16., gpui::layout_rtl()).pb_3().text_xs().text_color(p.text_secondary).child(n)))
-        // with Solid: ClearType text (opaque windows; Mica under it otherwise, so that a switch back is instant). Always on the page,
-        // dimmed with the other materials (it was left out, so the search did not find it: design 1.2.2)
-        .child({
-            let row = sub(
-                p,
-                t!("ClearType yazı"),
-                Some(t!("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.")),
-                sw("solid-cleartype", p, s.solid_cleartype, |s, v| s.solid_cleartype = v),
-            );
-            if s.backdrop_in_use() == BackdropPref::Solid { row } else { inert_with_line(p, 56., t!("Yalnızca “{x}” açıkken işe yarar.").replace("{x}", t!("Düz")), row) }
-        })
-        .into_any_element()
-}
-
-fn choose_glass(preset: crate::glass_preset::Preset, cx: &mut App) {
-    // (as the material list does when HyperGlass is picked: try the graphics card once more, `rf_settings::glass_gpu`)
-    if preset == crate::glass_preset::Preset::Everywhere {
-        crate::settings::set_glass_no_device(false);
-    }
-    settings::update(cx, |s| crate::glass_preset::apply(s, preset));
-}
-
-/// A Glass preset's name as its box shows it.
-pub(crate) fn glass_preset_name(preset: Option<crate::glass_preset::Preset>) -> &'static str {
-    use crate::glass_preset::Preset;
-    match preset {
-        Some(Preset::Everywhere) => t!("Her yerde cam"),
-        Some(Preset::DockOnly) => t!("Yalnızca Dock'ta cam"),
-        Some(Preset::None) => t!("Cam yok"),
-        None => t!("Özel"),
-    }
-}
-
-/// The Glass preset as a list, the Overview's tile for the Glass page's boxes (design 4.10): picking one applies it as its box does.
-pub(crate) fn glass_preset_select(p: &Palette, s: &Settings) -> AnyElement {
-    use crate::glass_preset::Preset;
-    let now = crate::glass_preset::of(s);
-    select_box("ov-glass", p, glass_preset_name(now), move |_| {
-        Preset::ALL.into_iter().map(|preset| Choice::new(glass_preset_name(Some(preset)), now == Some(preset), move |_, cx| if now != Some(preset) { choose_glass(preset, cx) })).collect()
-    })
-}
-
-
 // The slider control and its spec live in the design system now (the Dock's sliders use them too); these keep their names here.
 pub(crate) use crate::design::range::{HG_DRAG, SLIDER_HELD, SLIDER_W, SliderDrag, SliderEnd, SliderGhost, SliderSpec, SliderStep, slider_for, slider_key_in, slider_position_at, THUMB};
 #[cfg(test)]
@@ -11103,7 +11009,6 @@ mod no_value_hides_tests {
     #[test]
     fn the_glass_page_leaves_no_row_out_by_a_value() {
         assert!(!fn_body(VIEW, "appearance").contains("v.insert("), "no row is put in by a value");
-        assert!(!fn_body(VIEW, "backdrop_card").contains(".when(s.backdrop_in_use() == BackdropPref::Solid"), "ClearType is always made");
     }
 
     /// Files and folders › Clicking and selecting, Copy and move, Folder sizes, Layout and sorting (M17): the folder size on hover is
