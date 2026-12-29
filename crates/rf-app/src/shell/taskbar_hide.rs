@@ -228,6 +228,10 @@ fn start(cx: &mut App) {
             }
             cx.set_global(Hiding { hider, fully_hidden });
             crate::dock::parts_status::note(Part::Taskbar, None);
+            // (the guard is a program of its own: a crash, a security tool or a slow start can leave it gone, and then Explorer's
+            // taskbar stays on screen beside the Dock. Asked again a few times before the Dock settles for two bars - Mohamed,
+            // 2026-12-29. Whatever is still wrong after that is on the Dock page's line and in the log)
+            retry_guard(cx);
             // while the taskbar is hidden, Explorer's answer points at a button nobody can see: the dock's shell hook
             // answers with the window's icon in the dock, or drops the flight (`dock_minimize_flight` off)
             rf_win::dock::attention::set_min_flight(rf_win::dock::attention::min_flight(true, keeps_flight(cx)));
@@ -237,6 +241,26 @@ fn start(cx: &mut App) {
             crate::dock::parts_status::note(Part::Taskbar, Some(parts::Why::NotStarted));
         }
     }
+}
+
+/// Asks again for a hide that did not come: three tries, two seconds apart, each one only while the last fault is the guard's.
+fn retry_guard(cx: &mut App) {
+    cx.spawn(async move |cx| {
+        for _ in 0..3 {
+            cx.background_executor().timer(Duration::from_secs(2)).await;
+            let asked = cx.update(|cx| {
+                let Some(hiding) = cx.try_global::<Hiding>() else { return false };
+                let Some(fault) = hiding.hider.fault() else { return false };
+                log::warn!("taskbar hiding is not in force ({fault:?}): asking the guard again");
+                hiding.hider.set_wanted(true);
+                true
+            });
+            if !asked.unwrap_or(false) {
+                break;
+            }
+        }
+    })
+    .detach();
 }
 
 /// Whether the taskbar is shown again BEFORE the other parts are brought in line with the settings: only when it is being hidden now
