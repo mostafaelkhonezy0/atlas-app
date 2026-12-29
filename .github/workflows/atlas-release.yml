@@ -59,7 +59,10 @@ jobs:
 
           dotnet tool install --global vpk
           $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
-          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --outputDir releases --channel win
+          # the .msi as well as Setup.exe: the same layout and the same Update.exe afterwards, but a
+          # Windows Installer entry (Add/Remove Programs, GPO). PerUser keeps the install and every
+          # update free of a UAC prompt; a machine-wide build is --instLocation PerMachine instead.
+          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --outputDir releases --channel win --msi --instLocation PerUser --msiVersion "$version.0"
 
           # the licence and the notices travel with the packages, not only inside them: this is a public repository
           Copy-Item LICENSE releases/LICENSE
