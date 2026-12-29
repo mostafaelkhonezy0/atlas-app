@@ -13405,8 +13405,13 @@ impl FolderView {
                 this.navigate(Location::Path(target.clone()), cx);
             });
             // (a tile: the folder's own symbol at 64 px over its name)
+            // a known folder keeps its own art (Documents, Downloads...); any other wears "has something in it" or the plain one
             let mut names = crate::icon_theme::special_folder_names(path).to_vec();
-            names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
+            if names.is_empty() {
+                names.extend_from_slice(crate::icon_theme::folder_names_for(path));
+            } else {
+                names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
+            }
             let picture = if pack_on && !pack_name.is_empty() {
                 self.images
                     .update(cx, |c, cx| match c.pack_picture_for_names(&pack_name, &names, 128, cx) {
