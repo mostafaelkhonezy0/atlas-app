@@ -74,6 +74,12 @@ pub struct ImageCache {
     budget: usize,
     /// What the settings page shows about this cache (see `thumb_cache`).
     stats: Arc<crate::thumb_cache::CacheStats>,
+    /// The last picture each name set was drawn with, by key, and the last folder picture of any set: while a picture is being
+    /// made the row gets the one that stood there before instead of nothing, so an icon never blinks out (Mohamed, 2026-12-29:
+    /// "sometimes the folder icon does not appear, it vanishes and comes back when I open a folder").
+    sticky: HashMap<u64, Arc<RenderImage>>,
+    /// The last folder picture that was ready, of any name set: what a row that has never had one shows meanwhile.
+    sticky_folder: Option<Arc<RenderImage>>,
     /// The keys of the pictures of a phone's items asked for so far ([`Self::device_thumb`]): the ones that failed are asked again
     /// after the folder is read again ([`Self::retry_failed_device_thumbs`]).
     device_keys: std::collections::HashSet<u64>,
@@ -506,6 +512,8 @@ impl ImageCache {
             retried: HashSet::new(),
             budget: crate::thumb_cache::budget(cx),
             stats,
+            sticky: HashMap::new(),
+            sticky_folder: None,
             device_keys: std::collections::HashSet::new(),
             sharp,
             type_icons: HashMap::new(),
@@ -933,14 +941,30 @@ impl ImageCache {
         let joined = names.join("\0");
         let key = key_of(&[&"pack", &pack, &dark, &joined, &px]);
         let pack = pack.to_string();
+        let is_folder = names.iter().any(|n| n.starts_with("folder"));
         let names: Vec<String> = names.iter().map(|n| (*n).to_string()).collect();
-        self.pack_picture(key, move || {
+        let got = self.pack_picture(key, move || {
             let names: Vec<&str> = names.iter().map(String::as_str).collect();
             match crate::icon_theme::image_for_names(&pack, &names, px) {
                 Some(icon) => PackPicture::Ready(icon),
                 None => PackPicture::Native,
             }
-        }, cx)
+        }, cx);
+        match got {
+            PackPicture::Ready(im) => {
+                self.sticky.insert(key, im.clone());
+                if is_folder {
+                    self.sticky_folder = Some(im.clone());
+                }
+                PackPicture::Ready(im)
+            }
+            // (a picture on its way is never a hole in the row: what stood there before, or the last folder picture, holds the place)
+            PackPicture::Pending => match self.sticky.get(&key).or(self.sticky_folder.as_ref()) {
+                Some(im) => PackPicture::Ready(im.clone()),
+                None => PackPicture::Pending,
+            },
+            other => other,
+        }
     }
 
     /// Pack artwork for an entry, or `Native` when the shell owns it. Nothing reads a pack file or `desktop.ini` here.
