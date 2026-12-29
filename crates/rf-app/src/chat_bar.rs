@@ -9,6 +9,7 @@ use std::path::PathBuf;
 
 use gpui::*;
 use rf_ui::input::{InputEvent, InputState};
+use rf_ui::{FluentBuilder as _, h_flex, v_flex};
 
 use crate::theme::Palette;
 
@@ -24,6 +25,11 @@ struct Bubble {
     /// The person's own words (drawn at the trailing side), or Atlas's answer.
     mine: bool,
     text: String,
+}
+
+/// Opens the bar over the files picked and the folder they are in.
+pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
+    ChatBar::open(files, folder, window, cx);
 }
 
 /// The chat bar's view: the bubbles, the plan waiting for its yes, and the box.
