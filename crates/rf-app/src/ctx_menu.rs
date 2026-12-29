@@ -1118,7 +1118,7 @@ impl FolderView {
             // something - Mohamed, 2026-12-29: the row was only reachable with a selection)
             quick.push(
                 Quick::new(L::Sparkles, t!("Atlas'a sor…"), true, move |window, cx| {
-                    crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
+                    crate::chat_bar::open(chat_files.clone(), chat_dir.clone(), window, cx);
                 })
                 .keys("Ctrl+I"),
             );
@@ -1130,7 +1130,7 @@ impl FolderView {
         let chat_dir = target_dir.clone();
         v.push(
             Item::action(t!("Atlas'a sor…"), icon(L::Sparkles), move |window, cx| {
-                crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
+                crate::chat_bar::open(chat_files.clone(), chat_dir.clone(), window, cx);
             })
             .hint(crate::keymap_editor::menu_keys("Ctrl+I", cx)),
         );

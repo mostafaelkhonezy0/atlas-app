@@ -16781,7 +16781,7 @@ impl Render for FolderView {
                     Location::Path(p) => p.clone(),
                     _ => return,
                 };
-                crate::chat::open(this.selection_paths(), dir, window, cx);
+                crate::chat_bar::open(this.selection_paths(), dir, window, cx);
             }))
             .on_action(cx.listener(|this, _: &AddToShelf, _, cx| {
                 let paths = this.selection_paths();

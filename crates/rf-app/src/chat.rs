@@ -118,6 +118,20 @@ fn ask(instruction: &str, context: &str, key: &str) -> Result<Value, String> {
     serde_json::from_str(text).map_err(|e| format!("the plan did not read: {e}"))
 }
 
+/// One exchange for the chat bar: the sentence Atlas says back, and the ops it proposes (empty when there is nothing to do).
+pub fn converse(instruction: &str, files: &[PathBuf], folder: &Path, key: &str) -> Result<(String, Vec<Value>), String> {
+    let context = context_of(files, folder);
+    let plan = ask(instruction, &context, key)?;
+    let say = plan.get("say").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let ops = plan.get("ops").and_then(Value::as_array).cloned().unwrap_or_default();
+    Ok((say, ops))
+}
+
+/// Runs a plan the chat bar showed and the person said yes to: the same confirmation the dialog gives, and the same undo entries.
+pub fn run_plan(ops: Vec<Value>, files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
+    confirm(serde_json::json!({ "say": "", "ops": ops }), files, folder, window, cx);
+}
+
 /// The plan as lines for the person to read before anything happens.
 fn plan_lines(ops: &[Value]) -> String {
     let mut out = String::new();

@@ -54,6 +54,7 @@ mod addon_look;
 mod addons;
 mod ai;
 mod chat;
+mod chat_bar;
 mod semantic;
 mod addons_page;
 mod hyperdownload;
