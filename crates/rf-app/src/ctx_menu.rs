@@ -1114,8 +1114,10 @@ impl FolderView {
         // place it could be found
         {
             let (chat_files, chat_dir) = (items.to_vec(), target_dir.clone());
+            // (never greyed out: with nothing picked the chat is opened on the folder itself, which is the commonest way to ask for
+            // something - Mohamed, 2026-12-29: the row was only reachable with a selection)
             quick.push(
-                Quick::new(L::Sparkles, t!("Atlas'a sor…"), !chat_files.is_empty(), move |window, cx| {
+                Quick::new(L::Sparkles, t!("Atlas'a sor…"), true, move |window, cx| {
                     crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
                 })
                 .keys("Ctrl+I"),

@@ -22,7 +22,11 @@ const RULES: &str = "You are Atlas, a Windows file manager's assistant. Answer w
 {\"op\":\"rename\",\"path\":\"<a path from the list>\",\"to\":\"<the new name only>\"}, \
 {\"op\":\"move\",\"path\":\"<a path from the list>\",\"to\":\"<a folder from the list>\"}, \
 {\"op\":\"mkdir\",\"path\":\"<a new folder inside the folder given>\"}, {\"op\":\"delete\",\"path\":\"<a path from the list>\"} (it goes to the Recycle Bin, never away for good). \
-Use only the paths given and never invent one. If the request needs nothing done, answer with an empty ops list.";
+Use only the paths given and never invent one. If the request needs nothing done, answer with an empty ops list. "
+    // (the person writes in Arabic, Turkish, English or anything else: the one sentence is in their language, never translated into
+    // English - Mohamed, 2026-12-29, "it does not speak Arabic")
+    "Write \"say\" in the language the request was written in, exactly as the person would say it. Never answer in English when the "
+    "request is in another language.";
 
 /// Opens the chat for `files` (what the user picked) in `folder`: the instruction, then the plan to confirm.
 pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
@@ -58,9 +62,21 @@ pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut 
     );
 }
 
-/// The paths the model is given: the picked files, and the folder they are in.
+/// The paths the model is given: the picked files, and the folder they are in. With nothing picked, the folder's own entries stand
+/// in for the picked files, so a right click on the empty part of a folder still says what is in it (Mohamed, 2026-12-29: the chat
+/// should see the files, not only the selection).
 fn context_of(files: &[PathBuf], folder: &Path) -> String {
     let mut out = format!("folder: {}\nfiles:\n", folder.display());
+    if files.is_empty() {
+        if let Ok(read) = std::fs::read_dir(folder) {
+            for entry in read.flatten().take(200) {
+                let path = entry.path();
+                let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
+                out.push_str(&format!("{}{}\n", path.display(), if is_dir { "/" } else { "" }));
+            }
+        }
+        return out;
+    }
     for f in files.iter().take(200) {
         out.push_str(&format!("{}\n", f.display()));
     }
