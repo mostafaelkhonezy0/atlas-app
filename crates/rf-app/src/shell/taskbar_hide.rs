@@ -255,7 +255,7 @@ fn retry_guard(cx: &mut App) {
                 hiding.hider.set_wanted(true);
                 true
             });
-            if !asked.unwrap_or(false) {
+            if !asked {
                 break;
             }
         }
