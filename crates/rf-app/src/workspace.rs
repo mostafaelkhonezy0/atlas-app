@@ -10799,18 +10799,22 @@ impl Workspace {
         } else if let Some(path) = target.path().filter(|p| should_probe_sidebar_path(p)) {
             let dir = path.parent().unwrap_or_else(|| std::path::Path::new(""));
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            let folder = theme_names == crate::icon_theme::FOLDER_NAMES;
+            // (a row is a folder when the names it asks for include the plain folder: a pin asks for "folder-with-files" once the
+            // folder holds something, and the known folders ask for the plain one)
+            let folder = theme_names.iter().any(|n| *n == "folder");
             let kind = if folder { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File };
             let e = rf_core::Entry::new(&name, kind, 0, 0, 0, if folder { 0x10 | 0x1 } else { 0x20 });
+            // A folder Windows knows by name wears the pack's own picture for it, whatever the row asked for: the six in Quick access
+            // carry a `desktop.ini` whose shell icon is the plain folder (Mohamed, 2026-12-29: every one of them showed the same blue
+            // folder, while the same folders on the Quick access page had their own pictures).
             let special = crate::icon_theme::special_folder_names(path);
-            let mut names: Vec<&'static str> = if folder || theme_names.is_empty() { special.to_vec() } else { theme_names.to_vec() };
-            if folder {
+            let mut names: Vec<&'static str> = special.to_vec();
+            if theme_names.is_empty() {
                 names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
+            } else {
+                names.extend_from_slice(theme_names);
             }
-            // A folder Windows knows by name (Desktop, Documents, Downloads, the pictures, the music, the videos) keeps the pack's own
-            // picture for it: those folders carry a `desktop.ini`, and the shell icon that wins through `themed_or_native_picture` is
-            // the plain one (Mohamed, 2026-12-29: every one of them showed the same blue folder).
-            let picture = if folder && !special.is_empty() {
+            let picture = if !special.is_empty() {
                 let pack = crate::settings::icon_theme_pack();
                 self.images.update(cx, |c, cx| c.pack_picture_for_names(&pack, &names, req_px, cx))
             } else {
