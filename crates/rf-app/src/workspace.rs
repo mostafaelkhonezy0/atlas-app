@@ -11470,13 +11470,19 @@ impl Workspace {
         } else {
             // (a click on the name opens the page; it stops there, so it does not also fold the section the way the row's
             // own click does - the chevron beside it is what folds)
+            // the section's own picture from Mohamed's set, before its name (2026-12-29)
+            let qa_pic = crate::icon_theme::image_for_names(&crate::settings::icon_theme_pack(), &["folder-favorites"], 16);
             let label = div()
                 .px_2()
+                .flex()
+                .items_center()
+                .gap(px(6.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(p.text_tertiary)
                 .text_xs()
                 .cursor_pointer()
                 .hover(|s| s.text_color(p.text))
+                .when_some(qa_pic, |d, pic| d.child(img(pic).size(px(14.)).object_fit(ObjectFit::Contain)))
                 .child(t!("Hızlı Erişim"))
                 .id("sb-quick-open")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
