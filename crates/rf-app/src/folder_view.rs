@@ -13394,6 +13394,10 @@ impl FolderView {
         }
         // (the tiles, 112 px each: the layout Mohamed picked on 2026-12-28. The cards that counted a folder's items and the compact
         // rows were the other two, and both are gone: the cards read every pinned folder's directory on every paint)
+        // (the folder set Mohamed sent, not a drawn glyph: the same resolver the list and the sidebar use, asked directly because
+        // this page is painted once and the queued lookup's answer would land after it)
+        let pack_on = matches!(crate::settings::icon_theme(), crate::settings::IconThemePref::Freedesktop);
+        let pack_name = crate::settings::icon_theme_pack();
         let mut folders = h_flex().flex_wrap().gap_4();
         for (i, (name, path, icon)) in pins.iter().enumerate() {
             let target = path.clone();
@@ -13401,6 +13405,22 @@ impl FolderView {
                 this.navigate(Location::Path(target.clone()), cx);
             });
             // (a tile: the folder's own symbol at 64 px over its name)
+            let mut names = crate::icon_theme::special_folder_names(path).to_vec();
+            names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
+            let picture = if pack_on && !pack_name.is_empty() {
+                self.images
+                    .update(cx, |c, cx| match c.pack_picture_for_names(&pack_name, &names, 128, cx) {
+                        crate::image_cache::PackPicture::Ready(im) => Some(im),
+                        _ => None,
+                    })
+                    .or_else(|| crate::icon_theme::image_for_names(&pack_name, &names, 128))
+            } else {
+                None
+            };
+            let glyph = match picture {
+                Some(pic) => img(pic).size(px(64.)).object_fit(ObjectFit::Contain).into_any_element(),
+                None => Icon::new(*icon).size(px(64.)).text_color(p.text_secondary).into_any_element(),
+            };
             let item = v_flex()
                 .id(("qa-tile", i))
                 .w(px(112.))
@@ -13410,7 +13430,7 @@ impl FolderView {
                 .rounded(theme::RADIUS_SM)
                 .cursor_pointer()
                 .hover(|s| s.bg(p.hover))
-                .child(Icon::new(*icon).size(px(64.)).text_color(p.text_secondary))
+                .child(glyph)
                 .child(div().text_sm().text_color(p.text).truncate().child(name.clone()))
                 .on_click(open);
             folders = folders.child(item);
