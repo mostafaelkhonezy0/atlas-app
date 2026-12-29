@@ -984,7 +984,7 @@ impl Render for PreviewView {
                     .top(px(y))
                     .w(px(w))
                     .h(px(h))
-                    .rounded(px(7.))
+                    .rounded(px(8.))
                     .when(hot, |d| d.bg(card_hot))
                     .cursor_pointer()
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover_card(i, *on, cx)))

@@ -18,6 +18,20 @@ pub mod radius {
     }
 }
 
+/// The pixel ladder the interface actually uses, counted across `rf-app` and `rf-ui` on 2026-12-29: the fixed parts (icons, rows,
+/// badges, the insides of a control) step by 2/4/6/8/10/12. Text-scaled spacing is the rems in [`space`]; these are the ones that must
+/// not grow with the text. Mohamed's decision: this ladder is the system, it is not rounded to 4/8/12.
+pub mod gap {
+    use gpui::{Pixels, px};
+
+    pub const XS: Pixels = px(2.);
+    pub const SM: Pixels = px(4.);
+    pub const MD: Pixels = px(6.);
+    pub const LG: Pixels = px(8.);
+    pub const XL: Pixels = px(10.);
+    pub const XXL: Pixels = px(12.);
+}
+
 pub mod space {
     use gpui::{Rems, rems};
 

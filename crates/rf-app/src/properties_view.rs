@@ -1601,11 +1601,11 @@ impl PropsView {
                             .mb_1()
                             .h(px(14.))
                             .w_full()
-                            .rounded(px(7.))
+                            .rounded(px(8.))
                             .bg(p.hover)
                             .border_1()
                             .border_color(p.border)
-                            .child(div().h_full().rounded(px(7.)).bg(used_color).w(relative(frac))),
+                            .child(div().h_full().rounded(px(8.)).bg(used_color).w(relative(frac))),
                     )
                     .child(div().pb_1().text_xs().text_color(p.text_secondary).child(format!("{} {}", t!("Dolu:"), crate::i18n::pct(frac * 100.0))))
                     .into_any_element(),

@@ -11,7 +11,7 @@ pub fn check(p: &Palette, checked: bool) -> Div {
     let mut box_ = div()
         .size(px(24.))
         .flex_shrink_0()
-        .rounded(px(7.))
+        .rounded(px(8.))
         .border(px(2.))
         .border_color(if checked { p.accent } else { p.text_secondary });
     if checked {
@@ -46,7 +46,7 @@ pub fn check_partial(p: &Palette) -> Div {
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(7.))
+        .rounded(px(8.))
         .border(px(2.))
         .border_color(p.accent)
         .bg(p.accent)
