@@ -17,18 +17,6 @@ pub fn forced() -> bool {
     *ON.get_or_init(|| std::env::var("RUSTYFILES_GLASS").is_ok_and(|v| !v.is_empty() && v != "0"))
 }
 
-/// Why the engine gave up on a window, for the settings page. Only the latest failure is kept: a failed window is on Mica, the page
-/// says so under the backdrop card.
-static FAILURE: Mutex<Option<String>> = Mutex::new(None);
-
-pub fn failure() -> Option<String> {
-    FAILURE.lock().unwrap_or_else(|p| p.into_inner()).clone()
-}
-
-pub fn set_failure(why: Option<String>) {
-    *FAILURE.lock().unwrap_or_else(|p| p.into_inner()) = why;
-}
-
 /// Whether the engine's reason means this PC has no graphics card the glass can use (no Direct3D 11 device at feature level 11_0):
 /// then no window will ever get glass in this run, and trying again only costs time.
 pub fn no_device(why: &str) -> bool {
@@ -609,14 +597,6 @@ mod tests {
         super::clear_lens(901, super::SLOT_SIDEBAR, true);
         super::clear_lens(0, super::SLOT_SETTINGS, false);
         super::forget_window(901);
-    }
-
-    #[test]
-    fn failure_is_kept_and_cleared() {
-        super::set_failure(Some("no duplication".into()));
-        assert_eq!(super::failure().as_deref(), Some("no duplication"));
-        super::set_failure(None);
-        assert_eq!(super::failure(), None);
     }
 
     #[test]
