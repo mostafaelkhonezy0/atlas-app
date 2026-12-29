@@ -31,13 +31,6 @@ pub fn chosen_ink(p: &Palette) -> Hsla {
     if p.dark { gpui::white() } else { rgb(0x15171A).into() }
 }
 
-/// Where the indicator sits, as a fraction of the bar: `index` of `parts`, each part `(100% - 2 * padding) / parts` wide, the first
-/// starting at the padding. The caller hands it to `inset_inline_start` so right-to-left needs nothing extra.
-pub fn indicator_offset(index: usize, parts: usize) -> String {
-    let parts = parts.max(1);
-    format!("calc({pad}px + {index} * (100% - {double}px) / {parts})", pad = SEG_PAD, double = SEG_PAD * 2.0, index = index.min(parts - 1), parts = parts)
-}
-
 /// One part of a seg: its words, and the fill it takes when it is the chosen part (`None`: the theme's opposite pole).
 pub struct Part {
     pub label: SharedString,

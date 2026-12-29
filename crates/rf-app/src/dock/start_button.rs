@@ -128,14 +128,6 @@ pub fn lifted(c: u32, glow: f32, spread: f32, light: f32) -> u32 {
     Tint::mix(Tint::new(c, 1.0), toward, amount).rgb
 }
 
-/// Where a square's own gradient reaches its two end colours, as a fraction of the shader's 0..1 run. The shader runs a 135 degree
-/// gradient as `0.5 + (dx + dy) / (sqrt 2 * side)` for a point `dx`, `dy` from the square's centre and clamps it to 0..1. A corner of
-/// the square is `dx + dy = +-side` from the centre, which is `0.5 +- 1/sqrt 2` there: with the ends at these two fractions (outside
-/// 0..1, which the shader takes as they are) no corner is cut off and no square has a flat patch.
-pub const STOP_START: f32 = 0.5 - std::f32::consts::FRAC_1_SQRT_2;
-/// See [`STOP_START`].
-pub const STOP_END: f32 = 0.5 + std::f32::consts::FRAC_1_SQRT_2;
-
 /// The big gradient's colour at the two corners of one square on the dark glass ([`square_stops_on`]).
 #[cfg(test)]
 pub fn square_stops(row: usize, col: usize, square: f32, gap: f32) -> (u32, u32) {

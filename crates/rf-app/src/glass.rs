@@ -21,10 +21,6 @@ pub fn forced() -> bool {
 /// says so under the backdrop card.
 static FAILURE: Mutex<Option<String>> = Mutex::new(None);
 
-pub fn failure() -> Option<String> {
-    FAILURE.lock().unwrap_or_else(|p| p.into_inner()).clone()
-}
-
 pub fn set_failure(why: Option<String>) {
     *FAILURE.lock().unwrap_or_else(|p| p.into_inner()) = why;
 }

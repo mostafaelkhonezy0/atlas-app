@@ -13,11 +13,6 @@ use gpui::*;
 
 use crate::theme::Palette;
 
-/// The knob: solid white in both themes.
-fn white() -> Hsla {
-    hsla(0., 0., 1., 1.)
-}
-
 /// The track, exactly as the reference file has it.
 pub const SW_H: f32 = 30.0;
 pub const SW_W: f32 = 56.0;
@@ -33,9 +28,6 @@ pub const SW_SLIDE: Duration = Duration::from_millis(300);
 /// A switch that was not built for this long was off the screen: it starts where it is instead of sliding to a value that changed
 /// while it was away.
 pub const SW_STALE: Duration = Duration::from_secs(2);
-
-/// The off track: Mohamed's own grey, in both themes.
-pub const SW_OFF: u32 = 0x343635;
 
 /// `cubic-bezier(.4, 0, .2, 1)`, the program's one curve, as y for a given x in 0..=1. Solved the way a browser does it: x is
 /// searched for the parameter that produces the time, then y is read at that parameter.
