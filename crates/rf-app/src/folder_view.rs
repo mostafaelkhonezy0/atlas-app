@@ -13628,7 +13628,16 @@ impl FolderView {
             };
             let mut names = crate::icon_theme::special_folder_names(&f.path).to_vec();
             names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
-            let picture = item_icon(cx, &f.path, &names, Category::Folder, "", true, 28.);
+            // The queued lookup answers Pending on the first paint and repaints when it lands; a tile that is drawn once (the
+            // Quick access page is not repainted like the list) kept the Lucide glyph for good. The resolver's own decode cache
+            // makes the direct read cheap after the first time, so the tile asks for the artwork itself.
+            let picture = item_icon(cx, &f.path, &names, Category::Folder, "", true, 28.).or_else(|| {
+                if freedesktop && !pack.is_empty() {
+                    crate::icon_theme::image_for_names(&pack, &names, 32)
+                } else {
+                    None
+                }
+            });
             pinned_grid = pinned_grid.child(
                 card(("pin", i).into())
                     .child(home_icon(picture.or(shell_icon), f.icon, 28., (!windows_file_explorer_theme).then_some(p.accent)))
