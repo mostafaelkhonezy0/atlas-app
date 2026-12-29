@@ -27,8 +27,10 @@ Use only the paths given and never invent one. If the request needs nothing done
 /// Opens the chat for `files` (what the user picked) in `folder`: the instruction, then the plan to confirm.
 pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
     use crate::prompt::{Button, Kind};
+    // No key yet: the dialog that sets one, not a notice that says it is missing (Mohamed, 2026-12-29). Saving it there leaves the
+    // person one right click from the chat, and nothing is sent anywhere until the check button is pressed.
     let Some(key) = crate::ai::key(cx) else {
-        crate::prompt::notice(crate::t!("Anahtar yok"), crate::t!("Sohbet için önce bir Gemini anahtarı kaydedin.").to_string(), window, cx);
+        crate::ai::open_key_dialog(window, cx);
         return;
     };
     let context = context_of(&files, &folder);
