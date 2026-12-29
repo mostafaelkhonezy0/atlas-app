@@ -115,6 +115,8 @@ gpui::actions!(
         ZoomIn,
         ZoomOut,
         AddToShelf,
+        /// The AI chat on the selection (Mohamed, 2026-12-29): a plan back, run only when it is confirmed.
+        AskAtlas,
         InvertSelection,
         ToggleSelection,
         ToggleShelf,
@@ -507,6 +509,8 @@ fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-t", NewTab, None),
         KeyBinding::new("ctrl-n", NewWindow, None),
         KeyBinding::new("ctrl-shift-s", AddToShelf, f),
+        // the AI chat on the selection: Ctrl+I, the key an editor's "ask the AI about this" wears (free here: nothing else binds it)
+        KeyBinding::new("ctrl-i", AskAtlas, f),
         KeyBinding::new("ctrl-space", ToggleSelection, f),
         // every group folded, or every group open again (issue 181)
         KeyBinding::new("ctrl-shift-g", ToggleAllGroups, f),

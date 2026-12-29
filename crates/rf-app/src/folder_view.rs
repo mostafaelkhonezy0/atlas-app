@@ -16769,6 +16769,14 @@ impl Render for FolderView {
                 }
             }))
             .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(1, cx)))
+            .on_action(cx.listener(|this, _: &AskAtlas, window, cx| {
+                // the files picked and the folder they are in, as the right-click row passes them
+                let dir = match this.location() {
+                    Location::Path(p) => p.clone(),
+                    _ => return,
+                };
+                crate::chat::open(this.selection_paths(), dir, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &AddToShelf, _, cx| {
                 let paths = this.selection_paths();
                 if !paths.is_empty() {

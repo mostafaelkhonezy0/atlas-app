@@ -1110,14 +1110,28 @@ impl FolderView {
             // (Windows' share sheet needs real files)
             quick.retain(|q| q.icon != L::Share2);
         }
+        // The AI chat in the short menu too, with its key in the tip (Mohamed, 2026-12-29): the long menu's row alone was the one
+        // place it could be found
+        {
+            let (chat_files, chat_dir) = (items.to_vec(), target_dir.clone());
+            quick.push(
+                Quick::new(L::Sparkles, t!("Atlas'a sor…"), !chat_files.is_empty(), move |window, cx| {
+                    crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
+                })
+                .keys("Ctrl+I"),
+            );
+        }
         // The AI chat, for the files picked and the folder they are in: it answers with a plan, and nothing is done until the plan is
         // confirmed (and every step of it is on the undo stack)
         v.push(Item::Separator);
         let chat_files = items.to_vec();
         let chat_dir = target_dir.clone();
-        v.push(Item::action(t!("Atlas'a sor…"), icon(L::Sparkles), move |window, cx| {
-            crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
-        }));
+        v.push(
+            Item::action(t!("Atlas'a sor…"), icon(L::Sparkles), move |window, cx| {
+                crate::chat::open(chat_files.clone(), chat_dir.clone(), window, cx);
+            })
+            .hint(crate::keymap_editor::menu_keys("Ctrl+I", cx)),
+        );
         own_access_keys(&mut v);
         Menu { quick, items: v }
     }
