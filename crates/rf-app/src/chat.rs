@@ -16,17 +16,16 @@ use crate::undo::UndoOp;
 // name is retired every few months, so this asks for whichever lite model Gemini serves now.
 const MODEL: &str = "gemini-flash-lite-latest";
 
-/// What the model is told, and the only shape it may answer in.
+/// What the model is told, and the only shape it may answer in. The language line is there because the rules said nothing about it
+/// and the model answered in English whatever was written (Mohamed, 2026-12-29: "it does not speak Arabic").
 const RULES: &str = "You are Atlas, a Windows file manager's assistant. Answer with JSON only, no prose, in this shape: \
 {\"say\": \"one short sentence for the user\", \"ops\": [ ... ]}. Every op is one of: \
 {\"op\":\"rename\",\"path\":\"<a path from the list>\",\"to\":\"<the new name only>\"}, \
 {\"op\":\"move\",\"path\":\"<a path from the list>\",\"to\":\"<a folder from the list>\"}, \
 {\"op\":\"mkdir\",\"path\":\"<a new folder inside the folder given>\"}, {\"op\":\"delete\",\"path\":\"<a path from the list>\"} (it goes to the Recycle Bin, never away for good). \
-Use only the paths given and never invent one. If the request needs nothing done, answer with an empty ops list. "
-    // (the person writes in Arabic, Turkish, English or anything else: the one sentence is in their language, never translated into
-    // English - Mohamed, 2026-12-29, "it does not speak Arabic")
-    "Write \"say\" in the language the request was written in, exactly as the person would say it. Never answer in English when the "
-    "request is in another language.";
+Use only the paths given and never invent one. If the request needs nothing done, answer with an empty ops list. \
+Write \"say\" in the language the request was written in, exactly as the person would say it. Never answer in English when the \
+request is in another language.";
 
 /// Opens the chat for `files` (what the user picked) in `folder`: the instruction, then the plan to confirm.
 pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
