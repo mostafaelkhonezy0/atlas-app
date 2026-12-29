@@ -960,7 +960,9 @@ impl Render for MenuView {
                         .rounded(px(6.))
                         .cursor_pointer()
                         .when(active || self.hot == Some(row), move |d| d.bg(hover))
-                        .when(active, move |d| d.child(div().absolute().left(px(0.)).top(px((METHOD_H - 18.) / 2.)).w(px(3.)).h(px(18.)).rounded(px(2.)).bg(accent)))
+                        // (the one in use is marked by a dot beside it, as every chosen item in the program is: Mohamed, 2026-12-29.
+                        // The bar it had stood at the row's edge; a dot is quieter and reads at a glance)
+                        .when(active, move |d| d.child(div().absolute().left(px(2.)).top(px((METHOD_H - 5.) / 2.)).size(px(5.)).rounded_full().bg(accent)))
                         .child(div().w(px(32.)).flex_shrink_0().flex().items_center().justify_center().child(lead))
                         .child(v_flex().flex_1().min_w_0().child(div().truncate().child(lang)).child(div().truncate().text_size(px(12.)).text_color(secondary).child(name)))
                         .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover(row, *on, cx)))
