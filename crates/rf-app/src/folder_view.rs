@@ -13765,7 +13765,7 @@ impl FolderView {
                                 .min_w_0()
                                 .gap_2()
                                 .items_center()
-                                .child(home_icon(pack_icon(cx, places::drive_icon_names(d.kind), 20.).or(shell_icon), places::drive_icon(&d), 20., (!windows_file_explorer_theme).then_some(p.text_secondary)))
+                                .child(home_icon(pack_icon(cx, places::drive_icon_names_for(d.kind, d.letter), 20.).or(shell_icon), places::drive_icon(&d), 20., (!windows_file_explorer_theme).then_some(p.text_secondary)))
                                 .child(
                                     div()
                                         .id(("drive-name", i))
@@ -13829,7 +13829,7 @@ impl FolderView {
                         h_flex()
                             .gap_3()
                             .items_center()
-                            .child(home_icon(pack_icon(cx, places::drive_icon_names(d.kind), 28.).or(shell_icon), places::drive_icon(&d), 28., (!windows_file_explorer_theme).then_some(p.text_secondary)))
+                            .child(home_icon(pack_icon(cx, places::drive_icon_names_for(d.kind, d.letter), 28.).or(shell_icon), places::drive_icon(&d), 28., (!windows_file_explorer_theme).then_some(p.text_secondary)))
                             .child(
                                 // (min_w_0 and the ellipsis: a long network drive name (a share name with its server) pushed
                                 // the bar and the usage button out of the card)
@@ -16408,8 +16408,9 @@ impl Render for FolderView {
         }
         self.settings_shown = on_settings;
         let content = match self.location() {
+            // (Mohamed, 2026-12-29: "remove the Home page, make it Quick access only" - the two are one page now)
             Location::Home => {
-                let page = self.render_home(&p, window, cx);
+                let page = self.render_quick_access(&p, window, cx);
                 self.wrap_nav_anim(page, true)
             }
             Location::Settings => {

@@ -10736,9 +10736,18 @@ impl Workspace {
         let parent = path.parent().unwrap_or_else(|| Path::new(""));
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let e = rf_core::Entry::new(&name, rf_core::EntryKind::Dir, 0, 0, 0, 0x10 | 0x1);
-        let mut names = crate::icon_theme::special_folder_names(path).to_vec();
+        let special = crate::icon_theme::special_folder_names(path);
+        let mut names = special.to_vec();
         names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
-        match self.images.update(cx, |c, cx| c.themed_or_native_picture(parent, &e, &names, crate::image_cache::ICON_PX, true, cx)) {
+        // (a folder Windows knows by name keeps the pack's own picture for it, as its row in the sidebar does: the tab of an open
+        // Desktop or Pictures is that picture, not the plain folder its desktop.ini would hand the shell - Mohamed, 2026-12-29)
+        let picture = if special.is_empty() {
+            self.images.update(cx, |c, cx| c.themed_or_native_picture(parent, &e, &names, crate::image_cache::ICON_PX, true, cx))
+        } else {
+            let pack = crate::settings::icon_theme_pack();
+            self.images.update(cx, |c, cx| c.pack_picture_for_names(&pack, &names, crate::image_cache::ICON_PX, cx))
+        };
+        match picture {
             crate::image_cache::PackPicture::Ready(im) => Some(im),
             _ => None,
         }

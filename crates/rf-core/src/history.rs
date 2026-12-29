@@ -176,9 +176,8 @@ impl Location {
 
     pub fn title(&self) -> String {
         match self {
-            // (Settings > Appearance > Home: the page can be named "This PC"; the interface translates either)
-            Location::Home if HOME_AS_THIS_PC.load(std::sync::atomic::Ordering::Relaxed) => "Bu bilgisayar".into(),
-            Location::Home => "Ana Sayfa".into(),
+            // (Home is the Quick access page now, and says so: Mohamed, 2026-12-29, "the word Home disappears from the tab")
+            Location::Home => "Hızlı Erişim".into(),
             Location::QuickAccess => "Hızlı Erişim".into(),
             Location::RecycleBin => "Geri Dönüşüm Kutusu".into(),
             Location::Settings => "Ayarlar".into(),
