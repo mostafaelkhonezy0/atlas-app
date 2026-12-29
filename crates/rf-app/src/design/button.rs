@@ -71,7 +71,7 @@ pub fn text(id: impl Into<ElementId>, label: impl Into<SharedString>, primary: b
     b = if primary {
         b.bg(p.accent).text_color(p.accent_text).font_weight(FontWeight::MEDIUM)
     } else {
-        b.bg(p.card_bg).text_color(p.text).border_1().border_color(p.border)
+        b.bg(p.card_bg).text_color(p.text)
     };
     if enabled {
         b = if primary {
@@ -110,7 +110,7 @@ pub fn text_icon(
     b = if primary {
         b.bg(p.accent).text_color(ink).font_weight(FontWeight::MEDIUM)
     } else {
-        b.bg(p.card_bg).text_color(ink).border_1().border_color(p.border)
+        b.bg(p.card_bg).text_color(ink)
     };
     if enabled {
         b = if primary {

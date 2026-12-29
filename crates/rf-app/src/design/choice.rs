@@ -18,8 +18,6 @@ pub fn filter_pill(id: impl Into<ElementId>, label: impl Into<SharedString>, on:
         .flex()
         .items_center()
         .rounded_full()
-        .border_1()
-        .border_color(if on { p.accent.opacity(0.0) } else { p.border })
         .bg(if on { p.accent.opacity(0.14) } else { p.hover })
         .text_xs()
         .text_color(if on { p.accent } else { p.text_secondary })
