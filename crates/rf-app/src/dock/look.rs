@@ -209,7 +209,10 @@ fn fallback_fill_for(dark: bool, glass_available: bool, plain: bool, opacity: Op
         let alpha = opacity.map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
         return Tint::new(rgb, alpha);
     }
-    let alpha = if !glass_available { 1.0 } else if dark { 0.72 } else { 0.78 };
+    // (Atlas draws no glass, so nothing of what is behind the Dock may show through it: the bar is opaque unless the person set an
+    // opacity of their own. Mohamed, 2026-12-29: "remove the glass entirely, in the Dock too")
+    let alpha = opacity.map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
+    let _ = glass_available;
     Tint::new(rgb, alpha)
 }
 
@@ -220,7 +223,7 @@ pub fn fallback_fill(dark: bool) -> Tint {
         let plain = !crate::settings::glass_available() || plain();
         let p = app_theme(dark);
         let (rgb, _) = solid_bar_rgb(&p);
-        let alpha = if plain { opacity().map_or(1.0, |v| f32::from(v.min(100)) / 100.0) } else { 0.82 };
+        let alpha = opacity().map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
         return Tint::new(rgb, alpha);
     }
     fallback_fill_for(dark, crate::settings::glass_available(), plain(), opacity())
