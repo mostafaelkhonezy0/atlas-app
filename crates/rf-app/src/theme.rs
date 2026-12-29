@@ -178,7 +178,7 @@ impl Palette {
             accent: hex(accent),
             accent_text: hex(0xFFFFFF),
             hover: hex(0xEDEDED),
-            pressed: hex(0xE6E6E6),
+            pressed: hex(0xE8E8E8),
             selection: hex(0xEBEBEB),
             selection_border: hex(0xB8BCC2),
             tab_active: hex(0xFFFFFF),
@@ -206,7 +206,7 @@ impl Palette {
             tile_bg: hex(0x141414),
             tile_hover: hex(0x1C1C1C),
             border: hex(0x2E2E2E),
-            divider: hex(0x1F1F1F),
+            divider: hex(0x202020),
             text: hex(0xFFFFFF),
             text_secondary: hexa(0xFFFFFF, 0.72),
             text_tertiary: hexa(0xFFFFFF, 0.50),
@@ -485,8 +485,8 @@ fn apply_explorer_light(p: &mut Palette, window_active: bool, material: bool) {
     p.sidebar_bg = hex(0xFFFFFF);
     p.content_bg = hex(0xFFFFFF);
     p.address_bg = hex(0xF0F5F9);
-    p.toolbar_bg = hex(0xFCFDFF);
-    p.tab_active = if window_active { hex(0xF0F5F9) } else { hex(0xF8F8F8) };
+    p.toolbar_bg = hex(0xFFFFFF);
+    p.tab_active = if window_active { hex(0xF0F5F9) } else { hex(0xFAFAFA) };
 }
 
 /// The material a window asks Windows for: the wanted one where Windows has materials, none where it has not (`rf_win::osver`,
@@ -861,7 +861,7 @@ mod tests {
     #[test]
     fn built_in_popup_colours_keep_their_original_washes() {
         use rf_ui::look::Popup;
-        for (p, card, ground) in [(Palette::light(), 0xF9F9F9, 0xF9F9F9), (Palette::dark(), 0x222222, 0x222222),
+        for (p, card, ground) in [(Palette::light(), 0xFAFAFA, 0xFAFAFA), (Palette::dark(), 0x222222, 0x222222),
             (Palette::black(), 0x0A0A0A, 0x000000)] {
             assert_eq!(p.popup_fill(Popup::Card, None), hex(card));
             assert_eq!(p.popup_fill(Popup::Plain, None), hex(ground));
@@ -870,7 +870,7 @@ mod tests {
             }
             let fallback = p.popup_fill(Popup::Glass, None);
             assert_eq!(fallback.a, if p.dark { 0.82 } else { 0.86 });
-            let expected = if p.dark { hex(0x1C1C1E) } else { hex(0xF5F5F7) };
+            let expected = if p.dark { hex(0x1C1C1C) } else { hex(0xF5F5F7) };
             assert!((fallback.l - expected.l).abs() < 0.0001 && (fallback.s - expected.s).abs() < 0.0001);
         }
     }

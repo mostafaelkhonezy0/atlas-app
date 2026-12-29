@@ -170,7 +170,8 @@ pub mod tooltip {
 pub mod popup {
     use gpui::{Hsla, hsla};
 
-    pub const LIGHT: Hsla = hsla(0., 0., 249. / 255., 1.);
+    // #FAFAFA: the one near-white the light surfaces share (merged from #F8F8F8 and #F9F9F9, 2026-12-29)
+    pub const LIGHT: Hsla = hsla(0., 0., 250. / 255., 1.);
     // #222222, not #2C2C2C: a card that far from the page read as a slab (Mohamed, 2026-12-29: "lighten the grey")
     pub const DARK: Hsla = hsla(0., 0., 34. / 255., 1.);
     pub const BLACK: Hsla = hsla(0., 0., 10. / 255., 1.);

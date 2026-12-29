@@ -204,7 +204,7 @@ fn tint_of(c: Hsla) -> Tint {
 }
 
 fn fallback_fill_for(dark: bool, glass_available: bool, plain: bool, opacity: Option<u8>) -> Tint {
-    let rgb = if dark { 0x1C1C1E } else { 0xF5F5F7 };
+    let rgb = if dark { 0x1C1C1C } else { 0xF5F5F7 };
     if plain {
         let alpha = opacity.map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
         return Tint::new(rgb, alpha);
@@ -354,7 +354,7 @@ pub fn hsla_to_rgb_over(c: Hsla, base_rgb: u32) -> u32 {
 
 /// Packed `(fill_rgb, border_rgb)` for the One bar's solid backdrop from Atlas' active theme palette.
 pub fn solid_bar_rgb(p: &crate::theme::Palette) -> (u32, u32) {
-    let base = if p.dark { 0x1C1C1E } else { 0xF3F3F3 };
+    let base = if p.dark { 0x1C1C1C } else { 0xF3F3F3 };
     let fill = if crate::settings::theme_override() == crate::settings::ThemePref::Black {
         0x000000
     } else {
@@ -379,17 +379,17 @@ mod tests {
 
     #[test]
     fn the_fallback_fill_is_the_one_the_design_names() {
-        assert_eq!(fallback_fill(true), Tint::new(0x1C1C1E, 0.72));
+        assert_eq!(fallback_fill(true), Tint::new(0x1C1C1C, 0.72));
         assert_eq!(fallback_fill(false), Tint::new(0xF5F5F7, 0.78));
     }
 
     #[test]
     fn solid_background_stays_opaque_until_opacity_is_set() {
-        assert_eq!(fallback_fill_for(true, true, true, None), Tint::new(0x1C1C1E, 1.0));
+        assert_eq!(fallback_fill_for(true, true, true, None), Tint::new(0x1C1C1C, 1.0));
         assert_eq!(fallback_fill_for(false, true, true, None), Tint::new(0xF5F5F7, 1.0));
-        assert_eq!(fallback_fill_for(true, true, true, Some(40)), Tint::new(0x1C1C1E, 0.40));
+        assert_eq!(fallback_fill_for(true, true, true, Some(40)), Tint::new(0x1C1C1C, 0.40));
         assert_eq!(fallback_fill_for(false, true, true, Some(0)), Tint::new(0xF5F5F7, 0.0));
-        assert_eq!(fallback_fill_for(true, false, false, None), Tint::new(0x1C1C1E, 1.0));
+        assert_eq!(fallback_fill_for(true, false, false, None), Tint::new(0x1C1C1C, 1.0));
     }
 
     #[test]
@@ -461,7 +461,7 @@ mod tests {
 
     #[test]
     fn a_tint_becomes_a_colour_with_its_opacity() {
-        let h = Tint::new(0x1C1C1E, 0.72).hsla();
+        let h = Tint::new(0x1C1C1C, 0.72).hsla();
         assert!((h.a - 0.72).abs() < 1e-6);
     }
 

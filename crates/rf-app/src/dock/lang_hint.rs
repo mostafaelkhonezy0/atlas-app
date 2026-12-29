@@ -273,7 +273,7 @@ fn hide(cx: &mut App) {
 
 /// The plate: as opaque as the islands' own fill when they are drawn without glass, so that the name reads over any text.
 fn plate(dark: bool) -> Tint {
-    if dark { Tint::new(0x1C1C1E, 0.94) } else { Tint::new(0xF5F5F7, 0.96) }
+    if dark { Tint::new(0x1C1C1C, 0.94) } else { Tint::new(0xF5F5F7, 0.96) }
 }
 
 #[derive(Default)]

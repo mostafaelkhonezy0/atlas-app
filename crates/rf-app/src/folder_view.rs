@@ -15502,7 +15502,7 @@ fn git_style(s: rf_win::git::FileState) -> (&'static str, Hsla) {
         Deleted => ("D", c(0xFF453A)),
         Renamed => ("R", c(0x0A84FF)),
         Untracked => ("U", c(0x8E8E93)),
-        Ignored => ("I", c(0x636366)),
+        Ignored => ("I", c(0x626262)),
         Conflicted => ("!", c(0xFF453A)),
     }
 }

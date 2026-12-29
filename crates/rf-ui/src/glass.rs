@@ -109,7 +109,7 @@ mod tests {
     fn a_popup_without_glass_paints_a_plain_fill_and_over_glass_a_wash() {
         let panel_fill = |dark, fallback| super::panel_fill(dark, fallback, true, None);
         let near = |c: gpui::Hsla, a: f32| (c.a - a).abs() < 1e-6;
-        // no glass yet (or never): the plain panel, dark 0x1C1C1E at 82 %, light 0xF5F5F7 at 86 %
+        // no glass yet (or never): the plain panel, dark 0x1C1C1C at 82 %, light 0xF5F5F7 at 86 %
         let (d, l) = (panel_fill(true, true), panel_fill(false, true));
         assert!(near(d, 0.82) && near(l, 0.86));
         let (d, l) = (gpui::Rgba::from(d), gpui::Rgba::from(l));

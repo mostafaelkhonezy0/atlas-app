@@ -1378,7 +1378,7 @@ impl Preview {
                 let colors = if dark {
                     rf_win::preview_host::Colors { background: 0x2B2B2B, text: 0xF0F0F0 }
                 } else {
-                    rf_win::preview_host::Colors { background: 0xF9F9F9, text: 0x1B1B1B }
+                    rf_win::preview_host::Colors { background: 0xFAFAFA, text: 0x1C1C1C }
                 };
                 rf_win::preview_host::show_gen(epoch, owner, &path, rect, &colors);
             });

@@ -563,7 +563,7 @@ impl Run {
     /// WHY THE ENGINE AND NOT THE VIEW'S OWN BELIEF. The clock starts the moment the engine says it runs (`arm_done`, looked at every
     /// 8 ms), but the panel's view learns it from `PopupGlass::tick`, which a watch calls every 50 ms. For up to those 50 ms the view
     /// still believed "no glass yet" while the island's own glass had already been put away, and painted the plain fill WHOLE (dark
-    /// 0x1C1C1E at 82 %, `Run::wash_alpha`'s "a glass that never came" case) over the growing shape: one opaque dark box before the
+    /// 0x1C1C1C at 82 %, `Run::wash_alpha`'s "a glass that never came" case) over the growing shape: one opaque dark box before the
     /// first glass frame. The decision is made from one source now, the one the clock waited for.
     pub fn wash(&self, u: f32, engine_running: bool) -> Wash {
         Wash { alpha: self.wash_alpha(u, !engine_running), plain: !engine_running }

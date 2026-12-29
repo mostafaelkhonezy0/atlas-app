@@ -18,7 +18,7 @@ pub fn bar_fill(p: &Palette) -> Hsla {
 
 /// The colour of the chosen part: the opposite pole of the theme - the page ink in the dark one, the page white in the light one.
 pub fn chosen_fill(p: &Palette) -> Hsla {
-    if p.dark { rgb(0x111312).into() } else { gpui::white() }
+    if p.dark { rgb(0x101010).into() } else { gpui::white() }
 }
 
 /// The ink of a part that is not the chosen one: a wash of white on the dark bar, the dark ink on the light one.

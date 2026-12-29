@@ -1941,7 +1941,7 @@ fn explorer_icon_color(icon: L, dark: bool) -> Option<Hsla> {
             if dark { 0xF0C75E } else { 0xE2B53A }
         }
         L::Trash | L::Wrench | L::Info | L::FileText => {
-            if dark { 0xC5C6C8 } else { 0x626262 }
+            if dark { 0xC8C8C8 } else { 0x626262 }
         }
         _ => return None,
     };

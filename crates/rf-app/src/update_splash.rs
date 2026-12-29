@@ -39,7 +39,7 @@ impl Render for Splash {
         div()
             .size_full()
             .relative()
-            .bg(rgb(0x0b0b0d))
+            .bg(rgb(0x0A0A0A))
             // (a click puts it away: should the new window ever not be seen, nobody needs the Task Manager for this one)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.quit())
             .children(self.frame.clone().map(|f| img(f).size_full().object_fit(ObjectFit::Cover)))
