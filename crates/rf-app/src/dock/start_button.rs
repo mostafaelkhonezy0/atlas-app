@@ -37,12 +37,13 @@ use super::look::Tint;
 
 // ---------------------------------------------------------------- the numbers (all in one place)
 
-/// The gradient's colour at the top left of the logo on the dark glass, 0xRRGGBB: white (instead of the blue).
+/// The logo's colour on the dark glass, 0xRRGGBB: one flat white, the same at both ends (Mohamed, 2026-12-29: the logo looked
+/// bad - a gradient across four squares read as a smudge at this size. Atlas draws no shine, and the mark is the plain ink).
 pub const GRADIENT_FROM: u32 = 0xFFFFFF;
-/// The gradient's colour at the bottom right of the logo on the dark glass: a soft silver blue.
-pub const GRADIENT_TO: u32 = 0xB9C6D8;
-/// The same gradient on the light glass, where white would not show: graphite, lighter at the top left.
-pub const GRADIENT_FROM_LIGHT: u32 = 0x56606E;
+/// See [`GRADIENT_FROM`].
+pub const GRADIENT_TO: u32 = 0xFFFFFF;
+/// The logo's colour on the light glass, where white would not show: one flat graphite.
+pub const GRADIENT_FROM_LIGHT: u32 = 0x1D2229;
 /// See [`GRADIENT_FROM_LIGHT`].
 pub const GRADIENT_TO_LIGHT: u32 = 0x1D2229;
 /// How much the logo lights up when it glows: its colours go this far towards white (towards black on the light glass). A burst

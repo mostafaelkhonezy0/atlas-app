@@ -513,7 +513,9 @@ impl LeftIsland {
     fn sync_hover_grow(&mut self, cx: &App) {
         self.button.set_speed(super::plan::animation_speed(cx.try_global::<crate::settings::Settings>()));
         let grow = cx.try_global::<crate::settings::Settings>().is_none_or(|s| start_hover_grows(s.dock_hover()));
-        self.button.set_hover_grow(!super::host::leading_is_merged(self.mon, cx) && (grow), self.now_ms(), crate::settings::animations());
+        // (the squares do not grow under the pointer: Mohamed, 2026-12-29, "the thing that shows when you hover it - remove it")
+        let _ = grow;
+        self.button.set_hover_grow(false, self.now_ms(), crate::settings::animations());
     }
 
     /// Where the pointer is now relative to the logo (told by the probe in `render` on every mouse move and when the pointer leaves
