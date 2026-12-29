@@ -13480,6 +13480,15 @@ impl FolderView {
             let open = cx.listener(move |_: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 open_in_background(path.clone(), cx);
             });
+            // the item's own Windows icon (Mohamed, 2026-12-29): the row used a drawn page for every file. The shell answers by type
+            // (and per item for an .exe or a .lnk); `image_cache` keeps the answer, so this is one system call per kind.
+            let e = rf_core::Entry::new(
+                &item.name,
+                if item.is_dir { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File },
+                0, 0, 0,
+                if item.is_dir { 0x10 | 0x1 } else { 0x20 },
+            );
+            let shell_pic = item.target.parent().and_then(|dir| self.images.update(cx, |c, cx| c.icon(dir, &e, cx)));
             let ext = item.target.extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
             let type_ = crate::icons::type_label_of(item.is_dir, &ext);
             let mut row = h_flex()
@@ -13491,7 +13500,10 @@ impl FolderView {
                 .rounded(theme::RADIUS_SM)
                 .cursor_pointer()
                 .hover(|s| s.bg(p.hover))
-                .child(Icon::new(L::File).size(px(20.)).text_color(p.text_secondary))
+                .child(match shell_pic {
+                    Some(pic) => img(pic).size(px(20.)).object_fit(ObjectFit::Contain).into_any_element(),
+                    None => Icon::new(L::File).size(px(20.)).text_color(p.text_secondary).into_any_element(),
+                })
                 // the name comes first in the row and first in the room it gets: it is the last thing to be cut
                 .child(div().flex_1().min_w_0().text_sm().text_color(p.text).truncate().child(crate::rtl::display_text(&item.name)));
             if show_date {

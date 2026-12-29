@@ -251,7 +251,7 @@ pub fn color_items(id: u32, now: u32) -> Vec<crate::fluent_menu::Item> {
         // any other colour (issue 5481); ticked when the tag has one
         .chain([
             Item::Separator,
-            Item::action(t!("Kendi rengim…"), MenuIcon::Lucide(rf_ui::IconName::Palette), move |window, cx| tag_color_dialog(id, now, window, cx))
+            Item::action(t!("Custom color…"), MenuIcon::Lucide(rf_ui::IconName::Palette), move |window, cx| tag_color_dialog(id, now, window, cx))
                 .checked(own_tag_color(now)),
         ])
         .collect()
