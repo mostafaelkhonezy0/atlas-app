@@ -30,7 +30,6 @@ pub(crate) enum Page {
     WindowsStartup,
     WindowsDialogs,
     AppearanceTheme,
-    AppearanceGlass,
     AppearanceText,
     AppearanceWindow,
     AppearanceBars,
@@ -89,10 +88,10 @@ pub(crate) enum Page {
 
 #[cfg_attr(not(test), allow(dead_code))]
 impl Page {
-    pub(crate) const ALL: [Page; 60] = [
+    pub(crate) const ALL: [Page; 59] = [
         Page::Overview,
         Page::WindowsExplorer, Page::WindowsStartup, Page::WindowsDialogs,
-        Page::AppearanceTheme, Page::AppearanceGlass, Page::AppearanceText, Page::AppearanceWindow, Page::AppearanceBars,
+        Page::AppearanceTheme, Page::AppearanceText, Page::AppearanceWindow, Page::AppearanceBars,
         Page::AppearanceSidebar, Page::AppearanceHome, Page::AppearanceDecorations,
         Page::Dock, Page::DockLook, Page::DockStart, Page::DockApps, Page::DockTray, Page::DockAltTab, Page::DockDesktop,
         Page::FilesView, Page::FilesLayout, Page::FilesBehaviour, Page::FilesDelete, Page::FilesCopy, Page::FilesArchives,
@@ -118,7 +117,6 @@ impl Page {
             Page::WindowsStartup => "windows/startup",
             Page::WindowsDialogs => "windows/dialogs",
             Page::AppearanceTheme => "appearance/theme",
-            Page::AppearanceGlass => "appearance/glass",
             Page::AppearanceText => "appearance/text",
             Page::AppearanceWindow => "appearance/window",
             Page::AppearanceBars => "appearance/bars",
@@ -258,22 +256,6 @@ pub(crate) const PLACEMENT: &[Place] = {
     p("file_type_colors", Some(AppearanceTheme), Top),
     p("theme_empty_folder_icon", Some(AppearanceTheme), Top),
     p("before_bundle", Some(AppearanceTheme), State),
-    // 1.2 appearance/glass
-    p("backdrop", Some(AppearanceGlass), Top),
-    p("solid_cleartype", Some(AppearanceGlass), Child),
-    p("menu_material", Some(AppearanceGlass), Top),
-    p("hg_frost", Some(AppearanceGlass), Child),
-    p("hg_tint", Some(AppearanceGlass), Child),
-    p("hg_refraction", Some(AppearanceGlass), Child),
-    p("hg_saturation", Some(AppearanceGlass), Child),
-    p("hg_surface", Some(AppearanceGlass), Child),
-    p("hg_flat_maximized", Some(AppearanceGlass), Child),
-    p("hg_freeze_behind", Some(AppearanceGlass), Child),
-    p("dock_opaque", Some(AppearanceGlass), Top),
-    p("dock_opacity", Some(AppearanceGlass), Top),
-    p("dock_adaptive_tone", Some(AppearanceGlass), Top),
-    p("dock_icon_shadow", Some(AppearanceGlass), Top),
-    p("dock_performance", Some(AppearanceGlass), Top),
     // 1.2 appearance/text
     p("font", Some(AppearanceText), Top),
     p("text_percent", Some(AppearanceText), Top),

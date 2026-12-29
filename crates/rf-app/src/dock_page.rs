@@ -58,7 +58,6 @@ impl Section {
         match self {
             Section::Dock => Sub::DockGeneral,
             Section::Look => Sub::DockLook,
-            Section::Glass => Sub::AppearanceGlass,
             Section::Start => Sub::DockLeft,
             Section::Apps => Sub::DockMiddle,
             Section::AltTab => Sub::DockAltTab,
@@ -68,13 +67,13 @@ impl Section {
         }
     }
 
-    pub(crate) const ALL: [Section; 9] = [Section::Dock, Section::Look, Section::Glass, Section::Start, Section::Apps, Section::AltTab, Section::HyperTask, Section::Keys, Section::Tray];
+    pub(crate) const ALL: [Section; 8] = [Section::Dock, Section::Look, Section::Start, Section::Apps, Section::AltTab, Section::HyperTask, Section::Keys, Section::Tray];
 
     /// The section's heading: the page's own name, which the page's title says already (`settings_view::section` leaves it out), and
     /// on the Glass page the Dock's group there.
     pub(crate) fn title(self) -> &'static str {
         match self {
-            Section::Dock | Section::Glass => t!("Dock"),
+            Section::Dock => t!("Dock"),
             Section::Look => t!("Dock'un görünüşü"),
             Section::Start => t!("Başlat ve arama"),
             Section::Apps => t!("Uygulamalar"),
@@ -173,7 +172,6 @@ pub(crate) fn entries() -> Vec<Entry> {
     all.extend(apps_rows());
     all.extend(tray_rows());
     all.extend(alt_tab_rows());
-    all.extend(glass_rows());
     all.extend(hypertask_rows());
     all.extend(keys_rows());
     all
@@ -1445,64 +1443,6 @@ fn alt_tab_rows() -> Vec<Entry> {
     ]
 }
 
-/// The rows of the Glass page: the Dock's glass and transparency settings.
-fn glass_rows() -> Vec<Entry> {
-    use Section::*;
-    let dock = Needs::DockOn;
-    vec![
-        // ---- CAM (Görünüm › Cam ve saydamlık)
-        e(
-            "dock-opaque",
-            "dock_opaque",
-            Glass,
-            dock,
-            L::Square,
-            t!("Düz Dock (camsız)"),
-            Some(t!("Adalar cam yerine düz, opak bir zeminle çizilir: hareketli bir duvar kâğıdında ya da pencerelerin önünde simgeler daha kolay seçilir.")),
-            Control::Switch(|s| s.dock_opaque, |s, v| s.dock_opaque = v),
-        ),
-        e(
-            "dock-opacity",
-            "dock_opacity",
-            Glass,
-            dock,
-            L::Sun,
-            t!("Dock saydamlığı"),
-            Some(t!("Dock adalarının yoğunluğunu ayarlar (%0 tamamen şeffaf, %100 tam yoğun). Değiştirilmedikçe cam ve düz arka plan varsayılan görünümünü korur.")),
-            Control::Opacity(|s| s.dock_opacity, |s, v| s.dock_opacity = v),
-        ),
-        e(
-            "dock-adaptive-tone",
-            "dock_adaptive_tone",
-            Glass,
-            Needs::Glass,
-            L::SunMoon,
-            t!("Cam, arkasındakine uysun"),
-            Some(t!("Açıkken parlak bir pencerenin ya da duvar kâğıdının önünde ada açık renk cama ve koyu yazıya geçer. Kapalıyken cam her zaman temayı izler.")),
-            Control::Switch(|s| s.dock_adaptive_tone, |s, v| s.dock_adaptive_tone = v),
-        ),
-        e(
-            "dock-icon-shadow",
-            "dock_icon_shadow",
-            Glass,
-            dock,
-            L::Sparkles,
-            t!("Açık camda simgelerin altında gölge"),
-            Some(t!("Dock'un camı açık renge döndüğünde beyaz ve açık gri simgeler görünür kalır.")),
-            Control::Switch(|s| s.dock_icon_shadow, |s, v| s.dock_icon_shadow = v),
-        ),
-        e(
-            "dock-performance",
-            "dock_performance",
-            Glass,
-            dock,
-            L::Gauge,
-            t!("Dock performans kipi"),
-            Some(t!("Dock cam yerine düz zeminle çizilir; simgeler büyümez ve üzerlerine gelindiğinde köşeli bir vurgu gösterilir. Animasyonlar ve ekran kartının yükü azalır.")),
-            Control::Switch(|s| s.dock_performance, |s, v| s.dock_performance = v),
-        ),
-    ]
-}
 
 /// The row of the HyperTask add-on page.
 fn hypertask_rows() -> Vec<Entry> {
@@ -1667,10 +1607,6 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
         // (a section whose first setting starts a group has the group's heading on top, not the section's as well)
         if !rows.first().is_some_and(|e| group_heading(e.field).is_some()) {
             out.push(section(p, sec.title()));
-        }
-        // (FAQ D2, "dock from glass to acrylic": the islands have no Acrylic of their own, the one bar has)
-        if sec == Section::Glass {
-            out.push(div().pb_1().text_sm().text_color(p.text_secondary).child(t!("Dock'un adaları cam ya da düz olur. Akrilik, tek çubuğun bir görünüşüdür: “Tek çubuğun görünüşü” içinde “Bulanık (Akrilik)” (Dock'un görünüşü).")).into_any_element());
         }
         let mut rows = rows.into_iter().peekable();
         while let Some(e) = rows.next() {
@@ -2745,7 +2681,6 @@ mod tests {
         let page_of = |sec: Section| match sec {
             Section::Dock => Page::Dock,
             Section::Look => Page::DockLook,
-            Section::Glass => Page::AppearanceGlass,
             Section::Start => Page::DockStart,
             Section::Apps => Page::DockApps,
             Section::AltTab => Page::DockAltTab,
@@ -2760,28 +2695,6 @@ mod tests {
         }
     }
 
-    /// The Glass section is the Glass page's (design 1.2.2): its rows are the entries placed there, and what the glass rows need is
-    /// as the review found it (F5): the glass's tone waits for glass, the icons' shadow for the Dock alone (light glass also comes
-    /// from the light theme).
-    #[test]
-    fn the_glass_rows_are_the_glass_pages_and_need_what_they_do() {
-        use crate::settings_spec::{Page, place_of};
-        for e in entries() {
-            let placed = place_of(e.field).and_then(|p| p.page);
-            assert_eq!(e.section == Section::Glass, placed == Some(Page::AppearanceGlass), "{}", e.field);
-        }
-        assert_eq!(Section::Glass.sub(), crate::settings_nav::Sub::AppearanceGlass);
-        let find = |f: &str| entries().into_iter().find(|e| e.field == f).unwrap();
-        let on = Settings { dock_enabled: true, ..Default::default() };
-        assert!(!on.dock_adaptive_tone);
-        assert_eq!(find("dock_icon_shadow").state(&on), RowState::Live, "F5: the shadow does not wait for the adaptive tone");
-        assert_eq!(find("dock_adaptive_tone").state(&on), RowState::Live);
-        for solid in [Settings { dock_opaque: true, ..on.clone() }, Settings { dock_performance: true, ..on.clone() }] {
-            assert_eq!(find("dock_adaptive_tone").state(&solid), RowState::Inert, "no glass, nothing to adapt");
-            assert_eq!(find("dock_icon_shadow").state(&solid), RowState::Live);
-            assert_eq!(find("dock_opacity").state(&solid), RowState::Live, "the opacity is the solid Dock's too");
-        }
-    }
 
     #[test]
     fn every_section_has_entries_and_follows_the_order() {
@@ -2792,7 +2705,6 @@ mod tests {
         let ids = |sec: Section| g.iter().find(|(s, _)| *s == sec).map(|(_, v)| v.iter().map(|e| e.field).collect::<Vec<_>>()).unwrap();
         assert_eq!(ids(Section::Dock), ["dock_enabled", "dock_size", "dock_merge_left", "dock_side_tall", "dock_position", "dock_edge_gap", "dock_all_monitors", "dock_apps_where", "dock_pins_main_only", "dock_places_main_only", "dock_open_on_clicked_monitor", "dock_start_main_only", "dock_autohide", "dock_autohide_windows", "dock_autohide_delay", "dock_autohide_slide", "dock_reveal_delay", "dock_autohide_search", "dock_reserve", "dock_fullscreen_ignored_apps", "shell_hide_taskbar", "shell_taskbar_fully_hidden", "dock_minimize_flight", "dock_gap_menu", "dock_gap_click_at_once"]);
         assert_eq!(ids(Section::Look), ["dock_backdrop_always", "dock_maximized_backdrop", "dock_bar_app_theme", "dock_window_titles", "dock_window_title_size", "dock_backdrop_hide_maximized", "dock_corner_radius", "dock_icon_gap", "dock_labels", "dock_text_color", "dock_windows_font", "dock_active_accent", "dock_magnify", "dock_lively", "dock_animation_speed", "dock_start_grow", "dock_lock_icons", "dock_thin_when_maximized", "dock_keep_thin_on_hover", "dock_thin_when_idle", "dock_compact_when_thin", "dock_middle_low"]);
-        assert_eq!(ids(Section::Glass), ["dock_opaque", "dock_opacity", "dock_adaptive_tone", "dock_icon_shadow", "dock_performance"]);
         assert_eq!(ids(Section::Start), ["dock_apps_left", "dock_left_centre_space", "dock_left_width", "dock_own_start", "dock_start_icon", "dock_start_logo_round", "dock_start_app_overview", "dock_start_recommended", "dock_start_size", "dock_power_skip_confirmation", "shell_win_key", "dock_win_search", "dock_leave_digits", "dock_search", "dock_search_hypersearch", "dock_weather_city", "dock_weather_colors"]);
         assert_eq!(ids(Section::Apps), ["dock_hyperisland", "dock_hyperisland_lock_keys", "dock_hyperisland_hide_music_fullscreen", "dock_hover_previews", "dock_preview_size", "dock_preview_close_ms", "dock_preview_near", "dock_preview_controls", "dock_preview_middle_close", "dock_middle_click_end_task", "dock_app_menu", "dock_middle_click_close", "dock_attention_bounce", "dock_ignore_attention", "dock_app_badges", "dock_pins_left", "dock_running_divider", "dock_all_desktops", "dock_recent_apps", "dock_hide_recycle_bin", "dock_hide_downloads", "dock_show_task_manager", "dock_task_manager_program", "dock_ignored_apps", "dock_scroll_volume", "dock_scroll_volume_step"]);
         assert_eq!(ids(Section::AltTab), ["shell_own_switcher", "dock_switcher_hover_selects", "dock_switcher_glass", "dock_switcher_leave_grave"]);

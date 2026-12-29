@@ -741,7 +741,7 @@ const SOURCES: &[(Page, &[Sub])] = &[
     (Page::General, &[Sub::GeneralLanguage, Sub::TabsOpening, Sub::GeneralStartup, Sub::Tabs, Sub::ContextMenu, Sub::TwinPane, Sub::Scrolling, Sub::HyperMouse, Sub::GeneralSeasonal]),
     (Page::Actions, &[Sub::Shortcuts, Sub::ShortcutsGlobal]),
     (Page::Files, &[Sub::FilesView, Sub::FilesBehaviour, Sub::AppearanceBars, Sub::FilesDelete, Sub::FilesArchives, Sub::FilesCopy, Sub::FileSearch, Sub::GeneralLanguage, Sub::FilesSizes, Sub::AppearanceSidebar, Sub::Aliases]),
-    (Page::Appearance, &[Sub::AppearanceTheme, Sub::AppearanceGlass, Sub::AppearanceText, Sub::AppearanceWindow, Sub::Tabs, Sub::AppearanceBars, Sub::AppearanceSidebar, Sub::FilesView, Sub::FilesPreview, Sub::AppearanceHome]),
+    (Page::Appearance, &[Sub::AppearanceTheme, Sub::AppearanceText, Sub::AppearanceWindow, Sub::Tabs, Sub::AppearanceBars, Sub::AppearanceSidebar, Sub::FilesView, Sub::FilesPreview, Sub::AppearanceHome]),
     (Page::Advanced, &[Sub::FilesArchives, Sub::GeneralBackup, Sub::WindowsStartup, Sub::FilesCopy, Sub::FilesDelete, Sub::Performance, Sub::WindowsExplorer, Sub::Admin, Sub::WindowsDialogs, Sub::Diagnostics, Sub::Developer, Sub::Privacy]),
     (Page::Look, &[Sub::LookWindow, Sub::LookContent]),
     // (nothing: the speed test's cards come with Diagnostics' other rows from Page::Advanced; from here too they showed twice,
@@ -751,7 +751,7 @@ const SOURCES: &[(Page, &[Sub])] = &[
     (Page::About, &[Sub::About, Sub::Updates, Sub::GeneralStartup]),
     // (each installed add-on's settings on a page of its own, after the store: design 1.10, M23)
     (Page::Addons, &[Sub::Addons, Sub::AddonHyperDownload, Sub::AddonHyperTask, Sub::AddonInalterm, Sub::AddonHypersnip, Sub::AddonHyperdrive]),
-    (Page::Dock, &[Sub::DockGeneral, Sub::DockLook, Sub::AppearanceGlass, Sub::DockLeft, Sub::DockMiddle, Sub::DockAltTab, Sub::DockRight]),
+    (Page::Dock, &[Sub::DockGeneral, Sub::DockLook, Sub::DockLeft, Sub::DockMiddle, Sub::DockAltTab, Sub::DockRight]),
 ];
 
 /// The subs an old page gives rows to.
@@ -4433,24 +4433,6 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 .children(icon_variant_dropdown(p))
                 .into_any_element(),
         )),
-        // Look and feel › Glass and transparency (design 1.2.2, M15): where glass is, then the window's and the menus' materials,
-        // then the HyperGlass sliders (the Dock's glass rows follow from the Dock's table, `dock_page::Section::Glass`)
-        // (the glass presets and the HyperGlass sliders are gone: there is no material to shape. What is left on this page is a
-        // function - what a menu's background is - and it stays (docs/glass-removal.md).)
-        (ag(AppearanceGroup::Glass), card(
-            p,
-            L::Layers,
-            t!("Menü arka planı"),
-            Some(t!("Bağlam menülerinin ve açılır listelerin arka planını belirler. Renkler seçili temayı izler.")),
-            dropdown(
-                "menu-material",
-                p,
-                s.menu_material,
-                // Tabify: menus are always opaque cards, so there is one material to show.
-                vec![(settings::MenuMaterial::Solid, t!("Düz").into())],
-                |s, v| s.menu_material = v,
-            ),
-        )),
         (ag(AppearanceGroup::Theme), accent_parts_card(p, s, cx)),
         (ag(AppearanceGroup::Tabs), card(
             p,
@@ -5618,7 +5600,6 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AppearanceGroup {
     Theme,
-    Glass,
     Text,
     Window,
     WinIcons,
@@ -5643,7 +5624,6 @@ impl AppearanceGroup {
         match self {
             Self::Theme => Sub::AppearanceTheme,
             Self::Text => Sub::AppearanceText,
-            Self::Glass => Sub::AppearanceGlass,
             Self::Window | Self::WinIcons => Sub::AppearanceWindow,
             Self::Tabs => Sub::Tabs,
             Self::Toolbar => Sub::AppearanceBars,
@@ -5654,12 +5634,11 @@ impl AppearanceGroup {
         }
     }
 
-    const ALL: [AppearanceGroup; 11] = [Self::Theme, Self::Glass, Self::Text, Self::Window, Self::WinIcons, Self::Tabs, Self::Toolbar, Self::Sidebar, Self::Files, Self::Preview, Self::Home];
+    const ALL: [AppearanceGroup; 10] = [Self::Theme, Self::Text, Self::Window, Self::WinIcons, Self::Tabs, Self::Toolbar, Self::Sidebar, Self::Files, Self::Preview, Self::Home];
 
     fn title(self) -> &'static str {
         match self {
             Self::Theme => t!("Tema"),
-            Self::Glass => t!("Yüzey"),
             Self::Text => t!("Yazı"),
             Self::Window => t!("Pencere"),
             Self::WinIcons => t!("Windows'un kendi simgeleri"),
@@ -10348,7 +10327,7 @@ mod search_tests {
                         }
                     }
                     // (and the Dock's glass rows on the Glass page, design 1.2.2: M15)
-                    assert!(noted.iter().all(|f| matches!(f.sub, Sub::DockGeneral | Sub::DockLook | Sub::AppearanceGlass | Sub::DockLeft | Sub::DockMiddle | Sub::DockAltTab | Sub::DockRight)));
+                    assert!(noted.iter().all(|f| matches!(f.sub, Sub::DockGeneral | Sub::DockLook | Sub::DockLeft | Sub::DockMiddle | Sub::DockAltTab | Sub::DockRight)));
                 }
             }
         });
@@ -10880,7 +10859,6 @@ mod placement_tests {
         use crate::settings_nav::Sub;
         let want = [
             (G::Theme, Sub::AppearanceTheme),
-            (G::Glass, Sub::AppearanceGlass),
             (G::Text, Sub::AppearanceText),
             (G::Window, Sub::AppearanceWindow),
             (G::WinIcons, Sub::AppearanceWindow),
@@ -11125,12 +11103,9 @@ mod no_value_hides_tests {
     #[test]
     fn the_glass_page_leaves_no_row_out_by_a_value() {
         for found in value_hidden_rows(fn_body(VIEW, "appearance")) {
-            assert!(!found.contains("AppearanceGroup::Glass"), "{found}");
         }
         assert!(!fn_body(VIEW, "appearance").contains("v.insert("), "no row is put in by a value");
         assert!(!fn_body(VIEW, "backdrop_card").contains(".when(s.backdrop_in_use() == BackdropPref::Solid"), "ClearType is always made");
-        // Atlas has no glass: the surface page holds one honest choice, the menus' solid material
-        assert!(fn_body(VIEW, "appearance").contains("\"menu-material\""), "the material choice stays");
     }
 
     /// Files and folders › Clicking and selecting, Copy and move, Folder sizes, Layout and sorting (M17): the folder size on hover is
