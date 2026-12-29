@@ -127,7 +127,7 @@ pub fn converse(instruction: &str, files: &[PathBuf], folder: &Path, key: &str) 
 }
 
 /// Runs a plan the chat bar showed and the person said yes to: the same confirmation the dialog gives, and the same undo entries.
-pub fn run_plan(ops: Vec<Value>, files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
+pub fn confirm_ops(ops: Vec<Value>, files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut App) {
     confirm(serde_json::json!({ "say": "", "ops": ops }), files, folder, window, cx);
 }
 

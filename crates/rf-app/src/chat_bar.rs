@@ -154,7 +154,7 @@ impl Render for ChatBar {
         if self.plan.is_some() {
             let run = cx.listener(|this: &mut Self, _: &ClickEvent, window, cx| {
                 if let Some(ops) = this.plan.take() {
-                    crate::chat::run_plan(ops, this.files.clone(), this.folder.clone(), window, cx);
+                    crate::chat::confirm_ops(ops, this.files.clone(), this.folder.clone(), window, cx);
                 }
                 cx.notify();
             });
