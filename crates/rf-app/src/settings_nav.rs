@@ -149,7 +149,7 @@ const fn s(sub: Sub, cat: Cat, icon: L, name: &'static str, blurb: &'static str,
 }
 
 /// Every sub-page, in the order its category lists them.
-pub static SUBS: [SubInfo; 60] = [
+pub static SUBS: [SubInfo; 59] = [
     s(Sub::Overview, Cat::Overview, L::Grid2x2, "Genel bakış", "En çok sorulan ayarlar, son değişiklikler ve özellikler", true),
     s(Sub::WindowsExplorer, Cat::Windows, L::FolderOpen, "Dosya Gezgini'nin yerine", "Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın ya da Explorer kalsın", true),
     s(Sub::WindowsStartup, Cat::Windows, L::Power, "Açılış ve arka plan", "Windows ile başlatma, pencere kapanınca arka planda çalışma", true),

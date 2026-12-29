@@ -11102,8 +11102,6 @@ mod no_value_hides_tests {
     /// while they do nothing), and the page starts with the Glass choice.
     #[test]
     fn the_glass_page_leaves_no_row_out_by_a_value() {
-        for found in value_hidden_rows(fn_body(VIEW, "appearance")) {
-        }
         assert!(!fn_body(VIEW, "appearance").contains("v.insert("), "no row is put in by a value");
         assert!(!fn_body(VIEW, "backdrop_card").contains(".when(s.backdrop_in_use() == BackdropPref::Solid"), "ClearType is always made");
     }

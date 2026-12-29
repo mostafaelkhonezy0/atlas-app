@@ -32,9 +32,6 @@ pub(crate) enum Section {
     Dock,
     /// The Dock's style (islands or one bar), the icons' size and growth, shape, text and motion.
     Look,
-    /// The Dock's glass rows, drawn on Look and feel › Glass and transparency (design 1.2.2, M15): the one home for "glass". They stay
-    /// entries of this table, so the Dock's tests still see every `dock_*` field once, whatever page hosts it.
-    Glass,
     /// Start, the search box, the Windows key, the weather (was "Dock: left island").
     Start,
     /// Running and pinned apps, previews, HyperIsland (was "Dock: middle island").
