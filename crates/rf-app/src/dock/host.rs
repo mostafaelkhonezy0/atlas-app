@@ -1728,11 +1728,14 @@ pub(super) fn backdrop_inputs(cx: &App) -> Option<Vec<super::band_backdrop::MonI
         return None;
     }
     let plain = host.prefs.effective_plain();
-    // "Tek ada" (issues 1864, 3385): in solid mode GPUI paints the seamless unified pill directly on Middle+Right;
-    // in HyperGlass mode `band_backdrop` supplies the continuous refracting glass pill behind them.
+    // Atlas draws no glass, so the Dock's bar is never see-through: the band the islands stand on is solid whatever the machine
+    // could have drawn (Mohamed, 2026-12-29: the wallpaper showed through the bar).
+    let glass_avail = false;
+    // "Tek ada" (issues 1864, 3385): in solid mode GPUI paints the seamless unified pill directly on Middle+Right; the band is only
+    // there for the bar that stands behind a maximised window.
     let unified = host.prefs.unified;
     let style = if unified {
-        if plain || !crate::settings::glass_available() {
+        if plain || !glass_avail {
             return None;
         }
         rf_win::dock::band_backdrop::Style::MergeBar
@@ -1756,7 +1759,6 @@ pub(super) fn backdrop_inputs(cx: &App) -> Option<Vec<super::band_backdrop::MonI
     let solid_theme = app_pal.as_ref().map(super::look::solid_bar_rgb);
     let edge = host.prefs.position;
     let bar_slides = host.prefs.bar_slides();
-    let glass_avail = crate::settings::glass_available();
     let use_glass = match style {
         rf_win::dock::band_backdrop::Style::MergeBar => !plain && glass_avail,
         rf_win::dock::band_backdrop::Style::Blur => glass_avail,
