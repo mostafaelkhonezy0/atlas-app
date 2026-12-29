@@ -14,17 +14,18 @@ Colour comes from these variables and from nothing else. A component never carri
 | `--off` | #343635 | #d5d8dd |
 | `--text` | #f2f3f3 | #15171a |
 | `--muted` | #9a9f9d | #646a73 |
-| `--accent` | #0a2fc8 | #0a2fc8 |
-| `--on-accent` | #ffffff | #ffffff |
-| `--focus` | #7d96ff | #7d96ff |
+| `--accent` | #ffffff | #000000 |
+| `--on-accent` | #16161a | #ffffff |
 
 - **Dark is the default.** The user picks Dark, Light or Auto (Auto follows the system), and the choice is remembered.
-- The accent is the same blue in both themes and the text on it is white. There is no lighter blue for the dark theme.
-- Focus is `outline: 3px solid #7d96ff; outline-offset: 2px`. It is the one documented exception to "no colour that means
-  nothing".
+- The accent is the theme's own ink: white in the dark theme, black in the light one. Atlas has no colour identity of its own
+  (Mohamed, 2026-12-28: "remove our blue identity"); following the Windows accent is a switch that is off until it is asked for.
+- There is no focus ring and no focus outline anywhere (Mohamed, 2026-12-29: "remove the outline around the search bar and the
+  focus"). A field says where it is with its fill.
 - Motion is one curve: `--motion: .3s cubic-bezier(.4, 0, .2, 1)`. **Nothing overshoots and nothing bounces.** With
   `prefers-reduced-motion` every transition stops.
-- Type is IBM Plex Sans, and IBM Plex Sans Arabic for Arabic. Icons are Hugeicons Stroke Rounded at 1.5.
+- Type is IBM Plex Sans, and IBM Plex Sans Arabic for Arabic. The interface's icons are Lucide at 1.5 stroke; folders, drives
+  and tags wear the Atlas icon set, a Freedesktop icon theme of our own (`crates/rf-app/assets/icon-themes/Atlas`).
 
 ## Surface
 
@@ -72,9 +73,9 @@ screen, or with a signature split over several lines, is not caught either, and 
 
 ## Decisions taken here (the reference does not settle them)
 
-- **No accent choice.** The accent is Atlas's blue `#0a2fc8` in both themes and the user does not pick a colour; following the
-  Windows accent is a switch, and it is not offered until it is asked for (Mohamed, 2026-12-28). The settings card that offered a
-  colour, a row of swatches and a hex field is gone, and the setting no longer reaches the accent.
+- **No accent choice.** The accent is the theme's ink - white on the dark theme, black on the light one - and the user does not
+  pick a colour; following the Windows accent is a switch, and it is not offered until it is asked for (Mohamed, 2026-12-28). The
+  settings card that offered a colour, a row of swatches and a hex field is gone, and the setting no longer reaches the accent.
 - **No shadow on a surface.** The one exception is not a surface: a desktop icon's label draws a soft glow under its white letters so
   they stay readable over any wallpaper. That glow is a legibility device, and it is the only shadow left in the app.
 - **A control in a narrow row takes its own line, full width**, inside the card's padding: the row wraps and the control is never

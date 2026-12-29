@@ -38,8 +38,9 @@ GET  /repos/mostafaelkhonezy0/atlas/actions/runs?per_page=1        -> the newest
 GET  /repos/mostafaelkhonezy0/atlas/actions/runs/<id>/jobs         -> "steps": []
 ```
 
-`steps: []` means still stopped. The workflows are `atlas-quick.yml` (id 470983433), `atlas-release.yml` (471081940), `atlas-update-proof.yml`,
-`atlas-ai-proof.yml`, `atlas-test.yml`.
+`steps: []` means still stopped. The repository has three workflows: `atlas-release.yml` (a build by hand: the MSI and the
+portable zip), `atlas-shots.yml` (the screenshots, given the `run_id` of a finished release build) and `dead-code.yml` (the
+`cargo check` gate, the only one that catches code that only tests use).
 
 **While it is stopped: do not push to `main`, do not merge, do not publish a release or a tag.** Work goes to `ds-consolidation`.
 

@@ -3,7 +3,7 @@
 A file manager for Windows: fast folder browsing, tabs, a Quick access page that keeps pinned folders and
 recent files together, search by name and by meaning, and an update path that keeps itself current.
 
-Private. Source is not published.
+Source: https://github.com/mostafaelkhonezy0/atlas-app (MIT, see `LICENSE`).
 
 ## What it does
 

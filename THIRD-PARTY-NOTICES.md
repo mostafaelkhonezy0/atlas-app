@@ -103,6 +103,35 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
+## IBM Plex Sans and IBM Plex Sans Arabic (embedded in `atlas.exe`)
+
+The interface's Latin and Arabic text, and the Arabic interface font. Copyright (c) 2017 IBM Corp., with Reserved Font
+Name "Plex", under the SIL Open Font License 1.1. The licence text is the same OFL 1.1 that is reproduced in full above,
+and it is kept beside the files as `crates/rf-app/assets/fonts/IBM-Plex-OFL.txt`.
+
+## Bricolage Grotesque and Doto (embedded in `atlas.exe`)
+
+The brand fonts of the speed test card and the wordmark. Bricolage Grotesque is Copyright 2022 The Bricolage Grotesque
+Project Authors (https://github.com/ateliertriay/bricolage); Doto is Copyright 2024 The Doto Project Authors
+(https://github.com/oliverlalan/Doto), used fixed at its Black weight. Both are under the SIL Open Font License 1.1, the
+text above, and it is kept beside the files as `crates/rf-app/assets/fonts/OFL.txt`.
+
+## The Atlas icon set (original work)
+
+The icons for folders, drives and tags in `crates/rf-app/assets/icon-themes/Atlas` are drawn for this project and carry
+no third-party licence. They are not derived from Lucide or from any other set.
+
+## Emoji data (embedded in `atlas.exe`)
+
+The emoji picker's names and keywords come from the Unicode Consortium's emoji data, under the Unicode License
+(Unicode, Inc. License Agreement - Data Files and Software), kept beside the files as
+`crates/rf-app/assets/emoji/unicode-license.txt`.
+
+## Colour themes (`themes/`)
+
+The colour themes that ship with Atlas are third-party work collected for editors such as Zed and VS Code. Each theme keeps
+its own licence file beside it (`themes/zed/<theme>/LICENSE`); nothing of them is relicensed here.
+
 ## Lucide icons
 
 The interface embeds selected SVGs from Lucide 1.43.0. The [license and copyright notices](crates/rf-ui/assets/icons/LICENSE-LUCIDE)
