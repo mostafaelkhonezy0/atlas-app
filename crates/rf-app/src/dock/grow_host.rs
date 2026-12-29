@@ -107,7 +107,7 @@ use super::host::{self, Kind};
 use crate::settings::Settings;
 
 /// The corner radius the system gives a large panel (8 px at 100 %): the panel's glass ends with it.
-const PANEL_RADIUS: f32 = 8.0;
+pub(crate) const PANEL_RADIUS: f32 = 8.0;
 
 /// How a panel is grown: which island it grows out of and what of that island stays.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

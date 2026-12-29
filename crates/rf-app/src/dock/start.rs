@@ -1935,7 +1935,9 @@ impl Render for StartView {
             .relative()
             .size_full()
             .when_some(font, |d, f| d.font_family(f))
-            .when(grown.is_none(), |d| d.bg(fill))
+            // (the corners the glass engine used to cut are drawn here now: the engine is gone, and a panel without them was a
+            // rectangle)
+            .when(grown.is_none(), |d| d.rounded(px(super::grow_host::PANEL_RADIUS)).bg(fill))
             .text_color(pal.text().hsla())
             .text_size(px(13.))
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))

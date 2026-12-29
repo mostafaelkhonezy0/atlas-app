@@ -278,7 +278,9 @@ impl Render for OverflowView {
             .relative()
             .size_full()
             .when_some(font, |d, f| d.font_family(f))
-            .when(grown.is_none(), |d| d.bg(fill))
+            // (the corners the glass engine used to cut are drawn here now: the engine is gone, and a panel without them was a
+            // rectangle. This one is a single row, so it is a pill - Mohamed, 2026-12-29: "it is not a pill, make it a pill")
+            .when(grown.is_none(), |d| d.rounded_full().bg(fill))
             .children(grown.map(|g| super::grow_view::wash(&g, fill)))
             .children(grown.and_then(|g| super::grow_view::hairline(&g, look.pal)))
             .text_color(look.pal.text().hsla())

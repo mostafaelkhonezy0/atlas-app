@@ -801,7 +801,9 @@ impl Render for NotifView {
             .relative()
             .size_full()
             .when_some(font, |d, f| d.font_family(f))
-            .when(grown.is_none(), |d| d.bg(fill))
+            // (the corners the glass engine used to cut are drawn here now: the engine is gone, and a panel without them was a
+            // rectangle)
+            .when(grown.is_none(), |d| d.rounded(px(super::grow_host::PANEL_RADIUS)).bg(fill))
             .children(grown.map(|g| super::grow_view::wash(&g, fill)))
             .children(grown.and_then(|g| super::grow_view::hairline(&g, look.pal)))
             .text_color(look.pal.text().hsla())
