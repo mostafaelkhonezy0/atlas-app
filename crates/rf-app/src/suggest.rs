@@ -464,7 +464,7 @@ use rf_ui::{Icon, IconName as L, tokens::icon};
 use gpui::*;
 use rf_ui::{FluentBuilder as _, h_flex, v_flex};
 
-use crate::settings::{self, BackdropPref};
+use crate::settings;
 use crate::t;
 use crate::theme::{self, Palette};
 
@@ -474,7 +474,6 @@ enum Item {
     FileManager,
     CatchExplorer,
     Dock,
-    Glass,
     Archives,
     Dialogs,
     Background,
@@ -482,11 +481,10 @@ enum Item {
     Admin,
 }
 
-const ITEMS: [Item; 9] = [
+const ITEMS: [Item; 8] = [
     Item::FileManager,
     Item::CatchExplorer,
     Item::Dock,
-    Item::Glass,
     Item::Archives,
     Item::Dialogs,
     Item::Background,
@@ -556,7 +554,6 @@ impl Item {
                 t!("Explorer'da açılan bir klasör, onu kim açmış olursa olsun atlas'ta açılır"),
             ),
             Item::Dock => (L::PanelBottom, t!("Dock"), t!("Görev çubuğu yerine Başlat, uygulamalar, tepsi ve saat; tek anahtarla kapanır")),
-            Item::Glass => (L::Sparkles, "HyperGlass", t!("Pencerelerin arkası cam gibi buzlu görünür")),
             Item::Archives => (
                 L::FileArchive,
                 t!("Arşivler atlas'ta açılsın"),
@@ -594,7 +591,6 @@ impl Item {
             Item::FileManager => n.file_manager,
             Item::CatchExplorer => s.catch_explorer_windows,
             Item::Dock => s.dock_enabled && !s.desktop_only,
-            Item::Glass => s.backdrop == BackdropPref::Glass,
             Item::Archives => s.quick_setup_clicked.iter().any(|k| k == "archives"),
             Item::Dialogs => n.dialogs,
             Item::Background => s.run_in_background,
@@ -641,15 +637,6 @@ fn turn(item: Item, on: bool, cx: &mut App) {
             s.dock_enabled = on;
             if on {
                 s.desktop_only = false;
-            }
-        }),
-        Item::Glass => settings::update(cx, |s| {
-            s.backdrop = if on {
-                BackdropPref::Glass
-            } else if settings::materials_available() {
-                BackdropPref::Mica
-            } else {
-                BackdropPref::Solid
             }
         }),
         Item::Archives => {

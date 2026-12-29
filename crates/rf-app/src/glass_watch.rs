@@ -130,7 +130,8 @@ pub fn dock_panel_fill(dark: bool, fallback: bool) -> gpui::Hsla {
         } else {
             gpui::rgb(crate::dock::look::solid_bar_rgb(&p).0).into()
         };
-        c.a = if plain || !crate::settings::glass_available() { 1.0 } else { rf_ui::tokens::popup::DOCK_WASH };
+        // (no glass: the dock's own panels are opaque, whatever the engine could do)
+        c.a = 1.0;
         return c;
     }
     flat_panel_fill(dark, fallback, flat)
