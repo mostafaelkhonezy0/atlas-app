@@ -9169,12 +9169,31 @@ fn about_wordmark(p: &Palette) -> AnyElement {
         .into_any_element()
 }
 
+/// The app's own icon above the wordmark (Mohamed's mark, 2026-12-29): the folder with the snowflake, without its dark tile, so it
+/// does not stand as a square inside the page.
+fn about_icon(p: &Palette) -> AnyElement {
+    use std::sync::{Arc, Mutex};
+    static DRAWN: Mutex<Option<Arc<gpui::RenderImage>>> = Mutex::new(None);
+    const HEIGHT: f32 = 72.0;
+    let image = {
+        let mut drawn = DRAWN.lock().unwrap_or_else(|e| e.into_inner());
+        if drawn.is_none() {
+            *drawn = crate::brand::small_logo_image((HEIGHT * 2.0) as u32);
+        }
+        drawn.clone()
+    };
+    let Some(image) = image else { return div().into_any_element() };
+    let _ = p;
+    div().px_1().pt_2().child(gpui::img(image).h(px(HEIGHT)).w(px(HEIGHT))).into_any_element()
+}
+
 fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     let ver = crate::installer::version_full();
     let version = format!("{} {ver}", t!("Sürüm:"));
     let pp = *p;
     let s = cx.global::<Settings>().clone();
     let mut v = vec![
+        about_icon(p),
         about_wordmark(p),
         card(
             p,

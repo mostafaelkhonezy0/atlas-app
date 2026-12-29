@@ -62,7 +62,7 @@ jobs:
           # the .msi as well as Setup.exe: the same layout and the same Update.exe afterwards, but a
           # Windows Installer entry (Add/Remove Programs, GPO). PerUser keeps the install and every
           # update free of a UAC prompt; a machine-wide build is --instLocation PerMachine instead.
-          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --outputDir releases --channel win --msi --instLocation PerUser --msiVersion "$version.0"
+          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Atlas" --packAuthors "Atlas" --icon "crates/rf-app/assets/atlas.ico" --outputDir releases --channel win --msi --instLocation PerUser --msiVersion "$version.0"
 
           # the licence and the notices travel with the packages, not only inside them: this is a public repository
           Copy-Item LICENSE releases/LICENSE
