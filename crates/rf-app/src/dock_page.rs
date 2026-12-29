@@ -1739,10 +1739,6 @@ pub(crate) fn rows_of(p: &Palette, s: &Settings, sec: Section) -> Vec<AnyElement
 
 /// Whether a running Dock draws HyperGlass with these settings (its islands are glass): what the Glass page asks before it dims the
 /// HyperGlass sliders, which the Dock reads too. Here so that the Dock's fields are read by this table's code alone.
-pub(crate) fn draws_glass(s: &Settings) -> bool {
-    Needs::Glass.met(s)
-}
-
 /// The shell session does not change before sign-out. Cache the answer so drawing Settings does not scan processes each time.
 /// (Shortcuts everywhere asks it too: its two shell-only keys are dimmed outside shell mode, M33.)
 pub(crate) fn shell_holds_dock_on() -> bool {

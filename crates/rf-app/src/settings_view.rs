@@ -4067,10 +4067,6 @@ pub(crate) fn accent_answer(text: &str) -> Result<String, String> {
 }
 
 /// "HyperGlass (GPU only)": the product name, and that it is drawn by the graphics card only.
-fn glass_choice_label() -> String {
-    format!("HyperGlass ({})", t!("yalnızca GPU"))
-}
-
 fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
     // Tabify: the window is always solid, so the card offers the one material there is. A list of five that all look the same would
     // be a lie.

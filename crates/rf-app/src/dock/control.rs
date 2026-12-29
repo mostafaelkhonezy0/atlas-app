@@ -568,10 +568,6 @@ fn shell_switch_on() -> bool {
 /// `start_early` started a second dock host when the first was not answering on its pipe yet. The two fought over the single
 /// instance, one exited with "clean" and the guard took Explorer back. Switched on in the middle of an Explorer session (it
 /// counts from the next sign-in) the dock is started as before.
-fn shell_owns_the_dock(switch_on: bool, explorer_is_shell: bool) -> bool {
-    switch_on && !explorer_is_shell
-}
-
 /// Whether the guard owns the Dock in this session. The Winlogon switch may already have been turned off for the next sign-in
 /// while this session still has no Explorer shell. A running guard proves that case. Pure part: [`shell_session`].
 pub fn shell_session_owns_the_dock() -> bool {

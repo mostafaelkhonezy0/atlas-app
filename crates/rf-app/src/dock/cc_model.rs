@@ -802,23 +802,6 @@ pub fn wifi_text(s: &WifiSnapshot, net: Option<&NetworkSnapshot>, w: Words) -> T
 /// supports. (At first it was the
 /// connection's alone, as Windows' network properties and the quick settings of phones show it, and on a PC on Ethernet the tile then
 /// said nothing. macOS's detailed Wi-Fi menu also tells the card's supported modes while not connected.)
-pub fn wifi_tag(s: &WifiSnapshot) -> Option<String> {
-    match s.standard {
-        Some(st) if s.power == Power::On => Some(st.short()),
-        _ => s.card_generation.map(|g| g.to_string()),
-    }
-}
-
-/// "Wi-Fi 6E", or "Wi-Fi" when no standard is known.
-pub fn wifi_title(s: &WifiSnapshot) -> String {
-    wifi_tag(s).map_or_else(|| "Wi-Fi".into(), |t| format!("Wi-Fi {t}"))
-}
-
-/// The Bluetooth adapter's version, when Windows tells it: "5.4".
-pub fn bluetooth_tag(s: &BluetoothSnapshot) -> Option<String> {
-    s.version.map(str::to_string)
-}
-
 /// What a connected device's row says, as Windows words it: which of its sound can be used now, if that is known (a mouse has none,
 /// and says only that it is connected). The key of the text (`i18n::t`).
 pub fn bt_connected_key(voice: bool, music: bool) -> &'static str {
@@ -828,11 +811,6 @@ pub fn bt_connected_key(voice: bool, music: bool) -> &'static str {
         (false, true) => "Bağlı · müzik",
         (false, false) => "Bağlı",
     }
-}
-
-/// "Bluetooth 5.4", or "Bluetooth".
-pub fn bluetooth_title(s: &BluetoothSnapshot) -> String {
-    bluetooth_tag(s).map_or_else(|| "Bluetooth".into(), |t| format!("Bluetooth {t}"))
 }
 
 /// One row of the network tile's detail: a name, what it is, and for the modem the address of its own pages (a click opens them).
