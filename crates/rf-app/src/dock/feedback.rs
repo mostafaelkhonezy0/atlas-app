@@ -271,6 +271,11 @@ impl Feedback {
         }
     }
 
+    /// A start of this app is under way (and has not timed out).
+    pub fn start_pending(&self, key: &str, now: u64) -> bool {
+        self.entries.get(key).and_then(|e| e.starting).is_some_and(|since| start_state(since, now, false, false) == StartEnd::Pending)
+    }
+
     /// How long ago the start of this app was clicked, while its mark is on (`None`: no start is pending).
     pub fn start_clicked_ago(&self, key: &str, now: u64) -> Option<u64> {
         let since = self.entries.get(key).and_then(|e| e.starting)?;
