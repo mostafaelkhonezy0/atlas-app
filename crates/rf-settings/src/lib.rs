@@ -2989,7 +2989,8 @@ impl Default for Settings {
             sidebar_rail: false,
             sidebar_width: DEFAULT_SIDEBAR_WIDTH,
             sidebar_text_percent: 0,
-            sidebar_icon_px: 16,
+            // (the sidebar's icons are drawn at 20 by default: at 16 the pack's detail is lost and every folder reads as a blob)
+            sidebar_icon_px: 20,
             sidebar_compact: false,
             sidebar_medium: false,
             sidebar_extra_compact: false,
