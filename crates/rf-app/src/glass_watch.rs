@@ -4,7 +4,107 @@
 use std::time::Instant;
 
 use gpui::{Context, Task, Window, WindowBackgroundAppearance};
+use rf_ui::glass::{Phase as PopupPhase, poll_every};
 use rf_win::glass::GlassState;
+
+/// How long to wait before trying again after the 1st, 2nd and 3rd failure. After the third retry fails the surface keeps its own fill
+/// for good (the dock's island until the dock is restarted, a popup until it closes): a glass that cannot be kept should not be
+/// retried forever.
+pub const RETRY_AFTER_MS: [u64; 3] = [5_000, 30_000, 120_000];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Phase {
+    /// Attached, the engine has not drawn yet.
+    Starting,
+    /// The glass is on the screen.
+    Running,
+    /// Gone wrong at this time (ms on the caller's clock); waiting to retry.
+    Failed { at_ms: u64 },
+}
+
+/// What the caller has to do after looking at the engine.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Act {
+    Nothing,
+    /// The engine gave up (or let go): detach the window from it, log the reason. The surface paints its own fill meanwhile.
+    GiveUp(String),
+    /// The wait is over: attach again.
+    Retry,
+}
+
+#[derive(Clone, Debug)]
+pub struct Machine {
+    pub phase: Phase,
+    /// How many retries have been made.
+    pub retries: usize,
+}
+
+impl Default for Machine {
+    fn default() -> Self {
+        Machine { phase: Phase::Starting, retries: 0 }
+    }
+}
+
+impl Machine {
+    /// Whether the surface must paint its own fill: everything but a running glass (starting, failed, waiting to retry).
+    pub fn fallback(&self) -> bool {
+        self.phase != Phase::Running
+    }
+
+    /// Whether another look at the engine can still change anything soon (a running glass is looked at slowly, a failed one only
+    /// when a retry is due).
+    pub fn settled(&self) -> bool {
+        matches!(self.phase, Phase::Running)
+    }
+
+    /// The attach itself failed (the window has no handle, the engine thread did not start): the same as a failure reported later.
+    pub fn attach_failed(&mut self, now_ms: u64) {
+        self.phase = Phase::Failed { at_ms: now_ms };
+    }
+
+    /// Resets a failed glass state machine after a display wake so it retries immediately with a fresh retry budget (#4729).
+    ///
+    /// Leaves healthy (`Running`) and in-flight (`Starting`) machines untouched and returns `true` only when a retry should start.
+    pub fn recover_after_wake(&mut self) -> bool {
+        if matches!(self.phase, Phase::Failed { .. }) {
+            self.retries = 0;
+            self.phase = Phase::Starting;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// One look at the engine's report (`state` is what `rf_win::glass::state` says) at `now_ms`.
+    pub fn observe(&mut self, engine: &GlassState, now_ms: u64) -> Act {
+        match self.phase {
+            Phase::Failed { at_ms } => match RETRY_AFTER_MS.get(self.retries) {
+                Some(&wait) if now_ms.saturating_sub(at_ms) >= wait => {
+                    self.retries += 1;
+                    self.phase = Phase::Starting;
+                    Act::Retry
+                }
+                _ => Act::Nothing,
+            },
+            Phase::Starting | Phase::Running => match engine {
+                GlassState::Running => {
+                    self.phase = Phase::Running;
+                    Act::Nothing
+                }
+                GlassState::Starting => Act::Nothing,
+                GlassState::Failed(why) => {
+                    self.phase = Phase::Failed { at_ms: now_ms };
+                    Act::GiveUp(why.clone())
+                }
+                // taken off from elsewhere: no glass, whatever the reason
+                GlassState::Off => {
+                    self.phase = Phase::Failed { at_ms: now_ms };
+                    Act::GiveUp("the engine no longer holds this window".into())
+                }
+            },
+        }
+    }
+}
 
 pub fn panel_fill(dark: bool, fallback: bool) -> gpui::Hsla {
     rf_ui::glass::panel_fill(dark, fallback, crate::settings::glass_available(), None)
@@ -53,8 +153,8 @@ pub struct PopupGlass {
 }
 
 impl PopupGlass {
-    /// Marks the window as a popup: its controls take the plain look and any glass left on a window the dock reused is taken off.
-    /// Atlas has no glass, so this never asks the engine for any: [`fallback`](Self::fallback) is always true.
+    /// Marks the window as a popup: its controls take the plain look, and any glass left on a window the dock reused is taken off.
+    /// Atlas draws no glass, so the engine is never asked and [`fallback`](Self::fallback) is always true.
     pub fn start(hwnd: isize, _dark: bool) -> PopupGlass {
         Self::without_glass(hwnd)
     }
@@ -100,7 +200,7 @@ impl PopupGlass {
         true
     }
 
-    /// Nothing is ever running behind a popup, so the watch has nothing to look at.
+    /// Nothing is ever running behind a popup, so a watch has nothing to see.
     pub fn done(&self) -> bool {
         true
     }
@@ -287,16 +387,102 @@ impl Drop for WindowGlass {
     }
 }
 
-/// Nothing to watch: Atlas has no glass behind a popup, so the fill never changes and the popup's view needs no repaints. Kept as a
-/// task so the popups that hold one compile and drop it with the window, as they did while the glass was there.
 pub fn watch<T: 'static>(cx: &mut Context<T>, glass: fn(&mut T) -> Option<&mut PopupGlass>) -> Task<()> {
+    // Nothing to poll: a popup paints its own fill and nothing about it changes while it is open. The task stays so every popup that
+    // holds one keeps its shape, and it ends with the view as the old one did.
     let _ = glass;
-    cx.spawn(async |_| {})
+    cx.spawn(async |_, _| {})
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn it_starts_with_the_fallback_fill_and_loses_it_when_the_glass_runs() {
+        let mut m = Machine::default();
+        assert!(m.fallback(), "while starting the surface paints its own fill");
+        assert_eq!(m.observe(&GlassState::Starting, 10), Act::Nothing);
+        assert!(m.fallback());
+        assert_eq!(m.observe(&GlassState::Running, 60), Act::Nothing);
+        assert!(!m.fallback());
+        assert!(m.settled());
+    }
+
+    #[test]
+    fn a_failure_brings_the_fill_back_and_says_why_once() {
+        let mut m = Machine::default();
+        m.observe(&GlassState::Running, 0);
+        let act = m.observe(&GlassState::Failed("lost the device".into()), 1_000);
+        assert_eq!(act, Act::GiveUp("lost the device".into()));
+        assert!(m.fallback());
+        // the next looks (the window is detached, so the engine says Off) do not report it again
+        assert_eq!(m.observe(&GlassState::Off, 1_500), Act::Nothing);
+        assert_eq!(m.observe(&GlassState::Off, 2_000), Act::Nothing);
+    }
+
+    #[test]
+    fn the_engine_letting_go_is_a_failure_too() {
+        let mut m = Machine::default();
+        m.observe(&GlassState::Running, 0);
+        assert!(matches!(m.observe(&GlassState::Off, 10), Act::GiveUp(_)));
+        assert!(m.fallback());
+    }
+
+    #[test]
+    fn it_retries_after_the_waits_and_then_stops_trying() {
+        let mut m = Machine::default();
+        m.attach_failed(0);
+        assert_eq!(m.observe(&GlassState::Off, 4_999), Act::Nothing);
+        assert_eq!(m.observe(&GlassState::Off, 5_000), Act::Retry);
+        assert!(m.fallback(), "still no glass until the engine says so");
+        // fails again
+        assert!(matches!(m.observe(&GlassState::Failed("x".into()), 5_100), Act::GiveUp(_)));
+        assert_eq!(m.observe(&GlassState::Off, 5_100 + 29_999), Act::Nothing);
+        assert_eq!(m.observe(&GlassState::Off, 5_100 + 30_000), Act::Retry);
+        assert!(matches!(m.observe(&GlassState::Failed("y".into()), 40_000), Act::GiveUp(_)));
+        assert_eq!(m.observe(&GlassState::Off, 40_000 + 120_000), Act::Retry);
+        assert!(matches!(m.observe(&GlassState::Failed("z".into()), 170_000), Act::GiveUp(_)));
+        // three retries are all there are
+        assert_eq!(m.observe(&GlassState::Off, 10_000_000), Act::Nothing);
+        assert!(m.fallback());
+        assert_eq!(m.retries, 3);
+    }
+
+    #[test]
+    fn a_retry_that_works_ends_the_fallback() {
+        let mut m = Machine::default();
+        m.attach_failed(0);
+        assert_eq!(m.observe(&GlassState::Off, 6_000), Act::Retry);
+        assert_eq!(m.observe(&GlassState::Starting, 6_050), Act::Nothing);
+        assert_eq!(m.observe(&GlassState::Running, 6_100), Act::Nothing);
+        assert!(!m.fallback());
+    }
+
+    #[test]
+    fn wake_recovery_restarts_failed_or_exhausted_machine_without_touching_running() {
+        // Exhaust all retries while the monitor is asleep.
+        let mut m = Machine::default();
+        m.attach_failed(0);
+        assert_eq!(m.observe(&GlassState::Off, 5_000), Act::Retry);
+        assert!(matches!(m.observe(&GlassState::Failed("asleep".into()), 5_100), Act::GiveUp(_)));
+        assert_eq!(m.observe(&GlassState::Off, 35_100), Act::Retry);
+        assert!(matches!(m.observe(&GlassState::Failed("asleep".into()), 35_200), Act::GiveUp(_)));
+        assert_eq!(m.observe(&GlassState::Off, 155_200), Act::Retry);
+        assert!(matches!(m.observe(&GlassState::Failed("asleep".into()), 155_300), Act::GiveUp(_)));
+        assert_eq!(m.retries, 3);
+        assert_eq!(m.observe(&GlassState::Off, 10_000_000), Act::Nothing);
+
+        // Waking the display resets the retry budget and transitions back to Starting.
+        assert!(m.recover_after_wake());
+        assert_eq!(m.phase, Phase::Starting);
+        assert_eq!(m.retries, 0);
+        // Calling again while Starting or Running is a no-op.
+        assert!(!m.recover_after_wake());
+        assert_eq!(m.observe(&GlassState::Running, 10_000_100), Act::Nothing);
+        assert!(!m.fallback());
+        assert!(!m.recover_after_wake());
+    }
 
     #[test]
     fn with_a_flat_dock_a_popup_without_glass_is_solid_and_one_over_glass_is_not_touched() {
