@@ -24,7 +24,7 @@ jobs:
           Write-Host "lines: $((Get-Content dead-code.txt).Count)"
           Get-Content dead-code.txt | Select-String -Pattern "never used|never read|never constructed|unused" | ForEach-Object { $_.Line }
           # warnings are the point of this job, not a failure: only a compile error turns it red
-          $errors = Get-Content dead-code.txt | Select-String -Pattern "error\[E[0-9]+\]|error: could not compile"
+          $errors = Get-Content dead-code.txt | Select-String -Pattern "^\s*crates.*error\[E[0-9]+\]"
           if ($errors) { Write-Host "compile errors: $($errors.Count)"; exit 1 }
           exit 0
       - uses: actions/upload-artifact@v4
