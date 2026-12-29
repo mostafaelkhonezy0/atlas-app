@@ -378,15 +378,18 @@ jobs:
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $y = $b.Height - 140 + 55
           # the left island's first button is Start, the second the search pill; the right island's shield is the control centre
+          # (a click on the empty desktop closes a panel the dock opened: Escape is not always heard by a panel that never took the
+          # keyboard, and a panel left open hides the next button)
+          function Dismiss() { Click 512 200; Start-Sleep -Milliseconds 700 }
           Click 20 $y
           ShotScreen "60-start"
-          Escape
+          Dismiss
           Click 130 $y
           ShotScreen "61-search"
-          Escape
+          Dismiss
           Click 820 $y
           ShotScreen "62-control-centre"
-          Escape
+          Dismiss
           # the Dock with a maximised window behind it: the band the setting drew there is what this shot is for
           $note = Start-Process notepad -PassThru
           Start-Sleep -Seconds 3
@@ -432,7 +435,27 @@ jobs:
           Write-Host "installing $msi"
           Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
           Start-Sleep -Seconds 8
-          # what the shortcut on the desktop looks like
+          # the shortcut the installer made: its icon, read from the .lnk itself and drawn at 256, so the evidence does not depend on
+          # what else happens to be on the screen
+          $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Atlas.lnk"
+          if (Test-Path $lnk) {
+            $sh = New-Object -ComObject WScript.Shell
+            $sc = $sh.CreateShortcut($lnk)
+            Write-Host "shortcut: $lnk -> $($sc.TargetPath) icon $($sc.IconLocation)"
+            $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($sc.TargetPath)
+            if ($icon) {
+              $bmp = $icon.ToBitmap()
+              $big = New-Object System.Drawing.Bitmap(256, 256)
+              $g = [System.Drawing.Graphics]::FromImage($big)
+              $g.DrawImage($bmp, 0, 0, 256, 256); $g.Dispose()
+              $big.Save("shots\76-shortcut-icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $big.Dispose(); $bmp.Dispose()
+            }
+          } else { Write-Host "no desktop shortcut found" }
+          # and the desktop itself, with everything else put away first
+          $shell = New-Object -ComObject WScript.Shell
+          $shell.SendKeys("%{TAB}"); Start-Sleep -Milliseconds 400
+          $shell.SendKeys("^%{F4}"); Start-Sleep -Milliseconds 600
           ShotScreen "70-desktop-installed"
           # the icon of the .msi and of Setup.exe themselves, as the shell draws them
           Add-Type -AssemblyName System.Drawing
