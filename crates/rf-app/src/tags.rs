@@ -107,6 +107,22 @@ fn is_gone(p: &std::path::Path) -> bool {
     root.exists() && std::fs::symlink_metadata(p).is_err()
 }
 
+/// The icon names for a tag's colour: Mohamed's set gives every one of the eight a picture, and any other colour the one for a
+/// colour of the user's own (2026-12-29).
+pub fn icon_names(color: u32) -> &'static [&'static str] {
+    match color & 0xFFFFFF {
+        0xFF453A => &["tag-red"],
+        0xFF9F0A => &["tag-orange"],
+        0xFFD60A => &["tag-yellow"],
+        0x30D158 => &["tag-green"],
+        0x40C8E0 => &["tag-teal"],
+        0x0A84FF => &["tag-blue"],
+        0xBF5AF2 => &["tag-purple"],
+        0x8E8E93 => &["tag-grey"],
+        _ => &["tag-custom"],
+    }
+}
+
 pub fn color(c: u32) -> Hsla {
     rgb(c).into()
 }

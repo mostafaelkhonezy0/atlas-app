@@ -12033,7 +12033,7 @@ impl Workspace {
                 None,
                 p,
                 cx,
-                &[],
+                crate::tags::icon_names(d.color),
             ));
         }
         col = col.child(div().h(px(if extra_compact { 4. } else { 8. })).when(explorer_look, |d| d.flex_shrink_0()));
