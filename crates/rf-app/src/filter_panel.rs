@@ -139,8 +139,11 @@ fn render(ws: &Entity<Workspace>, p: &Palette, cx: &mut App) -> AnyElement {
         .map(|(i, size)| pick(("fp-size", i).into(), None, size.label(), now.sizes.contains(&size), p, act(&me, move |c| toggle(&mut c.sizes, size))));
     let tag_chips = tags.iter().map(|tag| {
         let id = tag.id;
-        let dot = div().size(px(10.)).rounded_full().bg(crate::tags::color(tag.color)).into_any_element();
-        pick(("fp-tag", id as usize).into(), Some(dot), crate::i18n::td(&tag.name), now.tags.contains(&id), p, act(&me, move |c| c.choose_tag(id)))
+        // (the tag's own picture, as its row in the sidebar wears it; the colour dot only where the pack has none)
+        let mark = crate::icon_theme::image_for_names(&crate::settings::icon_theme_pack(), crate::tags::icon_names(tag.color), 16)
+            .map(|picture| img(picture).size(px(14.)).object_fit(ObjectFit::Contain).flex_shrink_0().into_any_element())
+            .unwrap_or_else(|| div().size(px(10.)).rounded_full().bg(crate::tags::color(tag.color)).into_any_element());
+        pick(("fp-tag", id as usize).into(), Some(mark), crate::i18n::td(&tag.name), now.tags.contains(&id), p, act(&me, move |c| c.choose_tag(id)))
     });
     let untagged = pick("fp-untagged".into(), None, t!("Etiketsiz"), now.untagged, p, act(&me, Choices::choose_untagged));
 

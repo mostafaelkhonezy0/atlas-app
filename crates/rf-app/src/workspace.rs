@@ -10802,17 +10802,21 @@ impl Workspace {
             let folder = theme_names == crate::icon_theme::FOLDER_NAMES;
             let kind = if folder { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File };
             let e = rf_core::Entry::new(&name, kind, 0, 0, 0, if folder { 0x10 | 0x1 } else { 0x20 });
-            let mut names: Vec<&'static str> = if folder {
-                crate::icon_theme::special_folder_names(path).to_vec()
-            } else if theme_names.is_empty() {
-                crate::icon_theme::special_folder_names(path).to_vec()
-            } else {
-                theme_names.to_vec()
-            };
+            let special = crate::icon_theme::special_folder_names(path);
+            let mut names: Vec<&'static str> = if folder || theme_names.is_empty() { special.to_vec() } else { theme_names.to_vec() };
             if folder {
                 names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
             }
-            match self.images.update(cx, |c, cx| c.themed_or_native_picture(dir, &e, &names, req_px, false, cx)) {
+            // A folder Windows knows by name (Desktop, Documents, Downloads, the pictures, the music, the videos) keeps the pack's own
+            // picture for it: those folders carry a `desktop.ini`, and the shell icon that wins through `themed_or_native_picture` is
+            // the plain one (Mohamed, 2026-12-29: every one of them showed the same blue folder).
+            let picture = if folder && !special.is_empty() {
+                let pack = crate::settings::icon_theme_pack();
+                self.images.update(cx, |c, cx| c.pack_picture_for_names(&pack, &names, req_px, cx))
+            } else {
+                self.images.update(cx, |c, cx| c.themed_or_native_picture(dir, &e, &names, req_px, false, cx))
+            };
+            match picture {
                 crate::image_cache::PackPicture::Ready(im) => Some(im),
                 _ => None,
             }
