@@ -157,7 +157,8 @@ pub mod popup {
     use gpui::{Hsla, hsla};
 
     pub const LIGHT: Hsla = hsla(0., 0., 249. / 255., 1.);
-    pub const DARK: Hsla = hsla(0., 0., 44. / 255., 1.);
+    // #222222, not #2C2C2C: a card that far from the page read as a slab (Mohamed, 2026-12-29: "lighten the grey")
+    pub const DARK: Hsla = hsla(0., 0., 34. / 255., 1.);
     pub const BLACK: Hsla = hsla(0., 0., 10. / 255., 1.);
     pub const WASH: f32 = 0.80;
     pub const GLASS_DARK: Hsla = hsla(0., 0., 0., 0.28);

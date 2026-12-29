@@ -233,27 +233,27 @@ impl Palette {
             address_bar_bg: None,
             menu_hover_bg: None,
             menu_hover_text: None,
-            address_bg: hex(0x242428),
+            address_bg: hex(0x1F1F24),
             toolbar_bg: hex(0x16161A),
             card_bg: popup_colours::DARK,
             custom_card: false,
             black: false,
-            bar_bg: hex(0x242428),
-            tile_bg: hex(0x242428),
-            tile_hover: hex(0x2A2A30),
-            border: hex(0x3A3A42),
-            divider: hex(0x2A2A30),
+            bar_bg: hex(0x1F1F24),
+            tile_bg: hex(0x1F1F24),
+            tile_hover: hex(0x23232A),
+            border: hex(0x34343C),
+            divider: hex(0x23232A),
             text: hex(0xF2F0EC),
             text_secondary: hex(0xB6B2AC),
             text_tertiary: hex(0x8A8680),
             accent: hex(accent),
             // the ink of the dark theme on the white accent: 15.85:1 on the page, 17.6:1 on white
             accent_text: hex(0x16161A),
-            hover: hex(0x2A2A30),
-            pressed: hex(0x33333A),
-            selection: hex(0x2A2A31),
+            hover: hex(0x23232A),
+            pressed: hex(0x2A2A32),
+            selection: hex(0x23232A),
             selection_border: hex(0x4A4A52),
-            tab_active: hex(0x2A2A30),
+            tab_active: hex(0x23232A),
             danger: hex(0xFF9A8F),
             liquid: false,
         }
@@ -861,7 +861,7 @@ mod tests {
     #[test]
     fn built_in_popup_colours_keep_their_original_washes() {
         use rf_ui::look::Popup;
-        for (p, card, ground) in [(Palette::light(), 0xF9F9F9, 0xF9F9F9), (Palette::dark(), 0x2C2C2C, 0x2C2C2C),
+        for (p, card, ground) in [(Palette::light(), 0xF9F9F9, 0xF9F9F9), (Palette::dark(), 0x222222, 0x222222),
             (Palette::black(), 0x0A0A0A, 0x000000)] {
             assert_eq!(p.popup_fill(Popup::Card, None), hex(card));
             assert_eq!(p.popup_fill(Popup::Plain, None), hex(ground));
