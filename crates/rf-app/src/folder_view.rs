@@ -13462,12 +13462,24 @@ impl FolderView {
         let page_w = f32::from(window.viewport_size().width);
         let show_date = page_w >= 780.;
         let show_type = page_w >= 940.;
+        // the same table the file list shows (Mohamed, 2026-12-29): the list's own words over the same columns, so the recent files
+        // read as a list and not as a shape of their own
+        let mut head = h_flex().h(px(26.)).px_2().gap_2().items_center().text_xs().text_color(p.text_secondary);
+        head = head
+            .child(div().w(px(20.)).flex_shrink_0())
+            .child(div().flex_1().min_w_0().child(t!("Ad")));
+        if show_date {
+            head = head.child(div().w(px(date_w)).flex_shrink_0().whitespace_nowrap().child(t!("Değiştirme tarihi")));
+        }
+        if show_type {
+            head = head.child(div().w(px(140.)).flex_shrink_0().whitespace_nowrap().child(t!("Tür")));
+        }
+        files = files.child(head);
         for (i, item) in recent.iter().enumerate() {
             let path = item.target.clone();
             let open = cx.listener(move |_: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 open_in_background(path.clone(), cx);
             });
-            let where_ = item.target.parent().map(rf_core::history::display_name).unwrap_or_default();
             let ext = item.target.extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
             let type_ = crate::icons::type_label_of(item.is_dir, &ext);
             let mut row = h_flex()
@@ -13481,8 +13493,7 @@ impl FolderView {
                 .hover(|s| s.bg(p.hover))
                 .child(Icon::new(L::File).size(px(20.)).text_color(p.text_secondary))
                 // the name comes first in the row and first in the room it gets: it is the last thing to be cut
-                .child(div().flex_1().min_w_0().text_sm().text_color(p.text).truncate().child(crate::rtl::display_text(&item.name)))
-                .child(div().w(px(150.)).flex_shrink_0().text_xs().text_color(p.text_secondary).truncate().child(where_));
+                .child(div().flex_1().min_w_0().text_sm().text_color(p.text).truncate().child(crate::rtl::display_text(&item.name)));
             if show_date {
                 row = row.child(
                     div()
