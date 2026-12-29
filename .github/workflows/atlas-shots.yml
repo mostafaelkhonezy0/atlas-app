@@ -338,6 +338,79 @@ jobs:
           Write-Host "50-dock.png: the bottom ${bandH}px of the screen"
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      - name: The Dock's panels, and the Dock over a maximised window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public class M {
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
+            [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
+          }
+          "@
+          function Click($x, $y) {
+            [M]::SetCursorPos($x, $y) | Out-Null
+            Start-Sleep -Milliseconds 250
+            [M]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+            [M]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+            Start-Sleep -Milliseconds 900
+          }
+          function Escape() {
+            [M]::keybd_event(0x1B, 0, 0, [IntPtr]::Zero)
+            [M]::keybd_event(0x1B, 0, 2, [IntPtr]::Zero)
+            Start-Sleep -Milliseconds 600
+          }
+          function ShotScreen($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name $($b.Width)x$($b.Height)"
+          }
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $y = $b.Height - 140 + 55
+          # the left island's first button is Start, the second the search pill; the right island's shield is the control centre
+          Click 20 $y
+          ShotScreen "60-start"
+          Escape
+          Click 130 $y
+          ShotScreen "61-search"
+          Escape
+          Click 820 $y
+          ShotScreen "62-control-centre"
+          Escape
+          # the Dock with a maximised window behind it: the band the setting drew there is what this shot is for
+          $note = Start-Process notepad -PassThru
+          Start-Sleep -Seconds 3
+          [M]::keybd_event(0x5B, 0, 0, [IntPtr]::Zero)
+          [M]::keybd_event(0x5B, 0, 2, [IntPtr]::Zero)
+          Start-Sleep -Milliseconds 400
+          [M]::keybd_event(0x26, 0, 0, [IntPtr]::Zero)
+          [M]::keybd_event(0x26, 0, 2, [IntPtr]::Zero)
+          Start-Sleep -Milliseconds 400
+          [M]::keybd_event(0x0D, 0, 0, [IntPtr]::Zero)
+          [M]::keybd_event(0x0D, 0, 2, [IntPtr]::Zero)
+          Start-Sleep -Seconds 2
+          ShotScreen "52-dock-maximised-screen"
+          $shot = [System.Drawing.Image]::FromFile((Join-Path (Get-Location) "shots\52-dock-maximised-screen.png"))
+          $bandH = [Math]::Min(140, $shot.Height)
+          $band = New-Object System.Drawing.Bitmap($shot.Width, $bandH)
+          $bg = [System.Drawing.Graphics]::FromImage($band)
+          $bg.DrawImage($shot, (New-Object System.Drawing.Rectangle(0, 0, $shot.Width, $bandH)), (New-Object System.Drawing.Rectangle(0, ($shot.Height - $bandH), $shot.Width, $bandH)), [System.Drawing.GraphicsUnit]::Pixel)
+          $bg.Dispose(); $shot.Dispose()
+          $band.Save((Join-Path (Get-Location) "shots\52-dock-maximised.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $band.Dispose()
+          Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-shots

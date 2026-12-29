@@ -11500,7 +11500,9 @@ impl Workspace {
                 .cursor_pointer()
                 .hover(|s| s.text_color(p.text))
                 .when_some(qa_pic, |d, pic| d.child(img(pic).size(px(14.)).object_fit(ObjectFit::Contain)))
-                .child(t!("Hızlı Erişim"))
+                // (not "Quick access" again: with Home gone that page row stands right above this heading, and two rows saying the
+                // same thing read as a mistake - Mohamed, 2026-12-29. The heading names what is under it: the pinned folders)
+                .child(t!("Sabitlenenler"))
                 .id("sb-quick-open")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(|this, _, window, cx| this.open_tab(Location::QuickAccess, window, cx)));
@@ -11519,7 +11521,7 @@ impl Workspace {
                 }
             }
         };
-        let pin_header = self.sidebar_fold(pin_heading, t!("Hızlı Erişim"), "pinned", pins_folded, rail, p, cx);
+        let pin_header = self.sidebar_fold(pin_heading, t!("Sabitlenenler"), "pinned", pins_folded, rail, p, cx);
         // (folded, there are no pins on screen: a folder dropped on the heading lights it up and is pinned at the end, as with none
         // pinned, and an open pinned folder is the tree's to show)
         let pinned = if pins_folded { Vec::new() } else { pinned };
