@@ -411,6 +411,55 @@ jobs:
           Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      - name: "The installed icon: the desktop shortcut and the apps list"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          function ShotScreen($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name $($b.Width)x$($b.Height)"
+          }
+          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $msi = (Resolve-Path "dist\Atlas-win.msi").Path
+          Write-Host "installing $msi"
+          Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
+          Start-Sleep -Seconds 8
+          # what the shortcut on the desktop looks like
+          ShotScreen "70-desktop-installed"
+          # the icon of the .msi and of Setup.exe themselves, as the shell draws them
+          Add-Type -AssemblyName System.Drawing
+          foreach ($pair in @(@("dist\Atlas-win.msi","72-msi-icon"), @("dist\Atlas-win-Setup.exe","73-setup-icon"), @("app\current\atlas.exe","74-exe-icon"))) {
+            $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $pair[0]).Path)
+            if ($icon) {
+              $bmp = $icon.ToBitmap()
+              $big = New-Object System.Drawing.Bitmap(256, 256)
+              $g = [System.Drawing.Graphics]::FromImage($big)
+              $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+              $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
+              $g.DrawImage($bmp, 0, 0, 256, 256)
+              $g.Dispose()
+              $big.Save("shots\$($pair[1]).png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $big.Dispose(); $bmp.Dispose()
+              Write-Host "$($pair[1]): $($icon.Width)x$($icon.Height) in the file"
+            }
+          }
+          # and the apps list, where Add/Remove Programs draws the same icon
+          Start-Process "appwiz.cpl"
+          Start-Sleep -Seconds 6
+          ShotScreen "75-apps-list"
+          Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { }
+          Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart" -Wait
+          Start-Sleep -Seconds 4
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-shots
