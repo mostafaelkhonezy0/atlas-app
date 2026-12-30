@@ -12,6 +12,15 @@
 
 <p align="center">Windows 10 or 11, 64-bit.</p>
 
+## Two versions
+
+**Freezer for Windows** is the file manager described below.
+
+**Freezer for Android** is the same folder in your pocket: files you drop into the shared folder show
+up on the computer, and the other way round. It wears the same icon, the same greys and the same
+IBM Plex Sans. It lives in [`android/`](android/) and is at its first screen, the shared folder; the
+sync behind it is what comes next.
+
 ## What it does
 
 - **Quick access**: pinned folders and recent files on one page.

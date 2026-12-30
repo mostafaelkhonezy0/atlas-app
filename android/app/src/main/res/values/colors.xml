@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="freezer_bg">#1F2125</color>
+    <color name="freezer_surface">#2C2E33</color>
+    <color name="freezer_line">#3A3D44</color>
+    <color name="freezer_icon_background">#1F2125</color>
+</resources>
