@@ -17,6 +17,7 @@ publish = false
 rf-core = { path = "crates/rf-core" }
 rf-i18n = { path = "crates/rf-i18n" }
 rf-settings = { path = "crates/rf-settings" }
+rf-sync = { path = "crates/rf-sync" }
 rf-ui = { path = "crates/rf-ui" }
 rf-win = { path = "crates/rf-win" }
 rf-startup = { path = "crates/rf-startup" }
