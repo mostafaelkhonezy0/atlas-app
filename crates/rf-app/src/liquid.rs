@@ -9,13 +9,10 @@
 //! The geometry, the colours and the motion are pure functions here (tested); the few functions that build elements only put them on
 //! the screen.
 
-use std::collections::BTreeMap;
-use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use gpui::*;
 
-use crate::theme::Palette;
 
 /// A box in logical px.
 #[derive(Clone, Copy, Debug, PartialEq)]

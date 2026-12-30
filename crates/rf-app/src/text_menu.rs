@@ -1,8 +1,8 @@
 //! Keep the text commands in the app's language and return focus to the field
 //! before dispatching them, including during inline rename (issue 628).
 
-use rf_ui::{Icon, IconName as L, tokens::{icon, input as field}};
-use rf_ui::input::{Input, InputState, Edit, Textarea};
+use rf_ui::{IconName as L, tokens::{icon, input as field}};
+use rf_ui::input::{InputState, Edit, Textarea};
 use gpui::*;
 
 use crate::fluent_menu::{Item, Menu, MenuIcon};
@@ -10,7 +10,7 @@ use crate::t;
 use crate::theme::Palette;
 
 // The boxes themselves live in the design system now (design/fields.rs); these names stay so the menus that use them do not change.
-pub(crate) use crate::design::fields::{input, palette_input, search, search_field};
+pub(crate) use crate::design::fields::{input, palette_input, search};
 pub(crate) use crate::design::fields::toolbar_search as bin_search;
 
 pub(crate) fn textarea(state: &Entity<InputState>, p: &Palette, border: Option<Hsla>) -> Textarea {

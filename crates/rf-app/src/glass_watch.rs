@@ -1,10 +1,9 @@
 //! The dock retries lost glass. Popups keep their plain panel until they close.
 //! This module owns the native attachments and the dock's separate material policy.
 
-use std::time::Instant;
 
 use gpui::{Context, Task, Window, WindowBackgroundAppearance};
-use rf_ui::glass::{Phase as PopupPhase, poll_every};
+use rf_ui::glass::poll_every;
 use rf_win::glass::GlassState;
 
 /// How long to wait before trying again after the 1st, 2nd and 3rd failure. After the third retry fails the surface keeps its own fill

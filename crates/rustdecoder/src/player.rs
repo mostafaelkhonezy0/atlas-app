@@ -30,7 +30,7 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Graphics::Dxgi::Common::DXGI_SAMPLE_DESC;
-use windows::core::{Interface};
+use windows::core::Interface;
 
 use crate::decoder::StreamInfo;
 use crate::video::VideoDecoder;

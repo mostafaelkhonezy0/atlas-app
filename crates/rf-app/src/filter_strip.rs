@@ -19,7 +19,7 @@ use super::Workspace;
 use crate::fluent_menu::{Item, Menu, MenuIcon};
 use crate::icons::{Category, KNOWN_EXTS, category_for_ext};
 use crate::t;
-use crate::theme::{self, Palette};
+use crate::theme::Palette;
 
 /// Tags shown as dots in the strip; more would push the rest out of it.
 const TAGS_SHOWN: usize = 12;

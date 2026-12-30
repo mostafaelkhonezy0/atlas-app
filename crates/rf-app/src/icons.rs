@@ -8,7 +8,7 @@ use gpui::{AnyElement, App, Entity, InteractiveElement, IntoElement, Pixels, Sty
 #[cfg(windows)]
 use gpui::{ParentElement, div};
 use rf_core::Entry;
-use rf_ui::{Icon, IconName as L, LoadingIcon};
+use rf_ui::{IconName as L, LoadingIcon};
 use std::path::Path;
 
 pub fn loading_icon(side: Pixels, dark: bool, fallback: Option<Category>) -> AnyElement {

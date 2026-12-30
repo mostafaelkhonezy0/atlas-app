@@ -17,7 +17,7 @@ use windows::core::GUID;
 use crate::av1::{self, Header, Parser, Sequence};
 use crate::d3d11::{Gpu, HwDecoder, Planes, av1_profile};
 use crate::decoder::{Frame, StreamInfo};
-use crate::dxva::{self};
+use crate::dxva::self;
 use crate::dxva_av1::{self, PicInfo, Tile};
 use crate::mp4::{Codec, Track};
 use crate::{Error, Result};

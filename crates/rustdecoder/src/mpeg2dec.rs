@@ -22,7 +22,7 @@ use windows::core::GUID;
 
 use crate::d3d11::{Gpu, HwDecoder, Planes};
 use crate::decoder::{Frame, StreamInfo};
-use crate::dxva::{self};
+use crate::dxva::self;
 use crate::dxva_mpeg2::{self, PicInfo};
 use crate::mp4::Track;
 use crate::mpeg2::{self, Matrices, PicType, Picture, Sequence};

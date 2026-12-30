@@ -1135,7 +1135,7 @@ mod placement_tests {
 #[cfg(test)]
 mod dialog_material_tests {
     use crate::settings::MenuMaterial::{Acrylic, Automatic, Glass, Mica, Solid};
-    use gpui::WindowBackgroundAppearance::{Blurred, MicaBackdrop, Opaque, Transparent};
+    use gpui::WindowBackgroundAppearance::Opaque;
     use rf_ui::look::Popup;
 
     #[test]

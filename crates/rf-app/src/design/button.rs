@@ -6,7 +6,7 @@ use gpui::*;
 use rf_ui::FluentBuilder as _;
 use rf_ui::{Icon, IconName as L, tokens::icon};
 
-use crate::theme::{self, Palette};
+use crate::theme::Palette;
 
 /// An icon button in a page: 28 px, the secondary ink, a soft fill under the pointer, and a tooltip that says what it does.
 pub fn icon(id: impl Into<ElementId>, icon_name: L, tip: &'static str, p: &Palette) -> Stateful<Div> {

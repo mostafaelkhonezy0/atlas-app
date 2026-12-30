@@ -10,11 +10,11 @@ use std::cell::RefCell;
 
 use gpui::{App, AnyElement, InteractiveElement as _, IntoElement, ParentElement, SharedString, StatefulInteractiveElement as _, Styled, Window, div, px};
 use rf_ui::tokens::{icon, space, typography};
-use rf_ui::{FluentBuilder as _, Icon, IconName as L, h_flex, v_flex};
+use rf_ui::{FluentBuilder as _, Icon, IconName as L, h_flex};
 
 use crate::settings::{self, Settings};
 use crate::settings_nav::{Place, Sub};
-use crate::settings_view::{WORDS_MIN, button, mark_found, open_place, path_text};
+use crate::settings_view::{button, mark_found, open_place, path_text};
 use crate::t;
 use crate::theme::{self, Palette};
 

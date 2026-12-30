@@ -4067,7 +4067,7 @@ pub(crate) fn accent_answer(text: &str) -> Result<String, String> {
 }
 
 // The slider control and its spec live in the design system now (the Dock's sliders use them too); these keep their names here.
-pub(crate) use crate::design::range::{HG_DRAG, SLIDER_HELD, SLIDER_W, SliderDrag, SliderEnd, SliderGhost, SliderSpec, SliderStep, slider_for, slider_key_in, slider_position_at, THUMB};
+pub(crate) use crate::design::range::{HG_DRAG, SLIDER_W, SliderSpec, slider_for, THUMB};
 #[cfg(test)]
 use crate::design::range::{slider_key, slider_value_at};
 
@@ -10379,7 +10379,6 @@ fn b() { z }";
 #[cfg(test)]
 mod page_tests {
     use super::{SLIDER_W, THUMB, slider_key, slider_value_at};
-    use crate::settings::Settings;
 
     /// The list of pages gives way before the settings do: in a narrow pane it is a strip of icons, and the settings' column is
     /// then wide enough for a setting's words and its widest control side by side or one under the other.
