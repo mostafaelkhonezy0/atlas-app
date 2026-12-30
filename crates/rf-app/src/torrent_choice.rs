@@ -264,18 +264,12 @@ impl ChoiceView {
             let mark = self.tree.mark(n);
             let open = self.tree.open[n];
             let on = mark != Mark::None;
-            let box_el = div()
-                .size(px(16.))
-                .flex_shrink_0()
-                .rounded(px(4.))
-                .border_1()
-                .border_color(if on { p.accent } else { p.border })
-                .flex()
-                .items_center()
-                .justify_center()
-                .when(on, |d| d.bg(p.accent))
-                .when(mark == Mark::All, |d| d.child(Icon::new(L::Check).size(icon::XS).text_color(p.accent_text)))
-                .when(mark == Mark::Some, |d| d.child(Icon::new(L::Minus).size(icon::XS).text_color(p.accent_text)));
+            // (the program's one check box: the same square, the same tick, the same partial mark as everywhere else)
+            let box_el = if mark == Mark::Some {
+                crate::design::controls::check_partial(p)
+            } else {
+                crate::design::controls::check(p, on)
+            };
             let chevron = div()
                 .id(("tc-chev", n))
                 .size(px(18.))
