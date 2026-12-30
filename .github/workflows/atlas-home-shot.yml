@@ -192,3 +192,16 @@ jobs:
         with:
           name: atlas-home
           path: shots
+
+      # (the artifact is the archive; this is the copy that can be read as a picture: nightly.link has been answering 500, and a
+      # branch keeps the last run's shots where a plain URL opens them)
+      - name: Put the pictures on the shots branch
+        shell: pwsh
+        run: |
+          git config user.name "atlas-shots"
+          git config user.email "atlas-shots@users.noreply.github.com"
+          git checkout -B shots
+          Get-ChildItem shots -Filter *.png | ForEach-Object { Copy-Item $_.FullName -Destination ("shots-" + $_.Name) -Force }
+          git add shots-*.png
+          git commit -m "shots: run ${{ github.run_id }}" | Out-Null
+          git push origin shots --force
