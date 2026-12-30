@@ -606,21 +606,32 @@ jobs:
           Start-Sleep -Seconds 8
           # the shortcut the installer made: its icon, read from the .lnk itself and drawn at 256, so the evidence does not depend on
           # what else happens to be on the screen
-          $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Atlas.lnk"
-          if (Test-Path $lnk) {
+          # (every shortcut the installer put on the desktop, whatever it named them: looking for one fixed name found nothing
+          # and left no picture of the icon at all)
+          $desktop = [Environment]::GetFolderPath("Desktop")
+          $lnks = @(Get-ChildItem -Path $desktop -Filter *.lnk -ErrorAction SilentlyContinue)
+          Write-Host "desktop shortcuts: $($lnks.Count)"
+          $n = 0
+          foreach ($lnk in $lnks) {
+            $n++
             $sh = New-Object -ComObject WScript.Shell
-            $sc = $sh.CreateShortcut($lnk)
-            Write-Host "shortcut: $lnk -> $($sc.TargetPath) icon $($sc.IconLocation)"
-            $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($sc.TargetPath)
+            $sc = $sh.CreateShortcut($lnk.FullName)
+            Write-Host "shortcut: $($lnk.Name) -> $($sc.TargetPath) icon $($sc.IconLocation)"
+            $icon = $null
+            try { $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($sc.TargetPath) } catch { }
+            if (-not $icon -and $sc.IconLocation) {
+              try { $icon = [System.Drawing.Icon]::ExtractAssociatedIcon(($sc.IconLocation -split ",")[0]) } catch { }
+            }
             if ($icon) {
               $bmp = $icon.ToBitmap()
               $big = New-Object System.Drawing.Bitmap(256, 256)
               $g = [System.Drawing.Graphics]::FromImage($big)
               $g.DrawImage($bmp, 0, 0, 256, 256); $g.Dispose()
-              $big.Save("shots\76-shortcut-icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $big.Save(("shots\76-shortcut-icon-{0}.png" -f $n), [System.Drawing.Imaging.ImageFormat]::Png)
               $big.Dispose(); $bmp.Dispose()
             }
-          } else { Write-Host "no desktop shortcut found" }
+          }
+          if ($n -eq 0) { Write-Host "no desktop shortcut found" }
           # and the desktop itself, with everything else put away first
           $shell = New-Object -ComObject WScript.Shell
           $shell.SendKeys("%{TAB}"); Start-Sleep -Milliseconds 400
