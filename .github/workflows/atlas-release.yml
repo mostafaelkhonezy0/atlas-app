@@ -30,6 +30,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: atlas
+      # The shared folder's engine is the one part of the program that moves a person's files between two machines: its tests
+      # (two real folders and a server between them, the path travelling sealed, a delete, a conflict) run before anything is packed.
+      - name: Test the shared folder's engine
+        run: cargo test -p rf-sync
+
       - name: Build
         run: cargo build --release -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
       - name: Pack
