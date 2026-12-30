@@ -176,8 +176,9 @@ impl Location {
 
     pub fn title(&self) -> String {
         match self {
-            // (Home is the Quick access page now, and says so: Mohamed, 2026-12-29, "the word Home disappears from the tab")
-            Location::Home => "Hızlı Erişim".into(),
+            // (Home is This PC since 2026-12-31: Mohamed, "separate Quick access from Home - Home shows the drives and the main
+            // folders". Quick access keeps its own name and its own page.)
+            Location::Home => "Bu bilgisayar".into(),
             Location::QuickAccess => "Hızlı Erişim".into(),
             Location::RecycleBin => "Geri Dönüşüm Kutusu".into(),
             Location::Settings => "Ayarlar".into(),
