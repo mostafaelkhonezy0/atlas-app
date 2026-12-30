@@ -15,6 +15,7 @@ pub mod seal;
 pub mod index;
 pub mod plan;
 pub mod transport;
+pub mod tree;
 
 pub use ids::{FolderKey, OpaqueId};
 pub use index::{Entry, Index};
