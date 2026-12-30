@@ -487,7 +487,8 @@ fn build_cells(t: &DiskTree, m: Metric, kids: &[u32], w: f32, h: f32) -> Vec<Cel
 /// A check box as the file list draws it: ticked, a dash (some of the rows), or empty.
 fn check_box(id: impl Into<ElementId>, on: bool, some: bool, p: &Palette) -> Stateful<Div> {
     // the library's check: 24 x 24, radius 7, a dash when only some of what it stands for is chosen (DESIGN.md)
-    let box_ = if some { crate::design::controls::check_partial(p) } else { crate::design::controls::check(p, on) };
+    let id = id.into();
+    let box_ = if some { crate::design::controls::check_partial(p).into_any_element() } else { crate::design::controls::check_bounce(id.clone(), p, on) };
     div().id(id).flex_shrink_0().cursor_pointer().child(box_)
 }
 
