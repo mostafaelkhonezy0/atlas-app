@@ -26,7 +26,7 @@ pub fn divider(p: &Palette) -> Div {
 }
 
 /// The narrowest a row's words are drawn, logical px: below it the right side goes under the words instead of squeezing the title.
-pub const WORDS_MIN: f32 = 120.0;
+pub const WORDS_MIN: f32 = 160.0;
 
 /// A settings row (a row on a settings page): the card's shell on the row fill, 56 px high at least, the title with the line under it, and what stands
 /// at the right (a switch, a value, a button). When the words and the right side do not both fit, the right side goes under the words:
