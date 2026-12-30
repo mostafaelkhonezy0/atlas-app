@@ -1,4 +1,4 @@
-//! The small controls, to Mohamed's controls file (2026-12-30): the check and the single choice. The switch has its own file
+//! The small controls: Freezer's own 24 px box, with the controls file's shape (2026-12-30): the check and the single choice. The switch has its own file
 //! because it carries the motion state. Nothing here draws a shadow and nothing here is a circle: the file rules circles and
 //! capsules out of the whole program, so the single choice is the same square as the check and the group is what says it is one
 //! of a set. The accent is the same blue in both themes.
@@ -12,12 +12,12 @@ use rf_ui::{Icon, IconName as L};
 
 use crate::theme::Palette;
 
-/// The box both controls draw: 20 x 20, radius 6, a 1.5 px border.
-pub const BOX: f32 = 20.0;
-pub const BOX_RADIUS: f32 = 6.0;
-pub const BOX_BORDER: f32 = 1.5;
+/// The box both controls draw: 24 x 24, radius 8, a 2 px border (Freezer's own size).
+pub const BOX: f32 = 24.0;
+pub const BOX_RADIUS: f32 = 8.0;
+pub const BOX_BORDER: f32 = 2.0;
 /// The tick inside the filled box.
-pub const TICK: f32 = 12.0;
+pub const TICK: f32 = 14.0;
 /// The square inside a partly chosen box: 7 x 7, radius 2.
 pub const INNER: f32 = 7.0;
 pub const INNER_RADIUS: f32 = 2.0;
@@ -32,7 +32,7 @@ fn frame(p: &Palette, filled: bool) -> Div {
         .border_color(if filled { p.accent } else { p.text_secondary })
 }
 
-/// The check: 20 x 20, radius 6, a 1.5 px border in the muted ink; checked it fills with the accent and shows a white tick.
+/// The check: 24 x 24, radius 8, a 2 px border in the muted ink; checked it fills with the accent and shows a white tick.
 pub fn check(p: &Palette, checked: bool) -> Div {
     let box_ = frame(p, checked);
     if checked {
@@ -44,7 +44,7 @@ pub fn check(p: &Palette, checked: bool) -> Div {
     }
 }
 
-/// The single choice: the same 20 x 20 square. Chosen it fills with the accent and shows the same white tick; what makes it one
+/// The single choice: the same 24 x 24 square. Chosen it fills with the accent and shows the same white tick; what makes it one
 /// of a set is the group it sits in, not a shape of its own.
 pub fn radio(p: &Palette, chosen: bool) -> Div {
     check(p, chosen)
