@@ -740,7 +740,7 @@ pub(crate) fn note_as(sub: Sub) {
 const SOURCES: &[(Page, &[Sub])] = &[
     (Page::General, &[Sub::GeneralLanguage, Sub::TabsOpening, Sub::GeneralStartup, Sub::Tabs, Sub::ContextMenu, Sub::TwinPane, Sub::Scrolling, Sub::HyperMouse, Sub::GeneralSeasonal]),
     (Page::Actions, &[Sub::Shortcuts, Sub::ShortcutsGlobal]),
-    (Page::Files, &[Sub::FilesView, Sub::FilesBehaviour, Sub::AppearanceBars, Sub::FilesDelete, Sub::FilesArchives, Sub::FilesCopy, Sub::FileSearch, Sub::GeneralLanguage, Sub::FilesSizes, Sub::AppearanceSidebar, Sub::Aliases]),
+    (Page::Files, &[Sub::FilesView, Sub::FilesBehaviour, Sub::AppearanceBars, Sub::FilesDelete, Sub::FilesArchives, Sub::FilesCopy, Sub::FileSearch, Sub::GeneralLanguage, Sub::FilesSizes, Sub::AppearanceSidebar, Sub::Aliases, Sub::Share]),
     (Page::Appearance, &[Sub::AppearanceTheme, Sub::AppearanceText, Sub::AppearanceWindow, Sub::Tabs, Sub::AppearanceBars, Sub::AppearanceSidebar, Sub::FilesView, Sub::FilesPreview, Sub::AppearanceHome]),
     (Page::Advanced, &[Sub::FilesArchives, Sub::GeneralBackup, Sub::WindowsStartup, Sub::FilesCopy, Sub::FilesDelete, Sub::Performance, Sub::WindowsExplorer, Sub::Admin, Sub::WindowsDialogs, Sub::Diagnostics, Sub::Developer, Sub::Privacy]),
     (Page::Look, &[Sub::LookWindow, Sub::LookContent]),
@@ -782,6 +782,10 @@ fn page_parts(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<(Sub, 
 
 /// A sub-page's settings: its parts of every old page that gives it rows.
 fn build_sub(sub: Sub, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+    // (a sub-page that is a page of its own rather than a part of an old one: the shared folder draws itself)
+    if sub == Sub::Share {
+        return crate::share_page::page(p, s, cx);
+    }
     let mut out = Vec::new();
     for page in PAGES.iter().map(|x| x.0).filter(|&pg| sources_of(pg).contains(&sub)) {
         for (part, rows) in page_parts(page, p, s, cx) {

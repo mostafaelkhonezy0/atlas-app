@@ -59,6 +59,8 @@ pub enum Sub {
     FilesPreview,
     Tags,
     Aliases,
+    /// The shared folder: the same folder on more than one machine (its own page, not a part of an old one).
+    Share,
     FileTypes,
     ContextMenu,
     Shortcuts,
@@ -149,7 +151,7 @@ const fn s(sub: Sub, cat: Cat, icon: L, name: &'static str, blurb: &'static str,
 }
 
 /// Every sub-page, in the order its category lists them.
-pub static SUBS: [SubInfo; 59] = [
+pub static SUBS: [SubInfo; 60] = [
     s(Sub::Overview, Cat::Overview, L::Grid2x2, "Genel bakış", "En çok sorulan ayarlar, son değişiklikler ve özellikler", true),
     s(Sub::WindowsExplorer, Cat::Windows, L::FolderOpen, "Dosya Gezgini'nin yerine", "Klasörler, Win+E ve Dosya Gezgini Freezer'ta açılsın ya da Explorer kalsın", true),
     s(Sub::WindowsStartup, Cat::Windows, L::Power, "Açılış ve arka plan", "Windows ile başlatma, pencere kapanınca arka planda çalışma", true),
@@ -180,6 +182,8 @@ pub static SUBS: [SubInfo; 59] = [
     s(Sub::FilesSizes, Cat::Files, L::HardDrive, "Klasör boyutları", "Klasörlerin toplam boyutu, üzerine gelince, önizlemede, Everything", true),
     s(Sub::Tags, Cat::Files, L::Tag, "Etiketler", "Etiketlerin adları ve renkleri", true),
     s(Sub::Aliases, Cat::Files, L::Bookmark, "Takma adlar", "Klasörlere kısa adlar", true),
+    // (the shared folder, 2026-12-30: the folder's own page, drawn by `share_page`; it is not a part of an old page)
+    s(Sub::Share, Cat::Files, L::Cloud, "Paylaşılan klasör", "Aynı klasörü iki makinede eşitleme, uçtan uca şifreli", true),
     s(Sub::FileTypes, Cat::Files, L::FileType, "Dosya türleri", "Hangi dosyanın hangi programla açılacağı", true),
     s(Sub::ContextMenu, Cat::ContextMenu, L::Menu, "Sağ tık menüsü", "Menüdeki komutlar ve menünün davranışı", true),
     // (design 1.9, M20: the keys of atlas' windows apart from the ones that work everywhere, which were on three pages; and the
@@ -502,6 +506,7 @@ pub fn arg_of(sub: Sub) -> &'static str {
         Sub::FilesPreview => "pane",
         Sub::Tags => "tags",
         Sub::Aliases => "aliases",
+        Sub::Share => "share",
         Sub::FileTypes => "filetypes",
         Sub::ContextMenu => "contextmenu",
         Sub::Shortcuts => "shortcuts",
