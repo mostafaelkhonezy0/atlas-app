@@ -2,6 +2,7 @@
 
 mod assets;
 pub mod dialog;
+pub mod folder_look;
 pub mod glass;
 mod icons;
 mod init;

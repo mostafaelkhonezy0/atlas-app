@@ -1329,6 +1329,11 @@ pub struct Settings {
     /// Drive"), by its key in `places::DRIVE_PLACE_ICONS`; a folder not named here has the folder's.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub drive_place_icons: Vec<(std::path::PathBuf, String)>,
+    /// The colour and the picture a folder is drawn with in our own views ("Customise folder"): the folder's path, the key of its
+    /// colour in `rf_ui::folder_look::PALETTES`, and the key of its picture in `rf_ui::folder_look::PICTURES`. Nothing is written
+    /// inside the folder itself: Explorer keeps its own look, and this is ours.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub folder_looks: Vec<(std::path::PathBuf, String, String)>,
     /// Groups of folders in the sidebar under names of the user's own, under the pinned folders, as OneCommander has them
     /// (`crate::sidebar_groups`). Shown while `sidebar_groups_on` is; kept when it is switched off. The pins stay a list of their own.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -3010,6 +3015,7 @@ impl Default for Settings {
             projects_outside_pinned: None,
             projects_outside_groups: Vec::new(),
             drive_place_icons: Vec::new(),
+            folder_looks: Vec::new(),
             home_hidden: Vec::new(),
             home_split_drives: false,
             home_drives_list: false,
