@@ -68,11 +68,12 @@ const DOC_TEXT: f32 = 14.6667;
 
 /// The page a document is drawn on: as wide as A4 at 100%, its text at Word's 11 pt, and the pane scrolls it.
 fn document_page(
-    doc: rf_ui::text::Markdown,
+    // (borrowed or owned: the pane keeps its text in an `Option` and hands out a reference, the wide one a copy)
+    doc: impl std::borrow::Borrow<rf_ui::text::Markdown>,
     pane: gpui::Stateful<gpui::Div>,
     window: &mut gpui::Window,
 ) -> gpui::Stateful<gpui::Div> {
-    let page = doc.in_pane(
+    let page = std::borrow::Borrow::borrow(&doc).in_pane(
         pane.w(gpui::px(DOC_PAGE_W))
             .flex_shrink_0()
             .p(gpui::px(DOC_PAGE_MARGIN))
