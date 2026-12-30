@@ -448,7 +448,7 @@ jobs:
             $r = New-Object SW+RECT
             [SW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
             $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
-            if ($w -le 0 -or $hh -le 0) { Write-Host "$name: no size"; return }
+            if ($w -le 0 -or $hh -le 0) { Write-Host "${name}: no size"; return }
             $bmp = New-Object System.Drawing.Bitmap($w, $hh)
             $g = [System.Drawing.Graphics]::FromImage($bmp)
             $dc = $g.GetHdc()
@@ -534,7 +534,7 @@ jobs:
             Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=$page"
             Start-Sleep -Seconds 6
             $w = @([SW]::Titled("Settings"))
-            if ($w.Count -eq 0) { Write-Host "$n: no Settings window"; continue }
+            if ($w.Count -eq 0) { Write-Host "${n}: no Settings window"; continue }
             Shot $w[0] $n
             # (each page gets its own window: close it before the next, or they stack)
             [SW]::PostMessage($w[0], 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
