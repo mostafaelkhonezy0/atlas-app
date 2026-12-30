@@ -418,127 +418,67 @@ jobs:
         shell: pwsh
         run: |
           # Every page Settings has, opened by its own address (`--settings=<category>/<page>`) and photographed, so a page
-          # nobody has looked at cannot ship with its text wrong, a switch with no effect, or a Turkish line left in it.
+          # nobody has looked at cannot ship with its text wrong, a switch with no effect, or a line left in another language.
+          # (Settings opens as a tab of the running window here, not as a window of its own: the window is photographed.)
           $ErrorActionPreference = "Continue"
           Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
           Add-Type @"
           using System;
           using System.Text;
           using System.Collections.Generic;
           using System.Runtime.InteropServices;
           public class SW {
-            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
             public delegate bool EnumProc(IntPtr h, IntPtr p);
             [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr p);
             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
             [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
-            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
-            [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
-            public static List<IntPtr> Titled(string title) {
+            public static List<IntPtr> Of(uint pid) {
               var found = new List<IntPtr>();
-              EnumWindows((h, p) => { if (IsWindowVisible(h) && Title(h) == title) found.Add(h); return true; }, IntPtr.Zero);
+              EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); if (q == pid && IsWindowVisible(h) && Title(h).Length > 0) found.Add(h); return true; }, IntPtr.Zero);
               return found;
             }
           }
           "@
-          function Shot($hwnd, $name) {
-            $r = New-Object SW+RECT
-            [SW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
-            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
-            if ($w -le 0 -or $hh -le 0) { Write-Host "${name}: no size"; return }
-            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+          function ShotScreen($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
             $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $dc = $g.GetHdc()
-            $ok = [SW]::PrintWindow($hwnd, $dc, 2)
-            $g.ReleaseHdc($dc); $g.Dispose()
-            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
-            $bmp.Dispose()
-            Write-Host "$name ok=$ok ${w}x${hh}"
+            try { $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size) } catch { Write-Host "screen failed: $_" }
+            $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
           }
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
           Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`ndock_enabled = true") -Encoding utf8
-          # the app has to be running: `--settings=` hands the page to it
-          if (-not (Get-Process Freezer -ErrorAction SilentlyContinue)) {
-            Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
-            Start-Sleep -Seconds 30
-          }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 3
+          Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
+          Start-Sleep -Seconds 40
           $pages = @(
-                        "overview",
-            "windows/explorer",
-            "windows/startup",
-            "windows/dialogs",
-            "appearance/theme",
-            "appearance/text",
-            "appearance/window",
-            "appearance/bars",
-            "appearance/sidebar",
-            "appearance/home",
-            "appearance/decorations",
-            "dock/dock",
-            "dock/look",
-            "dock/start",
-            "dock/apps",
-            "dock/tray",
-            "dock/alttab",
-            "dock/desktop",
-            "files/view",
-            "files/layout",
-            "files/behaviour",
-            "files/delete",
-            "files/copy",
-            "files/archives",
-            "files/sizes",
-            "files/tags",
-            "files/aliases",
-            "files/filetypes",
-            "tabs/opening",
-            "tabs/tabs",
-            "tabs/dualpane",
-            "contextmenu",
-            "preview/pane",
-            "preview/directlook",
-            "preview/content",
-            "search/hypersearch",
-            "search/files",
-            "input/shortcuts",
-            "input/global",
-            "input/mouse",
-            "input/hypermouse",
-            "addons/store",
-            "addons/hyperdownload",
-            "addons/hypertask",
-            "addons/inalterm",
-            "addons/hypersnip",
-            "addons/hyperdrive",
-            "addons/ferry",
-            "addons/organizer",
-            "system/language",
-            "system/updates",
-            "system/backup",
-            "system/performance",
-            "system/permissions",
-            "system/tools",
-            "system/diagnostics",
-            "system/privacy",
-            "about/about",
-            "about/help"
+            ADDRESSES
           )
           $i = 0
           foreach ($page in $pages) {
             $i++
             $n = "{0:d2}-{1}" -f $i, ($page -replace "/", "-")
+            $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $proc) {
+              Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
+              Start-Sleep -Seconds 30
+              $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+            }
+            if (-not $proc) { Write-Host "${n}: no program"; continue }
             Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=$page"
-            Start-Sleep -Seconds 6
-            $w = @([SW]::Titled("Settings"))
-            if ($w.Count -eq 0) { Write-Host "${n}: no Settings window"; continue }
-            Shot $w[0] $n
-            # (each page gets its own window: close it before the next, or they stack)
-            [SW]::PostMessage($w[0], 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
-            Start-Sleep -Seconds 2
+            Start-Sleep -Seconds 5
+            $w = @([SW]::Of($proc.Id))
+            if ($w.Count -eq 0) { Write-Host "${n}: no window"; continue }
+            [SW]::SetForegroundWindow($w[0]) | Out-Null
+            Start-Sleep -Milliseconds 1200
+            ShotScreen $n
           }
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
