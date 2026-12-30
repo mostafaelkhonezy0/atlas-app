@@ -608,8 +608,10 @@ jobs:
           # what else happens to be on the screen
           # (every shortcut the installer put on the desktop, whatever it named them: looking for one fixed name found nothing
           # and left no picture of the icon at all)
-          $desktop = [Environment]::GetFolderPath("Desktop")
-          $lnks = @(Get-ChildItem -Path $desktop -Filter *.lnk -ErrorAction SilentlyContinue)
+          # both desktops: the user's own and the all-users one the installer may write to, so a shortcut made for every user is
+          # found too (looking only in the user's own found none and left no picture of the icon at all)
+          $desktops = @([Environment]::GetFolderPath("Desktop"), "C:\Users\Public\Desktop")
+          $lnks = @($desktops | ForEach-Object { Get-ChildItem -Path $_ -Filter *.lnk -ErrorAction SilentlyContinue })
           Write-Host "desktop shortcuts: $($lnks.Count)"
           $n = 0
           foreach ($lnk in $lnks) {
@@ -633,9 +635,9 @@ jobs:
           }
           if ($n -eq 0) { Write-Host "no desktop shortcut found" }
           # and the desktop itself, with everything else put away first
-          $shell = New-Object -ComObject WScript.Shell
-          $shell.SendKeys("%{TAB}"); Start-Sleep -Milliseconds 400
-          $shell.SendKeys("^%{F4}"); Start-Sleep -Milliseconds 600
+          # put every window away before the picture: the runner's own console was covering the desktop in the last one
+          try { (New-Object -ComObject Shell.Application).MinimizeAll() } catch { }
+          Start-Sleep -Milliseconds 900
           ShotScreen "70-desktop-installed"
           # the icon of the .msi and of Setup.exe themselves, as the shell draws them
           Add-Type -AssemblyName System.Drawing
