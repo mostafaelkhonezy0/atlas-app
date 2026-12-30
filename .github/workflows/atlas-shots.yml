@@ -455,12 +455,22 @@ jobs:
           "@
           function Quiet {
             # (nothing but the program in the picture: the runner's own security prompt stood over a page once, and a photograph
-            # with another window in it is no evidence of anything)
-            Get-Process -Name SecurityHealthUI,SecurityHealthHost,SecHealthUI,SecurityHealthSystray,WindowsSecurity -ErrorAction SilentlyContinue |
-              Stop-Process -Force -ErrorAction SilentlyContinue
-            Get-Process -ErrorAction SilentlyContinue |
-              Where-Object { $_.ProcessName -notlike "*Freezer*" -and $_.Id -ne $PID } |
-              ForEach-Object { foreach ($h in @([SW]::Of([uint32]$_.Id))) { [SW]::ShowWindow($h, 6) | Out-Null } }
+            # with another window in it is no evidence of anything. Never fatal: a picture with a window in it is worse than none,
+            # but a step that dies takes every picture with it.)
+            try {
+              Get-Process -Name SecurityHealthUI,SecurityHealthHost,SecHealthUI,SecurityHealthSystray,WindowsSecurity -ErrorAction SilentlyContinue |
+                Stop-Process -Force -ErrorAction SilentlyContinue
+            } catch { }
+            try {
+              foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+                try {
+                  if ($p.Id -eq $PID) { continue }
+                  if ("$($p.ProcessName)" -like "*Freezer*") { continue }
+                  if ($p.MainWindowHandle -eq 0) { continue }
+                  [SW]::ShowWindow([IntPtr]$p.MainWindowHandle, 6) | Out-Null
+                } catch { }
+              }
+            } catch { }
           }
           function ShotScreen($name, $hwnd) {
             # (the program in front and everything else out of the way, then the window's own rectangle)
