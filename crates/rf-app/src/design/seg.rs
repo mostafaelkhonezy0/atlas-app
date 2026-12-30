@@ -80,7 +80,8 @@ pub fn bar_fill(p: &Palette) -> Hsla {
 
 /// The colour of the chosen part: the opposite pole of the theme - the page ink in the dark one, the page white in the light one.
 pub fn chosen_fill(p: &Palette) -> Hsla {
-    if p.dark { rgb(0x101010).into() } else { gpui::white() }
+    // (Mohamed, 2026-12-30: the chosen part takes the theme's primary ink, not a pole of its own)
+    p.text
 }
 
 /// The ink of a part that is not the chosen one: a wash of white on the dark bar, the dark ink on the light one.
@@ -90,7 +91,8 @@ pub fn idle_ink(p: &Palette) -> Hsla {
 
 /// The ink on the chosen part: white on the black one, the dark ink on the white one.
 pub fn chosen_ink(p: &Palette) -> Hsla {
-    if p.dark { gpui::white() } else { rgb(0x15171A).into() }
+    // (and its words the surface colour, so they read on the ink)
+    p.card_bg
 }
 
 /// Where the indicator sits, as a fraction of the bar: `index` of `parts`, each part `(100% - 2 * padding) / parts` wide, the first

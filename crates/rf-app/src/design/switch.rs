@@ -14,14 +14,15 @@ use gpui::*;
 
 use crate::theme::Palette;
 
-/// The knob: solid white in both themes.
-fn white() -> Hsla {
-    hsla(0., 0., 1., 1.)
+/// The knob: the background the switch sits on, the inverse of the track (Mohamed, 2026-12-30: the enabled part takes the theme's
+/// own ink, so the knob has to be the surface colour to read against it in both themes).
+fn knob(p: &Palette) -> Hsla {
+    p.card_bg
 }
 
-/// The three lines on the knob: a neutral grey, read against the white knob in both themes.
-fn knob_line() -> Hsla {
-    rgb(0x8C8C8C).into()
+/// The three lines on the knob: the theme's second ink, read against the knob in both themes.
+fn knob_line(p: &Palette) -> Hsla {
+    p.text_secondary
 }
 
 /// The track, exactly as the reference file has it.
@@ -107,7 +108,8 @@ pub fn track_colour(on: bool, disabled: bool, p: &Palette) -> Hsla {
     // Mohamed, 2026-12-30: dark when on (never the accent: the identity has one blue and it is the mark's), a light track when
     // off, and the knob white in both. A fixed dark, not the theme's ink: in the dark theme the ink is near-white and the white
     // knob would vanish into it.
-    let mut c = if on { rgb(SW_ON).into() } else { p.border };
+    // (the identity's ink when on, the neutral border when off: no green and no blue in a control)
+    let mut c = if on { p.text } else { p.border };
     if disabled {
         c.a *= 0.5;
     }
@@ -189,7 +191,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         (SW_INSET_X, SW_KNOB_HELD)
     };
     let line = || {
-        div().w(px(SW_LINE_W)).h(px(SW_LINE_H)).rounded(px(1.0)).bg(knob_line())
+        div().w(px(SW_LINE_W)).h(px(SW_LINE_H)).rounded(px(1.0)).bg(knob_line(p))
     };
     let knob = div()
         .id(ElementId::from((id.clone(), "knob")))
@@ -203,7 +205,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .justify_center()
         .gap(px(SW_LINE_GAP))
         .rounded(px(SW_KNOB_RADIUS))
-        .bg(white())
+        .bg(knob(p))
         .on_mouse_down(MouseButton::Left, |_, _, _| {})
         .active(move |s| s.left(px(held_x)).w(px(held_w)))
         .child(line())

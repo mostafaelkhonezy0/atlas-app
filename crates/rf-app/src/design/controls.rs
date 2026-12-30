@@ -29,15 +29,15 @@ fn frame(p: &Palette, filled: bool) -> Div {
         .flex_shrink_0()
         .rounded(px(BOX_RADIUS))
         .border(px(BOX_BORDER))
-        .border_color(if filled { p.accent } else { p.text_secondary })
+        .border_color(if filled { p.text } else { p.text_secondary })
 }
 
 /// The check: 24 x 24, radius 8, a 2 px border in the muted ink; checked it fills with the accent and shows a white tick.
 pub fn check(p: &Palette, checked: bool) -> Div {
     let box_ = frame(p, checked);
     if checked {
-        box_.bg(p.accent).flex().items_center().justify_center().child(
-            Icon::new(L::Check).size(px(TICK)).text_color(gpui::white()),
+        box_.bg(p.text).flex().items_center().justify_center().child(
+            Icon::new(L::Check).size(px(TICK)).text_color(p.card_bg),
         )
     } else {
         box_
@@ -52,8 +52,8 @@ pub fn radio(p: &Palette, chosen: bool) -> Div {
 
 /// The check when only some of what it stands for is chosen: the same box, filled, with a 7 x 7 square inside it instead of a tick.
 pub fn check_partial(p: &Palette) -> Div {
-    frame(p, true).bg(p.accent).flex().items_center().justify_center().child(
-        div().size(px(INNER)).rounded(px(INNER_RADIUS)).bg(gpui::white()),
+    frame(p, true).bg(p.text).flex().items_center().justify_center().child(
+        div().size(px(INNER)).rounded(px(INNER_RADIUS)).bg(p.card_bg),
     )
 }
 
@@ -108,7 +108,7 @@ pub fn check_bounce(id: impl Into<ElementId>, p: &Palette, checked: bool) -> Any
     let mut box_ = frame(p, checked).size(size);
     if checked {
         box_ = box_.bg(p.accent).flex().items_center().justify_center().child(
-            Icon::new(L::Check).size(px(TICK * scale)).text_color(gpui::white()),
+            Icon::new(L::Check).size(px(TICK * scale)).text_color(p.card_bg),
         );
     }
     if running {

@@ -11,9 +11,9 @@ fn white(a: f32) -> Hsla {
     hsla(0., 0., 1., a)
 }
 
-/// One of the three lines on the thumb: a neutral grey, read against the white thumb in both themes.
-fn sl_line() -> Div {
-    div().w(px(SL_LINE_W)).h(px(SL_LINE_H)).rounded(px(1.0)).bg(rgb(0x8C8C8C))
+/// One of the three lines on the thumb: the theme's second ink, read against the thumb in both themes.
+fn sl_line(p: &Palette) -> Div {
+    div().w(px(SL_LINE_W)).h(px(SL_LINE_H)).rounded(px(1.0)).bg(p.text_secondary)
 }
 
 /// The frame grey of the theme (the reference file's `--off`), the track's unfilled part and the knob's hairline.
@@ -124,7 +124,7 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .h(px(SL_TRACK_H))
         .rounded(px(SL_TRACK_RADIUS))
         .bg(slider_track_fill(p.dark))
-        .child(crate::rtl::from_the_left(div()).h_full().w(px(at.fill_w)).rounded(px(SL_TRACK_RADIUS)).bg(p.accent))
+        .child(crate::rtl::from_the_left(div()).h_full().w(px(at.fill_w)).rounded(px(SL_TRACK_RADIUS)).bg(p.text))
         .into_any_element();
     let (rest, held) = (slider_thumb(false), slider_thumb(true));
     let now = if dragging { held } else { rest };
@@ -142,12 +142,12 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .justify_center()
         .gap(px(SL_LINE_GAP))
         .rounded(px(SL_THUMB_RADIUS))
-        .bg(white(1.0))
+        .bg(p.card_bg)
         .border_1()
         .border_color(off(p))
-        .child(sl_line())
-        .child(sl_line())
-        .child(sl_line());
+        .child(sl_line(p))
+        .child(sl_line(p))
+        .child(sl_line(p));
     if !dragging {
         thumb = thumb.group_active(group, move |mut s| {
             s = s.left(px(held.x)).top(px(held.y)).w(px(held.w)).h(px(held.h));
@@ -290,7 +290,7 @@ pub fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusHandle, 
                 .h(px(4.))
                 .rounded_full()
                 .bg(p.pressed)
-                .child(crate::rtl::from_the_left(div()).h_full().rounded_full().bg(p.accent).w(relative(frac))),
+                .child(crate::rtl::from_the_left(div()).h_full().rounded_full().bg(p.text).w(relative(frac))),
         )
         .child(
             // The thumb's lane is the slider's inner width less one thumb, and the thumb sits at a share of it. Measured from the
