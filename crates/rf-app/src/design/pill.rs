@@ -17,7 +17,8 @@ pub fn pill(p: &Palette, icon: Option<L>, text: impl Into<SharedString>, tint: b
         .px(px(7.))
         .gap_1()
         .items_center()
-        .rounded_full()
+        // no capsule (Mohamed's controls file, 2026-12-30): a small badge takes a 6 px corner
+        .rounded(px(6.))
         .border_1()
         .border_color(line)
         .bg(bg)
