@@ -2846,6 +2846,19 @@ pub struct Settings {
     pub hd_downloads: String,
     /// Files from a trusted device are taken without asking, into the folder above (on).
     pub ferry_auto_accept_trusted: bool,
+    // ---- The shared folder (2026-12-30): the same folder on more than one machine, sealed on the device before it leaves
+    /// The folder that is shared; empty: nothing is shared.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub share_root: String,
+    /// The folder's key, as the person carries it: 64 hex characters in groups. Empty: no key yet.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub share_code: String,
+    /// The server the folder syncs through; empty: the address Freezer ships with.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub share_server: String,
+    /// Syncing on: the folder is read and written to the server as it changes.
+    #[serde(default)]
+    pub share_on: bool,
     // ---- Settings' own memory (the settings redesign, design 4.2 and 6.8; kept by every reset and left out of an export)
     /// The last settings changed, newest first, at most 20: (the field, its value before the change as TOML, when in ms). The
     /// Overview shows five of them with an Undo.
@@ -3597,6 +3610,10 @@ impl Default for Settings {
             ferry_inbox: String::new(),
             hd_downloads: String::new(),
             ferry_auto_accept_trusted: true,
+            share_root: String::new(),
+            share_code: String::new(),
+            share_server: String::new(),
+            share_on: false,
             settings_recent: Vec::new(),
             settings_page: String::new(),
             ai_gemini_key: String::new(),
