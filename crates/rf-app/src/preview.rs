@@ -54,6 +54,33 @@ pub fn size_cache() -> &'static rf_win::foldersize::FolderSizeCache {
 enum PreviewText {
     Plain(SharedString),
     Markdown(rf_ui::text::Markdown),
+    /// A Word/OpenDocument/RTF document: its text laid out on a page of the size Word shows at 100% - A4, a one-inch margin,
+    /// 11 pt text - rather than as Markdown at the pane's own text size, which read as one blown-up paragraph (the user,
+    /// 2026-12-30: "the Word preview comes up in a big font; show it like Word at 100%, a real page").
+    Document(rf_ui::text::Markdown),
+}
+
+/// A4 at 96 dpi, and Word's one-inch margin.
+const DOC_PAGE_W: f32 = 794.;
+const DOC_PAGE_MARGIN: f32 = 96.;
+/// 11 pt at 96 dpi, Word's default body size.
+const DOC_TEXT: f32 = 14.6667;
+
+/// The page a document is drawn on: as wide as A4 at 100%, its text at Word's 11 pt, and the pane scrolls it.
+fn document_page(
+    doc: rf_ui::text::Markdown,
+    pane: gpui::Stateful<gpui::Div>,
+    window: &mut gpui::Window,
+) -> gpui::Stateful<gpui::Div> {
+    let page = doc.in_pane(
+        pane.w(gpui::px(DOC_PAGE_W))
+            .flex_shrink_0()
+            .p(gpui::px(DOC_PAGE_MARGIN))
+            .text_size(gpui::px(DOC_TEXT)),
+        window,
+    );
+    // (a pane narrower than the page keeps the page's own width: it is scrolled sideways, not squeezed out of its shape)
+    gpui::div().id("doc-page").w_full().overflow_x_scroll().child(page)
 }
 
 pub struct Preview {
@@ -673,6 +700,7 @@ impl Preview {
                 .text_sm()
                 .map(|d| match text {
                     PreviewText::Markdown(doc) => doc.in_pane(d, window),
+                    PreviewText::Document(doc) => d.p_0().child(document_page(doc, div().id("ql-doc"), window)),
                     PreviewText::Plain(t) if is_table(&e) => d.child(table_preview("ql-table", &t, &e.ext, &p)),
                     PreviewText::Plain(t) => d.font_family("Cascadia Mono")
                         .child(code_text(&t, self.spans.as_ref().filter(|(sp, _)| *sp == path).map(|(_, s)| s.as_ref()), window, cx)),
@@ -1700,7 +1728,7 @@ impl Preview {
                             path.clone(),
                             match doc {
                                 // a type we cannot read says so instead of standing empty
-                                Some(md) => PreviewText::Markdown(crate::look::viewers::markdown::parse(&md)),
+                                Some(md) => PreviewText::Document(crate::look::viewers::markdown::parse(&md)),
                                 None => PreviewText::Plain(t!("Bu dosya önizlenemiyor.").into()),
                             },
                         ));
@@ -2234,6 +2262,7 @@ impl Preview {
                         .text_xs()
                         .map(|d| match text {
                             PreviewText::Markdown(doc) => doc.in_pane(d, window),
+                            PreviewText::Document(doc) => d.p_0().child(document_page(doc, div().id("pv-doc"), window)),
                             PreviewText::Plain(t) if is_table(&e) => d.p_0().child(table_preview("pv-table", t, &e.ext, &p)),
                             PreviewText::Plain(t) => d.font_family("Cascadia Mono").text_color(p.text_secondary)
                                 .child(code_text(t, self.spans.as_ref().filter(|(sp, _)| *sp == path).map(|(_, s)| s.as_ref()), window, cx)),
