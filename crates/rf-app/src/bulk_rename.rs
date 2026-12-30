@@ -423,7 +423,8 @@ impl Render for BulkRename {
 
         // Mode segmented control
         let tabs = [(Tab::Find, t!("Bul ve değiştir")), (Tab::Pattern, t!("Desen")), (Tab::Case, t!("Büyük/küçük harf")), (Tab::Affix, t!("Önek/sonek"))];
-        let mut seg = h_flex().p_0p5().gap_0p5().rounded(theme::RADIUS).bg(p.hover);
+        // (wrapping: in Arabic the four labels are longer than the card is wide, and the last one was cut off)
+        let mut seg = h_flex().p_0p5().gap_0p5().gap_y_1().flex_wrap().rounded(theme::RADIUS).bg(p.hover);
         for (i, (t, label)) in tabs.into_iter().enumerate() {
             seg = seg.child(crate::design::choice::text_toggle(("br-tab", i), label, self.tab == t, &p).on_click(cx.listener(move |this, _, _, cx| {
                 this.tab = t;
