@@ -44,6 +44,7 @@ pub mod bench;
 mod bench_view;
 #[cfg(windows)]
 mod fast_start;
+mod folder_look;
 mod brand;
 mod ui_font;
 mod settings_bundle;

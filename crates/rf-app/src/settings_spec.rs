@@ -322,6 +322,7 @@ pub(crate) const PLACEMENT: &[Place] = {
     p("hidden_places", Some(AppearanceSidebar), Child),
     p("drive_places", Some(AppearanceSidebar), State),
     p("drive_place_icons", Some(AppearanceSidebar), State),
+    p("folder_looks", Some(AppearanceSidebar), State),
     p("show_libraries", Some(AppearanceSidebar), Top),
     p("sidebar_network_drives_apart", Some(AppearanceSidebar), Child),
     p("sidebar_recycle_place", Some(AppearanceSidebar), Child),

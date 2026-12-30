@@ -108,6 +108,55 @@ fn act(me: &Me, f: impl Fn(&mut FolderView, &mut Window, &mut Context<FolderView
     }
 }
 
+
+/// The "Customise folder" submenu: the thirteen colours and the seventy-one pictures of the drawing, then "Plain folder".
+fn customise_folder_item(me: &Me, dir: &std::path::Path, cx: &App) -> Item {
+    let tr = matches!(crate::i18n::active(), crate::i18n::Lang::Tr);
+    let (colour_now, pic_now) = crate::folder_look::keys_of(dir, cx);
+    let colours: Vec<Item> = rf_ui::folder_look::PALETTES
+        .iter()
+        .map(|p| {
+            let path = dir.to_path_buf();
+            let colour = p.key.to_string();
+            let pic = pic_now.clone();
+            let on = p.key == colour_now;
+            Item::action(if tr { p.name_tr } else { p.name }, icon(L::Palette), act(me, move |v, _, cx| {
+                crate::folder_look::set_look(path.clone(), colour.clone(), pic.clone(), cx);
+                v.repaint_folder_looks(cx);
+            }))
+            .checked(on)
+        })
+        .collect();
+    let pictures: Vec<Item> = rf_ui::folder_look::PICTURES
+        .iter()
+        .map(|g| {
+            let path = dir.to_path_buf();
+            let colour = colour_now.clone();
+            let pic = g.key.to_string();
+            let on = g.key == pic_now;
+            Item::action(if tr { g.name_tr } else { g.name }, icon(L::Image), act(me, move |v, _, cx| {
+                crate::folder_look::set_look(path.clone(), colour.clone(), pic.clone(), cx);
+                v.repaint_folder_looks(cx);
+            }))
+            .checked(on)
+        })
+        .collect();
+    let plain = dir.to_path_buf();
+    let clear = Item::action(t!("Düz klasör"), icon(L::Folder), act(me, move |v, _, cx| {
+        crate::folder_look::clear_look(&plain, cx);
+        v.repaint_folder_looks(cx);
+    }));
+    Item::sub(
+        t!("Klasörü özelleştir"),
+        icon(L::Palette),
+        vec![
+            Item::sub(t!("Renk"), icon(L::Palette), colours),
+            Item::sub(t!("Resim"), icon(L::Image), pictures),
+            clear,
+        ],
+    )
+}
+
 fn icon(l: L) -> MenuIcon {
     MenuIcon::Lucide(l)
 }
@@ -814,6 +863,11 @@ impl FolderView {
                 v.push(Item::action(t!("Kenar çubuğuna sabitle"), icon(L::Pin), act(me, move |v, _, cx| v.pin_shortcut(link.clone(), cx))));
             }
             None => {}
+        }
+        // "Customise folder": the colour and the picture the folder is drawn with in our own views. Nothing is written inside
+        // the folder: Explorer keeps its own look (Mohamed's decision, 2026-12-30).
+        if single_dir && crate::archive_view::split(&target_dir).is_none() && target_dir.parent().is_some() {
+            v.push(customise_folder_item(me, &target_dir, &**cx));
         }
         // a folder of the user's own in the sidebar's Drives section (issue 408)
         if full && single_dir && crate::archive_view::split(&target_dir).is_none() && target_dir.parent().is_some() {

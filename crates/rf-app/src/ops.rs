@@ -2432,6 +2432,12 @@ impl FolderView {
         .detach();
     }
 
+    /// The colour or the picture of a folder changed with "Customise folder": every view draws the folder again.
+    pub fn repaint_folder_looks(&mut self, cx: &mut Context<Self>) {
+        crate::image_cache::refresh_folder_icons();
+        cx.notify();
+    }
+
     pub fn pin(&mut self, dir: PathBuf, cx: &mut Context<Self>) {
         // (issue 2027: a pin left every listing on Loading for good; these lines say how far it got)
         log::debug!("pin: {}", dir.display());

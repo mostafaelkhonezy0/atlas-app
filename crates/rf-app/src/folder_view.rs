@@ -13674,6 +13674,8 @@ impl FolderView {
                     images.custom_folder_icon_ui(&path, 28, cx)
                 })
             };
+            // A folder given a colour or a picture with "Customise folder" keeps it here too.
+            let look_icon = crate::folder_look::image_of(&path, 28, &**cx);
             let mut names = crate::icon_theme::special_folder_names(&f.path).to_vec();
             names.extend_from_slice(crate::icon_theme::FOLDER_NAMES);
             // The queued lookup answers Pending on the first paint and repaints when it lands; a tile that is drawn once (the
@@ -13688,7 +13690,7 @@ impl FolderView {
             });
             pinned_grid = pinned_grid.child(
                 card(("pin", i).into())
-                    .child(home_icon(picture.or(shell_icon), f.icon, 28., (!windows_file_explorer_theme).then_some(p.accent)))
+                    .child(home_icon(picture.or(look_icon).or(shell_icon), f.icon, 28., (!windows_file_explorer_theme).then_some(p.accent)))
                     .child(div().text_sm().when(crate::i18n::active().is_rtl(), |d| d.flex()).child(labels[i].clone()))
                     .when(picked(0, i, &path), |d| d.bg(p.selection).border_color(p.accent).child(home_reveal_probe(home_probe_view.clone())))
                     .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| this.home_tile_click(path.clone(), ev, cx)))

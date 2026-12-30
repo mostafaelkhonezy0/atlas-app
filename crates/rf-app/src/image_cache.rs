@@ -680,6 +680,13 @@ impl ImageCache {
     /// thumbnails"), get `icon` as before. A folder Windows gives no preview for (an empty one, a customised one) keeps its icon.
     /// `side`: the square it is drawn in, in the interface's pixels (`icons::row_icon_side`).
     pub fn row_picture(&mut self, dir: &Path, e: &Entry, side: u32, previews: bool, cx: &mut Context<Self>) -> Option<Arc<RenderImage>> {
+        // A folder given a colour or a picture with "Customise folder" is drawn with it, ahead of a contents thumbnail: the
+        // colour is the point of it, and a folder of pictures would hide it.
+        if e.is_dir()
+            && let Some(im) = crate::folder_look::image_of(&dir.join(&*e.name), ui_px(side).max(16), &**cx)
+        {
+            return Some(im);
+        }
         if previews
             && e.is_dir()
             && let Some(p) = {
@@ -695,6 +702,11 @@ impl ImageCache {
 
     /// Icon at an explicit pixel size (e.g. Grid/Cards/Desktop tiles when content thumbnails are off).
     pub fn icon_sized(&mut self, dir: &Path, e: &Entry, size: u32, cx: &mut Context<Self>) -> Option<Arc<RenderImage>> {
+        if e.is_dir()
+            && let Some(im) = crate::folder_look::image_of(&dir.join(&*e.name), size.max(16), &**cx)
+        {
+            return Some(im);
+        }
         // A configured theme folder outranks a pack, as it does in `thumbnail_as`.
         if let Some(f) = self.theme_icon_for(dir, e, crate::icons::icon_ext(e), shell_own_picture(e), cx) {
             return self.theme_icon(f, size, cx);
@@ -713,6 +725,9 @@ impl ImageCache {
     /// as one here (issue 5893).
     pub fn found_folder_icon(&mut self, dir: &Path, e: &Entry, size: u32, cx: &mut Context<Self>) -> Option<Arc<RenderImage>> {
         let path = dir.join(&*e.name);
+        if let Some(im) = crate::folder_look::image_of(&path, size.max(16), &**cx) {
+            return Some(im);
+        }
         if rf_win::sftp::is_sftp(dir) || rf_win::ftp::is_remote(dir) {
             return self.icon_sized(dir, e, size, cx);
         }
