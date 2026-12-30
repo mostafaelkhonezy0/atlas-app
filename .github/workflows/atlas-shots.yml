@@ -463,7 +463,15 @@ jobs:
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 3
           Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
-          Start-Sleep -Seconds 40
+          # (a runner without a graphics card takes its time: wait for a window, up to a minute and a half)
+          $ready = $false
+          for ($t = 0; $t -lt 30 -and -not $ready; $t++) {
+            Start-Sleep -Seconds 3
+            foreach ($cand in @(Get-Process Freezer -ErrorAction SilentlyContinue)) {
+              if (@([SW]::Of($cand.Id)).Count -gt 0) { $ready = $true; break }
+            }
+          }
+          Write-Host "window ready: $ready"
           $pages = @(
             "overview",
             "windows/explorer",
@@ -539,6 +547,11 @@ jobs:
             Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=$page"
             Start-Sleep -Seconds 5
             $w = @([SW]::Of($proc.Id))
+            for ($t = 0; $t -lt 10 -and $w.Count -eq 0; $t++) {
+              Start-Sleep -Seconds 3
+              $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($proc) { $w = @([SW]::Of($proc.Id)) }
+            }
             if ($w.Count -eq 0) { Write-Host "${n}: no window"; continue }
             [SW]::SetForegroundWindow($w[0]) | Out-Null
             Start-Sleep -Milliseconds 1200
