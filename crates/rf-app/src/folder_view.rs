@@ -13359,6 +13359,75 @@ impl FolderView {
         crate::fluent_menu::show(Menu { quick: Vec::new(), items }, pos, window, cx);
     }
 
+    /// Home: This PC - the user's own folders and the drives, the way Explorer's "This PC" shows them. The files opened last and the
+    /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
+    fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
+        let (folders, drives) = {
+            let places = self.places.read(cx);
+            let folders: Vec<(String, std::path::PathBuf, L)> = places
+                .user_folders
+                .iter()
+                .map(|(known, pin)| (pin.title.clone(), pin.path.clone(), crate::places::known_icon(*known)))
+                .collect();
+            let drives: Vec<(String, std::path::PathBuf, L)> = crate::places::sorted_by_letter(&places.drives)
+                .into_iter()
+                .map(|d| (crate::places::drive_name(d), d.root.clone(), L::HardDrive))
+                .collect();
+            (folders, drives)
+        };
+        let heading = |text: &'static str| {
+            div().pt_2().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text)
+        };
+        let mut page = v_flex()
+            .id("this-pc")
+            .size_full()
+            .overflow_y_scroll()
+            .p_6()
+            .gap_3()
+            .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")))
+            .child(heading(t!("Klasörler")));
+        page = page.child(self.pc_tiles(p, &folders, cx));
+        page = page.child(heading(t!("Sürücüler")));
+        page = page.child(self.pc_tiles(p, &drives, cx));
+        page.into_any_element()
+    }
+
+    /// A row of tiles for the Home page: the same 112 px tile and 64 px symbol the Quick access page uses, so the two pages read
+    /// as one program.
+    fn pc_tiles(&mut self, p: &Palette, items: &[(String, std::path::PathBuf, L)], cx: &mut Context<Self>) -> AnyElement {
+        let mut row = h_flex().flex_wrap().gap_4();
+        for (i, (name, path, icon)) in items.iter().enumerate() {
+            let target = path.clone();
+            let open = cx.listener(move |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
+                this.navigate(Location::Path(target.clone()), cx);
+            });
+            row = row.child(
+                v_flex()
+                    .id(("pc-tile", i))
+                    .w(px(112.))
+                    .p_2()
+                    .gap_1()
+                    .items_center()
+                    .rounded(theme::RADIUS_SM)
+                    .cursor_pointer()
+                    .hover(|s| s.bg(p.hover))
+                    .child(Icon::new(*icon).size(px(64.)).text_color(p.text_secondary))
+                    .child(
+                        div()
+                            .w_full()
+                            .text_sm()
+                            .text_color(p.text)
+                            .overflow_hidden()
+                            .text_ellipsis()
+                            .whitespace_nowrap()
+                            .child(name.clone()),
+                    )
+                    .on_click(open),
+            );
+        }
+        row.into_any_element()
+    }
+
     /// Explorer's Quick access page: the folders pinned to the sidebar, then the files opened last (Windows' own recent items).
     /// The folders are the tiles (112 px, the folder's symbol at 64 px over its name) and the files are rows of their own: one layout,
     /// the one Mohamed picked on 2026-12-28. The cards that counted a folder's items and the compact rows are gone - the cards read
@@ -16412,9 +16481,10 @@ impl Render for FolderView {
         }
         self.settings_shown = on_settings;
         let content = match self.location() {
-            // (Mohamed, 2026-12-29: "remove the Home page, make it Quick access only" - the two are one page now)
+            // (Mohamed, 2026-12-31: "separate Quick access from Home - Home shows the drives and the main folders". Quick access
+            // keeps its own page, `Location::QuickAccess`, below.)
             Location::Home => {
-                let page = self.render_quick_access(&p, window, cx);
+                let page = self.render_this_pc(&p, cx);
                 self.wrap_nav_anim(page, true)
             }
             Location::Settings => {
