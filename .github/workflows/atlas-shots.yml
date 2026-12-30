@@ -634,6 +634,18 @@ jobs:
             }
           }
           if ($n -eq 0) { Write-Host "no desktop shortcut found" }
+          # why the shortcut's icon can come out generic: whether the installed exe carries one at all, and how big it is against the
+          # exe we built (Velopack's launcher is smaller than the app it launches)
+          $installed = Join-Path $env:LOCALAPPDATA "Atlas\Freezer.exe"
+          if (Test-Path $installed) {
+            $ico = [System.Drawing.Icon]::ExtractAssociatedIcon($installed)
+            Write-Host ("installed exe: {0} bytes, icon {1}" -f (Get-Item $installed).Length, $(if ($ico) { "$($ico.Width)x$($ico.Height)" } else { "none" }))
+          } else { Write-Host "installed exe: not at $installed" }
+          $current = Join-Path $env:LOCALAPPDATA "Atlas\current\Freezer.exe"
+          if (Test-Path $current) {
+            $ico2 = [System.Drawing.Icon]::ExtractAssociatedIcon($current)
+            Write-Host ("current exe: {0} bytes, icon {1}" -f (Get-Item $current).Length, $(if ($ico2) { "$($ico2.Width)x$($ico2.Height)" } else { "none" }))
+          } else { Write-Host "current exe: not at $current" }
           # and the desktop itself, with everything else put away first
           # put every window away before the picture: the runner's own console was covering the desktop in the last one
           try { (New-Object -ComObject Shell.Application).MinimizeAll() } catch { }
