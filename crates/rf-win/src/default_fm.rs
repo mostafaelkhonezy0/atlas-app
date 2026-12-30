@@ -93,7 +93,7 @@ pub fn register_app(exe: &str, classes_root: &str) -> anyhow::Result<()> {
     base.create(format!(r"{PROGID}\shell\open\command"))?.set_string("", format!("\"{exe}\" \"%1\""))?;
     // the name and icon "Open with" / Default apps show for this handler
     let app = base.create(format!(r"{PROGID}\Application"))?;
-    app.set_string("ApplicationName", "atlas")?;
+    app.set_string("ApplicationName", "Freezer")?;
     // (an update registers again: the icon chosen in Settings stays, as long as its file is there)
     let chosen = app.get_string("ApplicationIcon").ok().filter(|v| is_chosen_icon(v));
     app.set_string("ApplicationIcon", chosen.unwrap_or_else(|| app_icon_value(exe)))?;
@@ -104,7 +104,7 @@ pub fn register_app(exe: &str, classes_root: &str) -> anyhow::Result<()> {
     let root = software_root(classes_root);
     let caps_path = format!(r"{root}\atlas\Capabilities");
     let caps = CURRENT_USER.create(&caps_path)?;
-    caps.set_string("ApplicationName", "atlas")?;
+    caps.set_string("ApplicationName", "Freezer")?;
     caps.set_string("ApplicationDescription", crate::tr::tr("Hızlı dosya yöneticisi"))?;
     let fa = caps.create("FileAssociations")?;
     for e in ARCHIVE_EXTS {

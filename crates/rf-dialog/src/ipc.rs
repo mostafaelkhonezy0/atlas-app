@@ -177,7 +177,8 @@ fn store_package_exe(img: &std::path::Path) -> bool {
     let Some(pf) = std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")) else { return false };
     let prefix = format!(r"{}\WindowsApps\GelenMedya.atlas_", std::path::Path::new(&pf).display()).to_lowercase();
     let img = img.to_string_lossy().trim_start_matches(r"\\?\").to_lowercase();
-    img.starts_with(&prefix) && img.ends_with(r"\atlas.exe") && !img.contains(r"\..\")
+    // (the program inside the package is named Freezer.exe from 2026-12-30 on; a package from before still has atlas.exe)
+    img.starts_with(&prefix) && (img.ends_with(r"\Freezer.exe") || img.ends_with(r"\atlas.exe")) && !img.contains(r"\..\")
 }
 
 #[cfg(test)]
@@ -221,11 +222,14 @@ pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
     let name = format!(r"\\.\pipe\atlas-pick-{}-{}-{}", unsafe { GetCurrentProcessId() }, N.fetch_add(1, Ordering::Relaxed), unguessable());
     // next to the DLL (a dev build), or where the sidecar file says (the registered copy)
     let dir = own_dir()?;
-    let exe = Some(dir.join("atlas.exe"))
-        .filter(|p| p.exists())
+    // (the program was atlas.exe until it was named Freezer: a copy from before the rename is still found)
+    let exe = ["Freezer.exe", "atlas.exe"]
+        .into_iter()
+        .map(|n| dir.join(n))
+        .find(|p| p.exists())
         .or_else(|| std::fs::read_to_string(dir.join("atlas-exe.txt")).ok().map(|s| PathBuf::from(s.trim())).filter(|p| p.exists()));
     let Some(exe) = exe else {
-        crate::log(&format!("pick: no atlas.exe found from {}", dir.display()));
+        crate::log(&format!("pick: no Freezer.exe found from {}", dir.display()));
         return None;
     };
     unsafe {

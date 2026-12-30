@@ -39,7 +39,10 @@ use windows::Win32::System::Threading::{CreateEventW, SetEvent, WaitForSingleObj
 use windows::core::{BOOL, PCWSTR};
 
 /// The guard program's file name, next to the host's.
-pub const GUARD_FILE: &str = "atlas-shellguard.exe";
+pub const GUARD_FILE: &str = "Freezer-shellguard.exe";
+
+/// The guard's name before the program was called Freezer (a copy from before the rename still runs).
+pub const GUARD_FILE_OLD: &str = "atlas-shellguard.exe";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// Lets the guard leave the host's job object, if the job allows it: a job that is closed with kill-on-close (a launcher, a
 /// terminal, a tool that ends "everything it started") would otherwise end the guard together with the host, and then nobody is
@@ -108,7 +111,10 @@ pub struct Config {
 
 /// Where the guard is expected: next to the running program.
 pub fn guard_next_to_exe() -> PathBuf {
-    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(GUARD_FILE))).unwrap_or_else(|| PathBuf::from(GUARD_FILE))
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| if d.join(GUARD_FILE).is_file() { d.join(GUARD_FILE) } else { d.join(GUARD_FILE_OLD) }))
+        .unwrap_or_else(|| PathBuf::from(GUARD_FILE))
 }
 
 fn now_ms() -> u64 {

@@ -37,7 +37,7 @@ jobs:
         run: |
           $out = "dist/atlas-release"
           New-Item -ItemType Directory -Force $out | Out-Null
-          foreach ($f in @("atlas.exe","directlook.exe","atlas-shellguard.exe","atlas-elevated.exe","atlas-launcher.exe","atlas_dialog.dll")) {
+          foreach ($f in @("Freezer.exe","directlook.exe","Freezer-shellguard.exe","Freezer-elevated.exe","Freezer-launcher.exe","atlas_dialog.dll")) {
             $src = "target/release/$f"
             if (-not (Test-Path $src)) { throw "missing $src" }
             Copy-Item $src $out
@@ -62,7 +62,7 @@ jobs:
           # the .msi as well as Setup.exe: the same layout and the same Update.exe afterwards, but a
           # Windows Installer entry (Add/Remove Programs, GPO). PerUser keeps the install and every
           # update free of a UAC prompt; a machine-wide build is --instLocation PerMachine instead.
-          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe atlas.exe --packTitle "Freezer" --packAuthors "Freezer" --icon "crates/rf-app/assets/atlas.ico" --outputDir releases --channel win --msi --instLocation PerUser --msiVersion "$version.0"
+          vpk pack --packId Atlas --packVersion $version --packDir $out --mainExe Freezer.exe --packTitle "Freezer" --packAuthors "Freezer" --icon "crates/rf-app/assets/atlas.ico" --outputDir releases --channel win --msi --instLocation PerUser --msiVersion "$version.0"
 
           # the licence and the notices travel with the packages, not only inside them: this is a public repository
           Copy-Item LICENSE releases/LICENSE

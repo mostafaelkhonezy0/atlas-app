@@ -7,13 +7,13 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "atlas-launcher"
+name = "Freezer-launcher"
 path = "src/main.rs"
 
 # The Microsoft Store edition's stand-in outside the package (src/open.rs): what Windows is given to start, so that an uninstall
 # that runs none of our code still gets undone the next time Windows starts it.
 [[bin]]
-name = "atlas-open"
+name = "Freezer-open"
 path = "src/open.rs"
 
 # DirectLook runs inside atlas.exe (`--directlook`); this small file keeps directlook.exe's name, icon and Run entry (src/directlook.rs).

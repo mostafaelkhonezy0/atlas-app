@@ -40,7 +40,11 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) else { return ExitCode::FAILURE };
-    let alias = local.join(r"Microsoft\WindowsApps\atlas.exe");
+    let alias = ["Freezer.exe", "atlas.exe"]
+        .into_iter()
+        .map(|n| local.join(r"Microsoft\WindowsApps").join(n))
+        .find(|p| p.exists())
+        .unwrap_or_else(|| local.join(r"Microsoft\WindowsApps\atlas.exe"));
     let check = args.len() == 1 && args[0] == CHECK_ARG;
     if installed(&alias) {
         if check {
@@ -147,8 +151,10 @@ fn ours(text: &str, me: &Path) -> bool {
     let t = text.to_lowercase();
     let me = me.to_string_lossy().to_lowercase();
     (!me.is_empty() && t.contains(&me))
+        || t.contains(r"\microsoft\windowsapps\freezer.exe")
         || t.contains(r"\microsoft\windowsapps\atlas.exe")
         || t.contains(r"\windowsapps\gelenmedya.atlas_")
+        || t.contains(r"\atlas\store\freezer-open.exe")
         || t.contains(r"\atlas\store\atlas-open.exe")
 }
 
@@ -158,7 +164,7 @@ fn utf16(bytes: &[u8]) -> Vec<u16> {
 
 /// The GitHub edition (Velopack's install) is there: what both editions share stays.
 fn github_edition_installed(local: &Path) -> bool {
-    local.join(r"atlas\current\atlas.exe").is_file()
+    local.join(r"atlas\current\Freezer.exe").is_file() || local.join(r"atlas\current\atlas.exe").is_file()
 }
 
 /// The default file manager, when its folder verb names us (another copy's or another program's registration stays).
@@ -250,7 +256,7 @@ fn addons_away(local: &Path) {
 
 fn helper_away() {
     let Some(pf) = std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")) else { return };
-    let helper = PathBuf::from(pf).join(r"atlas-helper\atlas-elevated.exe");
+    let helper = PathBuf::from(pf).join(r"atlas-helper\Freezer-elevated.exe");
     let Some(sid) = user_sid().filter(|_| helper.exists()) else { return };
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;

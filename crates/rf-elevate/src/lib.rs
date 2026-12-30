@@ -57,7 +57,7 @@ pub fn is_remote_path(path: &str) -> bool {
 }
 
 /// The helper's file name, beside `atlas.exe` in the app's folder and in Program Files.
-pub const EXE_NAME: &str = "atlas-elevated.exe";
+pub const EXE_NAME: &str = "Freezer-elevated.exe";
 
 /// The folder in Program Files that holds the copy the task runs.
 pub const INSTALL_DIR_NAME: &str = "atlas-helper";

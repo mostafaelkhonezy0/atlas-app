@@ -299,7 +299,9 @@ mod tests {
 
     /// The built atlas.exe beside the test's own (`cargo test` builds the binary of the package too).
     fn built_exe() -> Option<PathBuf> {
-        let exe = std::env::current_exe().ok()?.parent()?.parent()?.join("atlas.exe");
+        // (our own file, whatever it is called: the program was atlas.exe until it was named Freezer)
+        let me = std::env::current_exe().ok()?;
+        let exe = me.parent()?.parent()?.join(me.file_name()?);
         exe.is_file().then_some(exe)
     }
 

@@ -11,8 +11,18 @@ use std::path::{Path, PathBuf};
 
 const WINLOGON: &str = r"Software\Microsoft\Windows NT\CurrentVersion\Winlogon";
 
-/// The guard's file name, next to atlas.exe in an installed copy.
-pub const GUARD_FILE: &str = "atlas-shellguard.exe";
+/// The guard's file name, next to the program in an installed copy.
+pub const GUARD_FILE: &str = "Freezer-shellguard.exe";
+
+/// Every name the guard has had: the program was Atlas until 2026-12-30, and a `Shell` value or a running guard from before the
+/// rename is still ours (left unrecognized, a sign-in would start a file the update removed).
+pub const GUARD_FILES: [&str; 2] = [GUARD_FILE, "atlas-shellguard.exe"];
+
+/// Whether `name` (a file name, or a `Shell` value as read) names the guard under any of its names. Pure.
+fn names_a_guard(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    GUARD_FILES.iter().any(|g| n.contains(&g.to_ascii_lowercase()))
+}
 
 /// Path to Windows' `ShellAppRuntime.exe` (present on Windows 11 22H2+; absent on Windows 10),
 /// matching `rf-shellguard`'s lookup.
@@ -61,7 +71,7 @@ pub fn set(guard: &Path, on: bool) -> windows::core::Result<()> {
         key.set_string("Shell", value_for(guard))
     } else {
         match key.get_string("Shell") {
-            Ok(v) if v.to_ascii_lowercase().contains(&GUARD_FILE.to_ascii_lowercase()) => key.remove_value("Shell"),
+            Ok(v) if names_a_guard(&v) => key.remove_value("Shell"),
             _ => Ok(()),
         }
     }
@@ -69,7 +79,7 @@ pub fn set(guard: &Path, on: bool) -> windows::core::Result<()> {
 
 /// Whether a `Shell` value (as read) is one of ours: it names the guard, wherever that copy was installed. Pure.
 pub fn is_ours(value: &str) -> bool {
-    value.to_ascii_lowercase().contains(&GUARD_FILE.to_ascii_lowercase())
+    names_a_guard(value)
 }
 
 /// Whether Explorer is this session's shell right now: the shell's window is a visible window of an explorer.exe process.
@@ -122,7 +132,7 @@ pub fn guard_running() -> bool {
         let mut more = Process32FirstW(snap, &mut e).is_ok();
         while more {
             let n = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
-            if String::from_utf16_lossy(&e.szExeFile[..n]).eq_ignore_ascii_case(GUARD_FILE) {
+            if names_a_guard(&String::from_utf16_lossy(&e.szExeFile[..n])) {
                 let mut session = u32::MAX;
                 if ProcessIdToSessionId(e.th32ProcessID, &mut session).is_err() || session == mine {
                     found = true;

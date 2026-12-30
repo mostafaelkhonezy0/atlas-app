@@ -144,7 +144,7 @@ jobs:
           }
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
-          $p = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "C:\demo" -PassThru
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo" -PassThru
           Start-Sleep -Seconds 30
           $p.Refresh()
           $h = $p.MainWindowHandle
@@ -160,7 +160,7 @@ jobs:
           # the Quick access page: one layout now (the A/B/C exploration is gone from the code, so one shot)
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
-          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
           $q.Refresh()
           $qh = $q.MainWindowHandle
@@ -176,7 +176,7 @@ jobs:
           # the same page in Arabic: the language is a setting in the config folder
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
           Set-Content "C:\rfcfg\settings.toml" 'language = "ar"'
-          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
           $q.Refresh()
           $qh = $q.MainWindowHandle
@@ -233,7 +233,7 @@ jobs:
               Set-Content "C:\rfcfg\settings.toml" ("theme = `"" + $theme + "`"`nlanguage = `"" + $lang + "`"") -Encoding utf8
               Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               Start-Sleep -Seconds 2
-              $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+              $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
               Start-Sleep -Seconds 16
               $q.Refresh()
               $qh = $q.MainWindowHandle
@@ -316,7 +316,7 @@ jobs:
           Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`ndock_enabled = true") -Encoding utf8
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
-          $p = Start-Process -FilePath "app\current\atlas.exe" -PassThru
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -PassThru
           Start-Sleep -Seconds 22
           $p.Refresh()
           Write-Host "pid=$($p.Id) exited=$($p.HasExited)"
@@ -459,7 +459,7 @@ jobs:
           ShotScreen "70-desktop-installed"
           # the icon of the .msi and of Setup.exe themselves, as the shell draws them
           Add-Type -AssemblyName System.Drawing
-          foreach ($pair in @(@("dist\Atlas-win.msi","72-msi-icon"), @("dist\Atlas-win-Setup.exe","73-setup-icon"), @("app\current\atlas.exe","74-exe-icon"))) {
+          foreach ($pair in @(@("dist\Atlas-win.msi","72-msi-icon"), @("dist\Atlas-win-Setup.exe","73-setup-icon"), @("app\current\Freezer.exe","74-exe-icon"))) {
             $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $pair[0]).Path)
             if ($icon) {
               $bmp = $icon.ToBitmap()

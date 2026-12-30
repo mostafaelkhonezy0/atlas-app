@@ -1,7 +1,7 @@
 // The icon and the version resource of atlas-shellguard.exe.
 fn main() {
     #[cfg(windows)]
-    version_resource("atlas shell guard", "atlas-shellguard.exe");
+    version_resource("Freezer shell guard", "Freezer-shellguard.exe");
 }
 
 /// The version resource (Properties > Details, and what code signing checks: every signed file names the product and its version).
