@@ -42,40 +42,33 @@ private val FreezerColors = darkColorScheme(
     outline = FreezerLine,
 )
 
+/// Every slot of the type scale in IBM Plex Sans, so no text falls back to the phone's own font: the Windows build embeds the
+/// same family, and the two must read as one program.
+private val PlexTypography: Typography = Typography().run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = Plex),
+        displayMedium = displayMedium.copy(fontFamily = Plex),
+        displaySmall = displaySmall.copy(fontFamily = Plex),
+        headlineLarge = headlineLarge.copy(fontFamily = Plex),
+        headlineMedium = headlineMedium.copy(fontFamily = Plex),
+        headlineSmall = headlineSmall.copy(fontFamily = Plex),
+        titleLarge = TextStyle(fontFamily = Plex, fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.3).sp),
+        titleMedium = TextStyle(fontFamily = Plex, fontWeight = FontWeight.Medium, fontSize = 17.sp),
+        titleSmall = titleSmall.copy(fontFamily = Plex),
+        bodyLarge = bodyLarge.copy(fontFamily = Plex),
+        bodyMedium = TextStyle(fontFamily = Plex, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = TextStyle(fontFamily = Plex, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 17.sp),
+        labelLarge = TextStyle(fontFamily = Plex, fontWeight = FontWeight.Medium, fontSize = 15.sp),
+        labelMedium = labelMedium.copy(fontFamily = Plex),
+        labelSmall = labelSmall.copy(fontFamily = Plex),
+    )
+}
+
 @Composable
 fun FreezerTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = FreezerColors,
-        typography = Typography(
-            titleLarge = TextStyle(
-                fontFamily = Plex,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
-                letterSpacing = (-0.3).sp,
-            ),
-            titleMedium = TextStyle(
-                fontFamily = Plex,
-                fontWeight = FontWeight.Medium,
-                fontSize = 17.sp,
-            ),
-            bodyMedium = TextStyle(
-                fontFamily = Plex,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-            ),
-            bodySmall = TextStyle(
-                fontFamily = Plex,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
-            ),
-            labelLarge = TextStyle(
-                fontFamily = Plex,
-                fontWeight = FontWeight.Medium,
-                fontSize = 15.sp,
-            ),
-        ),
+        typography = PlexTypography,
         shapes = Shapes(
             extraSmall = RoundedCornerShape(6.dp),
             small = RoundedCornerShape(10.dp),

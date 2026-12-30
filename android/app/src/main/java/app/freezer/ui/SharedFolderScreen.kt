@@ -122,7 +122,7 @@ private fun EmptyFolderCard(modifier: Modifier = Modifier) {
             Image(
                 painter = painterResource(R.drawable.ic_shared_folder),
                 contentDescription = null,
-                modifier = Modifier.size(84.dp),
+                modifier = Modifier.size(104.dp),
             )
             Spacer(Modifier.height(18.dp))
             Text(
