@@ -1873,7 +1873,11 @@ pub fn main() {
             };
             // a browsable archive (DirectLook's "Freezer'ta aç") opens like a folder, here
             let archive = !cloud && !shell_namespace && archive_view::is_browsable(std::path::Path::new(&arg));
-            if is_dir == Some(false) && !archive {
+            // A file handed to this program (Open with Freezer, a file dropped on the icon): shown here, in its folder and in the
+            // pane, and opening it from there goes to the program Windows has for it. It is not handed to Explorer, which would ask
+            // which program should open a type nothing is set for (the user, 2026-12-30).
+            let a_file = !shell_namespace && !cloud && is_dir == Some(false) && std::path::Path::new(&arg).is_file();
+            if is_dir == Some(false) && !archive && !a_file {
                 #[cfg(windows)]
                 {
                     // Explorer opens folders through the verb we took over: what we just handed it may
