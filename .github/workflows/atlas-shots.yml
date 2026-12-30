@@ -199,6 +199,62 @@ jobs:
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      - name: The Home page (This PC)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class W {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [W]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [W]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          # the Home page is This PC: the drives and the user's folders. shell:mycomputerfolder is the address that opens it
+          foreach ($lang in @("en","ar")) {
+            Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"" + $lang + "`"") -Encoding utf8
+            Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            $h = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "shell:mycomputerfolder" -PassThru
+            Start-Sleep -Seconds 18
+            $h.Refresh()
+            $hw = $h.MainWindowHandle
+            Write-Host "home/$lang hwnd=$hw"
+            if ($hw -ne [IntPtr]::Zero) {
+              [W]::ShowWindow($hw, 3) | Out-Null
+              [W]::SetForegroundWindow($hw) | Out-Null
+              Start-Sleep -Seconds 3
+              if ($lang -eq "en") { Shot $hw "24-home" } else { Shot $hw "26-home-ar" }
+            }
+          }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
+
       - name: Every theme and every language
         shell: pwsh
         run: |
