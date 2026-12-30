@@ -121,8 +121,9 @@ fn save_agreement(folder_id: &OpaqueId, agreed: &BTreeMap<OpaqueId, Agreed>) {
     }
 }
 
-/// This device's own name, made once: it is how a device recognises the versions it wrote itself.
-fn device_id() -> String {
+/// This device's own name, made once: it is how a device recognises the versions it wrote itself, and what another machine on
+/// the network sees when it looks for a device to pair with.
+pub(crate) fn device_id() -> String {
     let path = state_dir().join("device");
     if let Ok(text) = std::fs::read_to_string(&path) {
         let name = text.trim().to_string();

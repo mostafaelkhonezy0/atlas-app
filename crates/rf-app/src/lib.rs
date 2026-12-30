@@ -174,6 +174,8 @@ mod notices;
 mod settings_view;
 mod share;
 mod share_folder;
+mod pair;
+mod qr;
 mod share_page;
 #[cfg(windows)]
 mod taskbar_pin;

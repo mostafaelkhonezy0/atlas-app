@@ -11489,6 +11489,22 @@ impl Workspace {
             cx,
             &["user-home", "folder-home"],
         ));
+
+        // Quick access on a row of its own, right under Home (Mohamed, 2026-12-31: Home shows the drives and the main folders, and
+        // Quick access keeps its own page - two pages, two rows; the pins heading below still opens it by its name).
+        head = head.child(self.sidebar_item(
+            "sb-quick-access".into(),
+            L::Clock,
+            p.accent,
+            crate::i18n::td(&Location::QuickAccess.title()).into(),
+            Location::QuickAccess,
+            cur == Location::QuickAccess,
+            false,
+            None,
+            p,
+            cx,
+            &["folder-favorites"],
+        ));
         if !rail_layout && explorer_look {
             head = head.child(div().mx_2().mt(px(if extra_compact { 4. } else { 8. })).mb(below_divider).h(px(1.)).flex_shrink_0().bg(section_divider));
         }
