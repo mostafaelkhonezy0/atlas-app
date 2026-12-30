@@ -266,9 +266,9 @@ impl ChoiceView {
             let on = mark != Mark::None;
             // (the program's one check box: the same square, the same tick, the same partial mark as everywhere else)
             let box_el = if mark == Mark::Some {
-                crate::design::controls::check_partial(p)
+                crate::design::controls::check_partial(&p)
             } else {
-                crate::design::controls::check(p, on)
+                crate::design::controls::check(&p, on)
             };
             let chevron = div()
                 .id(("tc-chev", n))

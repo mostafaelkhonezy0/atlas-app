@@ -181,7 +181,7 @@ impl ChooserView {
                             .text_sm()
                             .cursor_pointer()
                             .hover(|s| s.bg(p.hover))
-                            .child(crate::design::controls::check(p, on))
+                            .child(crate::design::controls::check(&p, on))
                             .child(div().flex_1().min_w_0().whitespace_nowrap().overflow_hidden().text_ellipsis().child(info.display.clone()))
                             .child(div().text_xs().text_color(p.text_tertiary).whitespace_nowrap().child(info.canonical.clone()))
                             .on_click(cx.listener(move |this, _, _, cx| this.toggle(i, cx)))
