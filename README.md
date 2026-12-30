@@ -1,25 +1,83 @@
-# Atlas
+<p align="center"><img src="docs/logo.png" width="104" alt="Freezer"></p>
 
-A file manager for Windows: fast folder browsing, tabs, a Quick access page that keeps pinned folders and
-recent files together, search by name and by meaning, and an update path that keeps itself current.
+<h1 align="center">Freezer</h1>
 
-Source: https://github.com/mostafaelkhonezy0/atlas-app (MIT, see `LICENSE`).
+<p align="center">A fast file manager for Windows, written in Rust.</p>
+
+<p align="center">
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/latest">Download</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="LICENSE">MIT licence</a>
+</p>
+
+![The window](docs/screenshots/main-window.png)
 
 ## What it does
 
-- **Quick access** — pinned folders and recent files on one page, in three layouts.
-- **Tabs and panes** — split the window, open a folder in a new tab, restore the last session.
-- **Search** — by name instantly, and by meaning when a Gemini key is set (Settings › AI).
-- **Look** — one light 1 px outline on every surface, no shadows, no transparency, no blur; light and dark,
-  following Windows when asked. IBM Plex Sans and IBM Plex Sans Arabic are built in.
-- **Updates** — Atlas checks its own update host, downloads in the background and installs on restart.
+- **Quick access** — pinned folders and recent files on one page.
+- **Tabs and panes** — split the window, open a folder in a new tab, come back to the last session.
+- **A side pane that reads the file** — pictures, PDF, Word, Excel, PowerPoint, OpenDocument, CSV, Markdown,
+  code with line numbers, the contents of an archive, and audio and video with their length. A type it cannot
+  read says so instead of standing empty.
+- **Search** — by name as you type, and by meaning when an AI key is set.
+- **A Dock** — an optional bar for the desktop: running windows, pinned programs, a tray area, a Start panel.
+- **One look** — a light 1 px outline, no shadows, no transparency, no blur. Light and dark, following Windows
+  when asked. IBM Plex Sans and IBM Plex Sans Arabic are built in.
+- **Updates** — Freezer checks its own release page, downloads in the background and installs on restart.
 
-## Requirements
+## Download
 
-Windows 10 or 11, 64-bit. An internet connection for updates, and optionally a Gemini API key for search by
-meaning.
+The installer, a smaller setup and a portable zip are on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases/latest):
+
+| File | What it is |
+| --- | --- |
+| `Freezer-win.msi` | The installer (Windows Installer, per-user: no administrator prompt) |
+| `Freezer-win-Setup.exe` | The same install as a single setup program |
+| `Freezer-win-Portable.zip` | No install: unpack and run `Freezer.exe` |
+
+Windows 10 or 11, 64-bit.
+
+## Screenshots
+
+![Quick access](docs/screenshots/quick-access.png)
+
+![Settings](docs/screenshots/settings.png)
+
+![The Dock](docs/screenshots/dock.png)
+
+![The side pane reading a document](docs/screenshots/preview.png)
+
+## Build from source
+
+Rust (stable), the Visual Studio C++ build tools and the Windows SDK are needed; on Windows the MSVC
+toolchain is the one to use.
+
+```powershell
+git clone https://github.com/mostafaelkhonezy0/freezer-app.git
+cd freezer-app
+cargo build --release -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
+```
+
+The programs land in `target\release`: `Freezer.exe`, `Freezer-shellguard.exe`, `Freezer-launcher.exe`,
+`Freezer-open.exe`, `Freezer-elevated.exe`, `directlook.exe` and `atlas_dialog.dll`. Keep them in one folder:
+the file manager loads the dialog library and starts the guard from beside itself.
+
+For a build to try (a debug one is slower and shows the same interface):
+
+```powershell
+cargo run -p rf-app --release -- C:\Users
+```
+
+Settings live in `%APPDATA%\Freezer`; `RUSTYFILES_CONFIG_DIR` points a build at another folder, so a test copy
+never touches the real one.
+
+## Languages
+
+The interface is English. IBM Plex Sans, IBM Plex Sans Arabic and the interface's own display face ship with it,
+so Arabic file names are drawn in the same family as the rest.
 
 ## Licence
 
-Atlas is proprietary. Third-party components and their licences are listed in Settings › About and in
-`THIRD-PARTY-NOTICES.md`; the fonts and icon sets ship under their own licences (SIL OFL 1.1, MIT, ISC).
+MIT — see [LICENSE](LICENSE). Third-party components and their licences are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): the fonts (SIL OFL 1.1), the icon set (ISC), and the crates
+the program is built from.

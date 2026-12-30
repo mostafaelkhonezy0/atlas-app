@@ -195,14 +195,20 @@ jobs:
           }
           function AskDialog() {
             # Windows asks which program should open a type it does not know: that dialog is the answer for that file, and it
-            # has to be closed before the next one
+            # has to be closed before the picture and before the next one (it can take a moment to appear)
             $found = $false
-            foreach ($h in [FW]::All()) {
-              $t = [FW]::Title($h)
-              if ($t -like "Select an app*" -or $t -like "How do you want to open*" -or $t -like "Windows cannot open*") {
-                $found = $true
-                [FW]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+            for ($i = 0; $i -lt 6; $i++) {
+              $any = $false
+              foreach ($h in [FW]::All()) {
+                $t = [FW]::Title($h)
+                if ($t -like "Select an app*" -or $t -like "How do you want to open*" -or $t -like "Windows cannot open*") {
+                  $any = $true
+                  [FW]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+                }
               }
+              if (-not $any) { break }
+              $found = $true
+              Start-Sleep -Milliseconds 600
             }
             return $found
           }
