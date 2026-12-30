@@ -108,7 +108,7 @@ fn popup_moved_for(key: &SharedString, owner: AnyWindowHandle, field: Bounds<Pix
 
 /// The field. `choices` is asked when it is clicked.
 pub fn select_box(id: impl Into<SharedString>, p: &Palette, label: impl Into<SharedString>, choices: impl Fn(&App) -> Vec<Choice> + 'static) -> AnyElement {
-    select_box_h(id, p, label, 42., choices)
+    select_box_h(id, p, label, 28., choices)
 }
 
 /// [`select_box`] at a given height (to line up with other controls in a row).
