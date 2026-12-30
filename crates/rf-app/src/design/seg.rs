@@ -1,5 +1,6 @@
-//! The appearance bar: three equal parts on the frame grey, the chosen one in the opposite pole (black in the dark theme, white in
-//! the light one), the indicator sliding on the logical inline start. No blue: Mohamed, 2026-12-28.
+//! The appearance bar: equal parts on the frame grey, the chosen one in the opposite pole (black in the dark theme, white in the
+//! light one), the indicator sliding on the logical inline start. No blue: Mohamed, 2026-12-28. The radii are the controls file's
+//! (2026-12-30): 11 px on the bar, 8 px on the indicator, a 4 px padding, and nothing round.
 
 use gpui::*;
 
@@ -8,6 +9,9 @@ use crate::theme::Palette;
 /// The bar's height, its padding and its radius, as in the reference file.
 pub const SEG_H: f32 = 34.0;
 pub const SEG_PAD: f32 = 4.0;
+/// The bar's radius and the indicator's: the controls file's numbers.
+pub const SEG_RADIUS: f32 = 11.0;
+pub const SEG_INDICATOR_RADIUS: f32 = 8.0;
 
 /// The bar itself: the frame grey in the light theme, and its dark-theme counterpart in the dark one - the same structure with the
 /// theme's own degrees (Mohamed, 2026-12-28: "it is the counterpart of the other one").
@@ -82,7 +86,7 @@ pub fn bar(
         // (a narrow window: the bar never grows past the row it is in, and the parts share what is left)
         .max_w_full()
         .h(px(SEG_H))
-        .rounded_full()
+        .rounded(px(SEG_RADIUS))
         .bg(bar_fill(p))
         .p(px(pad))
         // the indicator: a lane the width of the bar's inside, and the chosen part a share of it (percentages, so a bar squeezed
@@ -101,7 +105,7 @@ pub fn bar(
                         .bottom_0()
                         .left(relative(at as f32 / n as f32))
                         .w(relative(1.0 / n as f32))
-                        .rounded_full()
+                        .rounded(px(SEG_INDICATOR_RADIUS))
                         .bg(on_fill),
                 ),
         );
