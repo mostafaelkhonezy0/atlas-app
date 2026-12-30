@@ -507,6 +507,7 @@ jobs:
             "files/sizes",
             "files/tags",
             "files/aliases",
+            "files/share",
             "files/filetypes",
             "tabs/opening",
             "tabs/tabs",
