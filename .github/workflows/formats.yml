@@ -1,0 +1,260 @@
+name: Formats
+
+# Every kind of file, opened in the build: does it open, does it draw, does it crash, and does every
+# extension get an icon of its own. The pictures and the table come back as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a finished release run (artifact atlas-release)"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  formats:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name, Length | Format-Table
+
+      - name: Make one file of every kind
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          $d = "C:\formats"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          # text and code
+          Set-Content "$d\notes.txt" "A plain text file.`r`nSecond line." -Encoding utf8
+          Set-Content "$d\readme.md" "# A heading`r`n`r`n- a list item`r`n- another`r`n`r````rust`r`nfn main() {}`r`n````" -Encoding utf8
+          Set-Content "$d\table.csv" "name,size,date`r`nalpha,1,2026-01-01`r`nbeta,2,2026-02-02" -Encoding utf8
+          Set-Content "$d\data.json" '{ "name": "Freezer", "version": "0.9.8", "list": [1, 2, 3] }' -Encoding utf8
+          Set-Content "$d\feed.xml" '<?xml version="1.0"?><root><item id="1">one</item></root>' -Encoding utf8
+          Set-Content "$d\page.html" '<!doctype html><html><body><h1>Hello</h1><p>Text.</p></body></html>' -Encoding utf8
+          Set-Content "$d\style.css" 'body { margin: 0; font-family: sans-serif; }' -Encoding utf8
+          Set-Content "$d\script.js" 'export function add(a, b) { return a + b; }' -Encoding utf8
+          Set-Content "$d\script.py" 'def add(a, b):' "`r`n    return a + b" -Encoding utf8
+          Set-Content "$d\main.rs" 'fn main() { println!("hi"); }' -Encoding utf8
+          Set-Content "$d\Main.cs" 'class P { static void Main() {} }' -Encoding utf8
+          Set-Content "$d\main.go" 'package main' -Encoding utf8
+          Set-Content "$d\main.c" 'int main(void) { return 0; }' -Encoding utf8
+          Set-Content "$d\query.sql" 'SELECT 1;' -Encoding utf8
+          Set-Content "$d\run.ps1" 'Write-Host "hi"' -Encoding utf8
+          Set-Content "$d\run.bat" '@echo off' -Encoding utf8
+          Set-Content "$d\conf.toml" 'name = "Freezer"' -Encoding utf8
+          Set-Content "$d\conf.yaml" 'name: Freezer' -Encoding utf8
+          Set-Content "$d\app.log" '[1] a log line' -Encoding utf8
+          Set-Content "$d\drawing.svg" '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#333"/><circle cx="32" cy="32" r="20" fill="#eee"/></svg>' -Encoding utf8
+
+          # pictures, drawn here so they are real files
+          $bmp = New-Object System.Drawing.Bitmap(160, 120)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.Clear([System.Drawing.Color]::FromArgb(40, 90, 160)); $g.FillEllipse([System.Drawing.Brushes]::White, 40, 30, 80, 60); $g.Dispose()
+          $bmp.Save("$d\picture.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $bmp.Save("$d\picture.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          $bmp.Save("$d\picture.bmp", [System.Drawing.Imaging.ImageFormat]::Bmp)
+          $bmp.Save("$d\picture.gif", [System.Drawing.Imaging.ImageFormat]::Gif)
+          $bmp.Dispose()
+          $ico = [System.Drawing.Icon]::ExtractAssociatedIcon("app\current\Freezer.exe")
+          $fs = [System.IO.File]::Create("$d\picture.ico"); $ico.Save($fs); $fs.Close()
+
+          # a real PDF, written by hand (one page, one line of text)
+          $pdfLines = @(
+            '%PDF-1.4',
+            '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj',
+            '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj',
+            '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj',
+            '4 0 obj<</Length 44>>stream',
+            'BT /F1 18 Tf 30 100 Td (Freezer PDF) Tj ET',
+            'endstream',
+            'endobj',
+            '5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj',
+            'trailer<</Root 1 0 R>>',
+            '%%EOF'
+          )
+          $pdf = ($pdfLines -join "`n")
+          Set-Content "$d\document.pdf" $pdf -Encoding ascii
+
+          # Office files: the smallest real ones (a zip of the parts Word, Excel and PowerPoint read)
+          function New-Ooxml($path, $parts) {
+            $tmp = Join-Path $env:TEMP ("ooxml-" + [guid]::NewGuid())
+            New-Item -ItemType Directory -Force $tmp | Out-Null
+            foreach ($k in $parts.Keys) {
+              $p = Join-Path $tmp $k
+              New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null
+              Set-Content $p $parts[$k] -Encoding utf8 -NoNewline
+            }
+            if (Test-Path $path) { Remove-Item $path }
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($tmp, $path)
+            Remove-Item -Recurse -Force $tmp
+          }
+          New-Ooxml "$d\document.docx" @{
+            "[Content_Types].xml" = '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'
+            "_rels/.rels" = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
+            "word/document.xml" = '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Freezer Word document.</w:t></w:r></w:p></w:body></w:document>'
+          }
+          New-Ooxml "$d\sheet.xlsx" @{
+            "[Content_Types].xml" = '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
+            "_rels/.rels" = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+            "xl/workbook.xml" = '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'
+            "xl/_rels/workbook.xml.rels" = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'
+            "xl/worksheets/sheet1.xml" = '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Freezer</t></is></c></row></sheetData></worksheet>'
+          }
+          New-Ooxml "$d\slides.pptx" @{
+            "[Content_Types].xml" = '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>'
+            "_rels/.rels" = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>'
+            "ppt/presentation.xml" = '<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>'
+            "ppt/_rels/presentation.xml.rels" = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/></Relationships>'
+            "ppt/slides/slide1.xml" = '<?xml version="1.0"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Freezer slide</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>'
+          }
+
+          # archives
+          Compress-Archive -Path "$d\notes.txt", "$d\readme.md" -DestinationPath "$d\bundle.zip" -Force
+          if (Test-Path "C:\Program Files\7-Zip\7z.exe") {
+            & "C:\Program Files\7-Zip\7z.exe" a -bd -y "$d\bundle.7z" "$d\notes.txt" | Out-Null
+          } else { Write-Host "no 7-Zip: bundle.7z not made" }
+          Copy-Item "$d\bundle.zip" "$d\bundle.tar"   # (a zip with a tar name: the wrong-extension case below)
+
+          # sound and video: Windows' own sample sounds, and a real clip when ffmpeg is there
+          $wav = Get-ChildItem "C:\Windows\Media" -Filter *.wav -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($wav) { Copy-Item $wav.FullName "$d\sound.wav" } else { Write-Host "no sample wav" }
+          $ff = Get-Command ffmpeg -ErrorAction SilentlyContinue
+          if ($ff) {
+            & ffmpeg -f lavfi -i "sine=frequency=440:duration=1" -y "$d\sound.mp3" 2>&1 | Out-Null
+            & ffmpeg -f lavfi -i "color=c=navy:s=320x240:d=1" -pix_fmt yuv420p -y "$d\clip.mp4" 2>&1 | Out-Null
+            & ffmpeg -f lavfi -i "color=c=green:s=320x240:d=1" -pix_fmt yuv420p -y "$d\clip.mkv" 2>&1 | Out-Null
+          } else { Write-Host "no ffmpeg: sound.mp3, clip.mp4, clip.mkv not made" }
+
+          # programs and libraries, and the awkward names
+          Copy-Item "app\current\Freezer.exe" "$d\program.exe"
+          if (Test-Path "app\current\atlas_dialog.dll") { Copy-Item "app\current\atlas_dialog.dll" "$d\library.dll" }
+          Copy-Item "$d\picture.png" "$d\no-extension"
+          Copy-Item "$d\picture.png" "$d\really-a-picture.txt"
+          Copy-Item "$d\notes.txt" "$d\notes.txt.pdf"
+
+          Get-ChildItem $d | Select-Object Name, Length | Sort-Object Name | Format-Table
+          "made " + (Get-ChildItem $d).Count + " files" | Out-File -FilePath "made.txt" -Encoding utf8
+
+      - name: Open every one of them and photograph what it draws
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          public class FW {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            public delegate bool EnumProc(IntPtr h, IntPtr p);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr p);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+            public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
+            public static List<IntPtr> Of(uint pid) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); if (q == pid && IsWindowVisible(h) && Title(h).Length > 0) found.Add(h); return true; }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object FW+RECT
+            [FW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return $false }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc(); $ok = [FW]::PrintWindow($hwnd, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+            return $ok
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"") -Encoding utf8
+          $exe = (Resolve-Path "app\current\Freezer.exe").Path
+          $rows = @()
+          $i = 0
+          foreach ($f in Get-ChildItem "C:\formats" | Sort-Object Name) {
+            $i++
+            $n = "{0:d2}-{1}" -f $i, ($f.Name -replace "[^A-Za-z0-9._-]", "_")
+            $before = @(Get-Process Freezer -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+            if ($before.Count -eq 0) {
+              Start-Process -FilePath $exe -ArgumentList "C:\formats" | Out-Null
+              Start-Sleep -Seconds 25
+            }
+            $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+            Start-Process -FilePath $exe -ArgumentList "`"$($f.FullName)`""
+            Start-Sleep -Seconds 7
+            $now = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+            $alive = [bool]$now
+            $shot = $false
+            if ($alive) {
+              $w = @([FW]::Of($now.Id))
+              # the window that opened for this file: its title names the file, else the newest window
+              $mine = $w | Where-Object { [FW]::Title($_) -like "*$($f.Name)*" } | Select-Object -First 1
+              if (-not $mine) { $mine = $w | Select-Object -Last 1 }
+              if ($mine) {
+                $shot = Shot $mine $n
+                [FW]::PostMessage($mine, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+                Start-Sleep -Milliseconds 800
+              }
+            } else {
+              # it took the whole program down: start it again for the next file
+              Start-Process -FilePath $exe -ArgumentList "C:\formats" | Out-Null
+              Start-Sleep -Seconds 25
+            }
+            $rows += [pscustomobject]@{ file = $f.Name; ext = $f.Extension; bytes = $f.Length; alive = $alive; shot = $shot; picture = "$n.png" }
+            Write-Host "$n alive=$alive shot=$shot"
+          }
+          $rows | Export-Csv -NoTypeInformation -Encoding utf8 "formats.csv"
+          $rows | Format-Table file, ext, alive, shot
+
+      - name: The icons, in one picture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          $exe = (Resolve-Path "app\current\Freezer.exe").Path
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          Start-Process -FilePath $exe -ArgumentList "C:\formats" | Out-Null
+          Start-Sleep -Seconds 35
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $g.Dispose()
+          $bmp.Save("shots\90-icons-list.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formats
+          path: |
+            shots/*.png
+            formats.csv
+            made.txt
+          if-no-files-found: warn
