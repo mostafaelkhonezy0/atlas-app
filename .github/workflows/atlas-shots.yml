@@ -631,7 +631,10 @@ jobs:
           Start-Sleep -Seconds 4
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      # (always: a step that hangs or fails must not throw away the pictures the steps before it took - the settings sweep
+      # once ran into the job's 30 minutes and the sidebar, theme and Dock shots went with it)
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: atlas-shots
           path: |
