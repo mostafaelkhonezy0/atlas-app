@@ -322,6 +322,36 @@ fn is_text_like(e: &Entry) -> bool {
     matches!(icons::category(e), Category::Code | Category::Text) || is_table(e) || crate::look::viewers::text::EXTENSIONS.contains(&&*e.ext)
 }
 
+/// Word, Excel, PowerPoint, OpenDocument, RTF and HTML: the text the Look window shows for them, in the pane too (the user,
+/// 2026-12-30: "add an expanded preview for more files, Word and Excel and so on"). The file itself is read by `rf_win::docs`.
+fn may_be_document(e: &Entry) -> bool {
+    !e.is_dir()
+        && matches!(
+            e.ext.to_string().to_ascii_lowercase().as_str(),
+            "docx" | "docm" | "dotx" | "dotm" | "xlsx" | "xlsm" | "xltx" | "xltm" | "pptx" | "pptm" | "ppsx" | "ppsm" | "potx"
+                | "potm" | "odt" | "ods" | "odp" | "ott" | "ots" | "otp" | "rtf" | "epub" | "udf"
+        )
+}
+
+#[cfg(test)]
+mod document_preview_tests {
+    use super::may_be_document;
+
+    fn entry(name: &str) -> rf_core::Entry {
+        rf_core::Entry::new(name, rf_core::EntryKind::File, 10, 0, 0, 0)
+    }
+
+    #[test]
+    fn the_office_types_and_the_text_documents_go_to_the_document_preview() {
+        for name in ["a.docx", "b.xlsx", "c.pptx", "d.odt", "e.ods", "f.odp", "g.rtf", "h.epub", "i.DOCX"] {
+            assert!(may_be_document(&entry(name)), "{name}");
+        }
+        for name in ["a.txt", "b.pdf", "c.png", "d.html", "e.zip", "f.md"] {
+            assert!(!may_be_document(&entry(name)), "{name}");
+        }
+    }
+}
+
 /// Separated values, shown as a table (the user, 2026-12-10: "our preview pane doesn't support CSV": it showed the raw lines).
 fn is_table(e: &Entry) -> bool {
     matches!(&*e.ext, "csv" | "tsv" | "tab" | "psv")
@@ -1642,6 +1672,39 @@ impl Preview {
                         v.ts_video = Some((path.clone(), is_video));
                         v.text = text.map(|t| (path.clone(), PreviewText::Plain(t.into())));
                         v.spans = spans.map(|s| (path, std::sync::Arc::new(s)));
+                        cx.notify();
+                    });
+                }));
+            } else if may_be_document(e) && e.size > 0 && !in_archive {
+                let path = path.clone();
+                let p2 = path.clone();
+                let ext = e.ext.to_string().to_ascii_lowercase();
+                let read = cx.background_spawn(async move {
+                    // (the first bytes say whether the zip really is a document)
+                    let mut head = [0u8; 8];
+                    let read_head = std::fs::File::open(&p2).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok();
+                    let Some(kind) = read_head.then(|| rf_win::docs::kind_of(&ext, &head)).flatten() else { return None };
+                    match rf_win::docs::read(&p2, kind, &|s| crate::i18n::t(s).to_string()) {
+                        Ok(rf_win::docs::Doc::Markdown(md)) => Some(md),
+                        Ok(rf_win::docs::Doc::Html(html)) => Some(crate::look::viewers::markdown::html_page_as_text(&html)),
+                        Err(e) => {
+                            log::warn!("preview: {} could not be read: {e:#}", p2.display());
+                            None
+                        }
+                    }
+                });
+                self._task = Some(cx.spawn(async move |this, cx| {
+                    let doc = read.await;
+                    let _ = this.update(cx, |v, cx| {
+                        v.text = Some((
+                            path.clone(),
+                            match doc {
+                                // a type we cannot read says so instead of standing empty
+                                Some(md) => PreviewText::Markdown(crate::look::viewers::markdown::parse(&md)),
+                                None => PreviewText::Plain(t!("Bu dosya önizlenemiyor.").into()),
+                            },
+                        ));
+                        v.spans = None;
                         cx.notify();
                     });
                 }));

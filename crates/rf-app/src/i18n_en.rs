@@ -3444,6 +3444,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Windows Ayarları", "Windows Settings"),
     ("Freezer ayarları", "Freezer settings"),
     ("Dosya yöneticisi", "File manager"),
+    ("Bu dosya önizlenemiyor.", "This file cannot be previewed."),
     ("Freezer'a bir şey sor…", "Ask Freezer something…"),
     ("Çıkarılabilecek aygıt yok", "Nothing to remove"),
     ("Çıkarılıyor…", "Removing…"),
