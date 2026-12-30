@@ -220,7 +220,7 @@ fn fallback_fill_for(dark: bool, glass_available: bool, plain: bool, opacity: Op
 /// Keeps "solid background" fully opaque unless the user explicitly adjusted the opacity slider.
 pub fn fallback_fill(dark: bool) -> Tint {
     if follows_app_theme() {
-        let plain = !crate::settings::glass_available() || plain();
+        let _plain = !crate::settings::glass_available() || plain();
         let p = app_theme(dark);
         let (rgb, _) = solid_bar_rgb(&p);
         let alpha = opacity().map_or(1.0, |v| f32::from(v.min(100)) / 100.0);

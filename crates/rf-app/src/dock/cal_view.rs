@@ -395,7 +395,7 @@ impl CalView {
     fn render_nav(&self, look: &Look, labels: &calendar::LocalizedLabels, cx: &mut Context<Self>) -> AnyElement {
         let (prev_ok, next_ok) = (self.model.can_step(-1), self.model.can_step(1));
         let (prev_focus, title_focus, next_focus) = (self.stop("cal-prev", 0, cx), self.stop("cal-title", 0, cx), self.stop("cal-next", 0, cx));
-        let (hover, pressed, ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
+        let (hover, pressed, _ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
         let title = div()
             .id("cal-title")
             .flex_1()
@@ -595,7 +595,7 @@ impl CalView {
 
     fn render_link(&self, look: &Look, cx: &mut Context<Self>) -> AnyElement {
         let focus = self.stop("cal-settings", 0, cx);
-        let (hover, pressed, ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
+        let (hover, pressed, _ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
         let secondary = look.pal.text_secondary().hsla();
         h_flex()
             .id("cal-settings")

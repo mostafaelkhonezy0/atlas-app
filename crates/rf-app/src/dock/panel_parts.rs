@@ -41,7 +41,7 @@ impl Look {
 /// names it for the pointer, `enabled` false greys it and makes it inert.
 pub fn round_button(id: impl Into<ElementId>, icon: L, size: f32, look: &Look, focus: Option<&FocusHandle>, tip: Option<&'static str>, enabled: bool) -> Stateful<Div> {
     let (hover, pressed) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla());
-    let ring = look.accent;
+    let _ring = look.accent;
     let glyph = if enabled { look.pal.text().hsla() } else { look.pal.text_secondary().hsla().opacity(0.4) };
     div()
         .id(id)

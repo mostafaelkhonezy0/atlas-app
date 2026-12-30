@@ -64,7 +64,7 @@ impl StartView {
     #[allow(clippy::too_many_arguments)]
     pub(super) fn row_button(&self, id: &'static str, icon: L, on: bool, focus: &FocusHandle, tip: &'static str, side: f32, icon_size: f32, radius: f32, pal: Palette, theme: ThemePalette) -> Stateful<Div> {
         let (hover, pressed) = (pal.hover_fill().hsla(), pal.pressed_fill().hsla());
-        let ring = theme.accent;
+        let _ring = theme.accent;
         div()
             .id(id)
             .size(px(side))

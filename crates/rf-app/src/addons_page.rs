@@ -1507,7 +1507,7 @@ fn symbol(id: &str) -> L {
 /// A button of a store card. `primary` is the card's one main action (accent filled); the others are quiet. Tab reaches it, and
 /// the focus ring shows where it stands (the plain `button` has none).
 fn action(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, primary: bool, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
-    let ring = p.text;
+    let _ring = p.text;
     let base = div()
         .id(id)
         .h(px(32.))
@@ -1672,7 +1672,7 @@ fn addon_row(info: &AddonInfo, p: &Palette, cx: &mut App) -> AnyElement {
             cx.refresh_windows();
         }
     };
-    let ring = p.text;
+    let _ring = p.text;
     // (the part that opens the row: the buttons at its end are beside it, not inside it, so a press on one does not open or close)
     let head = h_flex()
         .id(SharedString::from(format!("addon-row-{id}")))

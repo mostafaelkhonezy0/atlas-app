@@ -650,7 +650,7 @@ impl NotifView {
         let focus = self.stop("notif-clear", 0, cx);
         let mute_focus = self.stop("notif-mute", 0, cx);
         let muted = self.muted;
-        let (hover, pressed, ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
+        let (hover, pressed, _ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
         h_flex()
             .h(px(notif_model::HEADER_H))
             .flex_shrink_0()
@@ -717,7 +717,7 @@ impl NotifView {
                 .into_any_element();
         };
         let focus = self.stop("notif-privacy", 0, cx);
-        let (hover, pressed, ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
+        let (hover, pressed, _ring) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla(), look.accent);
         v_flex()
             .flex_1()
             .items_center()

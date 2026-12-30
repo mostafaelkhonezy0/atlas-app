@@ -1427,7 +1427,7 @@ impl CcView {
     fn round_button(&self, id: impl Into<ElementId>, icon: L, size: f32, lit: bool, look: &Look, (focus, tip): (Option<&FocusHandle>, Option<&'static str>)) -> Stateful<Div> {
         let (hover, pressed) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla());
         let glyph = if lit { look.on_accent } else { look.pal.text().hsla() };
-        let ring = if lit { look.on_accent } else { look.accent };
+        let _ring = if lit { look.on_accent } else { look.accent };
         div()
             .id(id)
             .size(px(size))
@@ -1572,7 +1572,7 @@ impl CcView {
         // more than one program plays: the first line says which this is, and a click on it turns to the next
         let several = media.sources > 1;
         let source = div().id("cc-source").truncate().text_xs().text_color(secondary).child(cc_model::media_source_line(&app, media.source, media.sources)).when(several, |d| {
-            let (stop, ring, hover) = (self.stop("cc-source", 0, cx), look.accent, look.pal.text().hsla());
+            let (stop, _ring, hover) = (self.stop("cc-source", 0, cx), look.accent, look.pal.text().hsla());
             d.cursor_pointer()
                 .track_focus(&stop)
                 .rounded(px(4.))
@@ -1611,7 +1611,7 @@ impl CcView {
         let button = |id: &'static str, icon: L, on: bool, t: Transport, tip: &'static str, cx: &mut Context<Self>| {
             let (hover, pressed) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla());
             let c = if on { look.pal.text().hsla() } else { secondary.opacity(0.45) };
-            let ring = look.accent;
+            let _ring = look.accent;
             let focus = self.stop(id, 0, cx);
             div()
                 .id(id)
@@ -1698,7 +1698,7 @@ impl CcView {
         let (b_down, b_drag) = (bounds.clone(), bounds);
         let (track, lane) = crate::design::range::slider_parts(which + 40, group.clone(), &look.theme, width - 2.0 * crate::design::range::SL_BORDER, frac, dragging);
         let focus = self.stop("cc-slider", which, cx);
-        let ring = look.accent;
+        let _ring = look.accent;
         div()
             .id(("cc-slider", which))
             .group(group)
@@ -1910,7 +1910,7 @@ impl CcView {
     fn detail_row_body(&self, id: (&'static str, usize), icon: Option<L>, body: impl IntoElement, note: Option<String>, mark: Option<L>, look: &Look, click: Option<RowClick>, cx: &mut Context<Self>) -> AnyElement {
         let (hover, pressed) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla());
         let secondary = look.pal.text_secondary().hsla();
-        let ring = look.accent;
+        let _ring = look.accent;
         let row = h_flex()
             .id(id)
             .h(px(cc_model::DETAIL_ROW_H))
@@ -2366,7 +2366,7 @@ impl CcView {
             // its head: the sun for a lone display; with several, each display's number (the primary one is 1), lit on the one that
             // has the slider, and a press on another's gives it the slider
             let head = if several {
-                let (stop, ring) = (self.stop("cc-screen", i, cx), look.accent);
+                let (stop, _ring) = (self.stop("cc-screen", i, cx), look.accent);
                 let (hover, pressed) = (look.pal.hover_fill().hsla(), look.pal.pressed_fill().hsla());
                 div()
                     .id(("cc-screen", i))

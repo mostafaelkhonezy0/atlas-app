@@ -338,24 +338,45 @@ fn work_out_marks(shared: &Rc<RefCell<SharedMarks>>, key: MarksKey, left: &Folde
     shared.borrow_mut().pending = Some(task);
 }
 
-/// The colour, the icon and the words of a mark.
-fn look(mark: Mark) -> (L, Hsla, &'static str) {
-    let c = |x: u32| -> Hsla { rgb(x).into() };
+/// How strongly a mark is drawn: Atlas has no colour of its own, so the marks are told apart by their symbol first and by this
+/// ink second (Mohamed, 2026-12-30: "make it grey entirely - white, black, grey only").
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Tone {
+    /// The mark the person must not miss.
+    Strong,
+    /// A difference worth seeing, quieter.
+    Soft,
+    /// Present, but the least of them.
+    Faint,
+}
+
+/// The ink of a tone, from the ladder.
+fn tone_colour(t: Tone, p: &Palette) -> Hsla {
+    match t {
+        Tone::Strong => p.text,
+        Tone::Soft => p.text_secondary,
+        Tone::Faint => p.text_tertiary,
+    }
+}
+
+/// The tone, the icon and the words of a mark.
+fn look(mark: Mark) -> (L, Tone, &'static str) {
     match mark {
-        Mark::Unique => (L::Plus, c(0x0A84FF), t!("Diğer panelde yok")),
-        Mark::Newer => (L::ArrowUp, c(0x30D158), t!("Diğer paneldekinden yeni")),
-        Mark::Older => (L::ArrowDown, c(0x8E8E93), t!("Diğer paneldekinden eski")),
-        Mark::Differs => (L::Diff, c(0xFF9F0A), t!("Tarihi aynı, boyutu farklı")),
-        Mark::KindDiffers => (L::TriangleAlert, c(0xBF5AF2), t!("Bir panelde dosya, diğerinde klasör")),
-        Mark::ContentDiffers => (L::FileDiff, c(0xFF453A), t!("Boyutu ve tarihi aynı, içeriği farklı")),
-        Mark::DiffersInside => (L::FolderTree, c(0xFF9F0A), t!("İçinde diğer paneldekinden farklı olan var")),
+        Mark::Unique => (L::Plus, Tone::Strong, t!("Diğer panelde yok")),
+        Mark::Newer => (L::ArrowUp, Tone::Soft, t!("Diğer paneldekinden yeni")),
+        Mark::Older => (L::ArrowDown, Tone::Faint, t!("Diğer paneldekinden eski")),
+        Mark::Differs => (L::Diff, Tone::Soft, t!("Tarihi aynı, boyutu farklı")),
+        Mark::KindDiffers => (L::TriangleAlert, Tone::Strong, t!("Bir panelde dosya, diğerinde klasör")),
+        Mark::ContentDiffers => (L::FileDiff, Tone::Strong, t!("Boyutu ve tarihi aynı, içeriği farklı")),
+        Mark::DiffersInside => (L::FolderTree, Tone::Faint, t!("İçinde diğer paneldekinden farklı olan var")),
     }
 }
 
 /// The mark beside an item's name (`vi`: the item's place in the list, for the tooltip's id).
 /// The mark of a compared file: its symbol, its colour and a tooltip. An icon, not a pill (DESIGN.md's badge is the pill).
-pub(crate) fn mark_icon(mark: Mark, vi: usize) -> Stateful<Div> {
-    let (icon, color, words) = look(mark);
+pub(crate) fn mark_icon(mark: Mark, vi: usize, p: &Palette) -> Stateful<Div> {
+    let (icon, tone, words) = look(mark);
+    let color = tone_colour(tone, p);
     div()
         .id(("cmp", vi))
         .flex_shrink_0()
@@ -384,7 +405,7 @@ pub(crate) fn summary_chips(s: &panecompare::Summary, busy: bool, p: &Palette) -
             rf_ui::h_flex()
                 .gap_1()
                 .items_center()
-                .child(Icon::new(L::CircleCheck).size(icon::XS).text_color(rgb(0x30D158)))
+                .child(Icon::new(L::CircleCheck).size(icon::XS).text_color(p.text_secondary))
                 .child(t!("Klasörler aynı"))
                 .into_any_element(),
         ];
@@ -393,7 +414,8 @@ pub(crate) fn summary_chips(s: &panecompare::Summary, busy: bool, p: &Palette) -
         .into_iter()
         .filter(|(_, n)| *n > 0)
         .map(|(mark, n)| {
-            let (icon, color, words) = look(mark);
+            let (icon, tone, words) = look(mark);
+            let color = tone_colour(tone, p);
             let words = if mark == Mark::Differs { t!("Farklı") } else { words };
             rf_ui::h_flex()
                 .id(("cmp-sum", mark as usize))
