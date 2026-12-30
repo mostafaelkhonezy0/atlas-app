@@ -13364,55 +13364,25 @@ impl FolderView {
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
         // A drive's tile is wider than a folder's: "Temporary Storage (D:)" was cut to "Temporary S..." at 112 px.
         const DRIVE_TILE: f32 = 140.0;
-        const FOLDER_TILE: f32 = 112.0;
-        let (drives, folders, recent) = {
+        // The page is the drives, and only the drives (Mohamed, 2026-12-31, his last word): the letters and whatever is plugged in
+        // beside them - a disc, a phone, a stick - each with the picture the sidebar gives it. The folders and the files opened last
+        // are Quick access's page.
+        let drives: Vec<(String, std::path::PathBuf, L)> = {
             let places = self.places.read(cx);
-            let s = cx.global::<crate::settings::Settings>();
-            // One list, no headings (Mohamed, 2026-12-31): the drives first, all of them in one row - the letters, and whatever is
-            // plugged in beside them; then the folders, named and pictured exactly as the sidebar names them; then the files opened
-            // last.
-            let drives: Vec<(String, std::path::PathBuf, L)> = crate::places::sorted_by_letter(&places.drives)
+            crate::places::sorted_by_letter(&places.drives)
                 .into_iter()
                 .map(|d| (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d)))
-                .collect();
-            let mut folders: Vec<(String, std::path::PathBuf, L)> = places
-                .user_folders
-                .iter()
-                // (the name the sidebar shows for the same folder: `pin_title` is what translates it, so the tile and the row
-                // never disagree - the Arabic page had Turkish names under the tiles)
-                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known)))
-                .collect();
-            // the folders pinned to the sidebar stand with them, under their own names
-            for pin in &places.pinned {
-                if !folders.iter().any(|(_, path, _)| *path == pin.path) {
-                    folders.push((crate::places::pin_title(pin, &s.pinned_names), pin.path.clone(), L::Folder));
-                }
-            }
-            let (cleared, removed, hidden) = (s.recent_cleared_ms, s.recent_removed.clone(), s.recent_hidden.clone());
-            let mut recent: Vec<(String, std::path::PathBuf, L)> = crate::places::recent_without_pub(
-                places.recent.iter().filter(|r| !r.is_dir && r.used_ms > cleared).cloned().collect(),
-                &removed,
-            )
-            .into_iter()
-            .filter(|r| !hidden.iter().any(|h| h.hides(&r.target.to_string_lossy(), r.used_ms)))
-            .map(|r| (r.name.clone(), r.target.clone(), L::File))
-            .collect();
-            recent.truncate(12);
-            (drives, folders, recent)
+                .collect()
         };
-        let mut page = v_flex()
+        v_flex()
             .id("this-pc")
             .size_full()
             .overflow_y_scroll()
             .p_6()
             .gap_3()
-            .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")));
-        page = page.child(self.pc_tiles(p, &drives, DRIVE_TILE, cx));
-        page = page.child(self.pc_tiles(p, &folders, FOLDER_TILE, cx));
-        if !recent.is_empty() {
-            page = page.child(self.pc_tiles(p, &recent, FOLDER_TILE, cx));
-        }
-        page.into_any_element()
+            .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")))
+            .child(self.pc_tiles(p, &drives, DRIVE_TILE, cx))
+            .into_any_element()
     }
 
     /// A row of tiles for the Home page: the same 112 px tile and 64 px symbol the Quick access page uses, so the two pages read
@@ -13456,7 +13426,7 @@ impl FolderView {
     /// the one Mohamed picked on 2026-12-28. The cards that counted a folder's items and the compact rows are gone - the cards read
     /// every pinned folder's directory on every paint, and the rows cut the names too short to read.
     fn render_quick_access(&mut self, p: &Palette, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let (pins, recent) = {
+        let (own, pins, recent) = {
             let places = self.places.read(cx);
             let s = cx.global::<crate::settings::Settings>();
             let (cleared, removed, hidden) = (s.recent_cleared_ms, s.recent_removed.clone(), s.recent_hidden.clone());
@@ -13472,7 +13442,14 @@ impl FolderView {
             let labels = crate::places::pin_labels(&named);
             let pins: Vec<(String, std::path::PathBuf, L)> =
                 places.pinned.iter().zip(labels).map(|(f, name)| (name, f.path.clone(), f.icon)).collect();
-            (pins, recent)
+            // the folders that used to stand on Home (Mohamed, 2026-12-31: the drives alone stay there), in the sidebar's own
+            // names and pictures
+            let own: Vec<(String, std::path::PathBuf, L)> = places
+                .user_folders
+                .iter()
+                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known)))
+                .collect();
+            (own, pins, recent)
         };
         let heading = |text: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text);
         let mut page = v_flex()
@@ -13482,7 +13459,8 @@ impl FolderView {
             .p_6()
             .gap_3()
             .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Hızlı Erişim")))
-            .child(heading(t!("Klasörler")));
+            .child(heading(t!("Klasörler")))
+            .child(self.pc_tiles(p, &own, 112.0, cx));
         if pins.is_empty() {
             page = page.child(div().text_sm().text_color(p.text_secondary).child(t!("Henüz sabitlenmiş klasör yok: bir klasöre sağ tıklayıp Kenar çubuğuna sabitle'yi seçin.")));
         }
