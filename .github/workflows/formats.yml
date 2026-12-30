@@ -230,6 +230,71 @@ jobs:
           $rows | Export-Csv -NoTypeInformation -Encoding utf8 "formats.csv"
           $rows | Format-Table file, ext, alive, shot
 
+      - name: The side pane, file by file
+        shell: pwsh
+        run: |
+          # The pane is the side of the main window: the folder is opened once, then the selection walks down the list with the
+          # arrow key, and the window is photographed after each step, so every type's pane preview is a picture of its own.
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          public class PW {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            public delegate bool EnumProc(IntPtr h, IntPtr p);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr p);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
+            public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
+            public static List<IntPtr> Of(uint pid) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); if (q == pid && IsWindowVisible(h) && Title(h).Length > 0) found.Add(h); return true; }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object PW+RECT
+            [PW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc(); [PW]::PrintWindow($hwnd, $dc, 2) | Out-Null; $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          Start-Process -FilePath (Resolve-Path "app\current\Freezer.exe").Path -ArgumentList "C:\formats" | Out-Null
+          Start-Sleep -Seconds 40
+          $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $proc) { Write-Host "no window"; exit 0 }
+          $win = @([PW]::Of($proc.Id)) | Select-Object -First 1
+          if (-not $win) { Write-Host "no window handle"; exit 0 }
+          [PW]::SetForegroundWindow($win) | Out-Null
+          Start-Sleep -Seconds 2
+          $i = 0
+          foreach ($f in Get-ChildItem "C:\formats" | Sort-Object Name) {
+            $i++
+            $n = "{0:d2}-pane-{1}" -f $i, ($f.Name -replace "[^A-Za-z0-9._-]", "_")
+            Shot $win $n
+            # (down the list: the next file, and the pane follows the selection)
+            [PW]::keybd_event(0x28, 0, 0, [IntPtr]::Zero)
+            [PW]::keybd_event(0x28, 0, 2, [IntPtr]::Zero)
+            Start-Sleep -Seconds 3
+          }
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
       - name: The icons, in one picture
         shell: pwsh
         run: |

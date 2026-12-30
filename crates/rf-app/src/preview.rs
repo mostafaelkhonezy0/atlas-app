@@ -322,6 +322,36 @@ fn is_text_like(e: &Entry) -> bool {
     matches!(icons::category(e), Category::Code | Category::Text) || is_table(e) || crate::look::viewers::text::EXTENSIONS.contains(&&*e.ext)
 }
 
+/// Word, Excel, PowerPoint, OpenDocument, RTF and HTML: the text the Look window shows for them, in the pane too (the user,
+/// 2026-12-30: "add an expanded preview for more files, Word and Excel and so on"). The file itself is read by `rf_win::docs`.
+fn may_be_document(e: &Entry) -> bool {
+    !e.is_dir()
+        && matches!(
+            e.ext.to_string().to_ascii_lowercase().as_str(),
+            "docx" | "docm" | "dotx" | "dotm" | "xlsx" | "xlsm" | "xltx" | "xltm" | "pptx" | "pptm" | "ppsx" | "ppsm" | "potx"
+                | "potm" | "odt" | "ods" | "odp" | "ott" | "ots" | "otp" | "rtf" | "epub" | "udf"
+        )
+}
+
+#[cfg(test)]
+mod document_preview_tests {
+    use super::may_be_document;
+
+    fn entry(name: &str) -> rf_core::Entry {
+        rf_core::Entry::new(name, rf_core::EntryKind::File, 10, 0, 0, 0)
+    }
+
+    #[test]
+    fn the_office_types_and_the_text_documents_go_to_the_document_preview() {
+        for name in ["a.docx", "b.xlsx", "c.pptx", "d.odt", "e.ods", "f.odp", "g.rtf", "h.epub", "i.DOCX"] {
+            assert!(may_be_document(&entry(name)), "{name}");
+        }
+        for name in ["a.txt", "b.pdf", "c.png", "d.html", "e.zip", "f.md"] {
+            assert!(!may_be_document(&entry(name)), "{name}");
+        }
+    }
+}
+
 /// Separated values, shown as a table (the user, 2026-12-10: "our preview pane doesn't support CSV": it showed the raw lines).
 fn is_table(e: &Entry) -> bool {
     matches!(&*e.ext, "csv" | "tsv" | "tab" | "psv")
@@ -1645,16 +1675,52 @@ impl Preview {
                         cx.notify();
                     });
                 }));
+            } else if may_be_document(e) && e.size > 0 && !in_archive {
+                let path = path.clone();
+                let p2 = path.clone();
+                let ext = e.ext.to_string().to_ascii_lowercase();
+                let read = cx.background_spawn(async move {
+                    // (the first bytes say whether the zip really is a document)
+                    let mut head = [0u8; 8];
+                    let read_head = std::fs::File::open(&p2).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok();
+                    let Some(kind) = read_head.then(|| rf_win::docs::kind_of(&ext, &head)).flatten() else { return None };
+                    match rf_win::docs::read(&p2, kind, &|s| crate::i18n::t(s).to_string()) {
+                        Ok(rf_win::docs::Doc::Markdown(md)) => Some(md),
+                        Ok(rf_win::docs::Doc::Html(html)) => Some(crate::look::viewers::markdown::html_page_as_text(&html)),
+                        Err(e) => {
+                            log::warn!("preview: {} could not be read: {e:#}", p2.display());
+                            None
+                        }
+                    }
+                });
+                self._task = Some(cx.spawn(async move |this, cx| {
+                    let doc = read.await;
+                    let _ = this.update(cx, |v, cx| {
+                        v.text = Some((
+                            path.clone(),
+                            match doc {
+                                // a type we cannot read says so instead of standing empty
+                                Some(md) => PreviewText::Markdown(crate::look::viewers::markdown::parse(&md)),
+                                None => PreviewText::Plain(t!("Bu dosya önizlenemiyor.").into()),
+                            },
+                        ));
+                        v.spans = None;
+                        cx.notify();
+                    });
+                }));
             } else if !e.is_dir() && is_text_like(e) && e.size > 0 && !e.is_cloud_placeholder() && (!in_archive || e.size <= crate::archive_view::PREVIEW_EXTRACT_MAX) {
                 let path = path.clone();
                 let p2 = path.clone();
                 let md = is_markdown(e);
+                // (JSON on one long line is unreadable as it is: it is shown with its own indentation)
+                let json = e.ext.eq_ignore_ascii_case("json");
                 let read = cx.background_spawn(async move {
                     // inside an archive: the extracted copy (small members only)
                     let real = if p2.exists() { Some(p2.clone()) } else { crate::archive_view::real_copy(&p2) };
                     // (Markdown without HTML blocks: they close the app, see `html_blocks_as_text`; GitHub's alerts as titled quotes,
                     // as DirectLook shows them, Discord 2026-12-09)
                     real.and_then(|r| read_text_head(&r)).map(|t| {
+                        let t = if json { pretty_json(&t).unwrap_or(t) } else { t };
                         if md {
                             (PreviewText::Markdown(crate::look::viewers::markdown::parse(&t)), None)
                         } else {
@@ -1769,6 +1835,12 @@ pub(crate) fn item_property_rows(
 /// The text of the pane with its code colours, from the same highlighter the Space preview uses (issue 3679: the pane showed
 /// a code file as plain text while the Space preview coloured it). Plain text and text with right to left letters keep the
 /// plain drawing: its right to left rows are laid out by rf-ui, which knows nothing of the colours.
+/// JSON with its own indentation, when it is JSON at all (a broken one is shown as it is).
+fn pretty_json(text: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    serde_json::to_string_pretty(&v).ok()
+}
+
 fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spans>, window: &Window, cx: &App) -> AnyElement {
     let Some(spans) = spans.filter(|s| !s.is_empty()) else {
         return rf_ui::text::plain_text(text, window, cx);
@@ -1776,11 +1848,16 @@ fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spa
     if crate::rtl::has_rtl(text) {
         return rf_ui::text::plain_text(text, window, cx);
     }
+    // a number beside every line, as wide as the longest one needs (the user, 2026-12-30: "code with line numbers")
+    let lines: Vec<&str> = text.lines().collect();
+    let digits = lines.len().to_string().len().max(2);
+    let gutter = px(6.0 + digits as f32 * 7.6);
+    let dim = crate::theme::Palette::for_window(window).text_secondary;
     div()
         .w_full()
         .flex()
         .flex_col()
-        .children(text.lines().enumerate().map(|(i, line)| {
+        .children(lines.iter().enumerate().map(|(i, line)| {
             let raw = spans.get(i).cloned().unwrap_or_default();
             let (line, raw) = crate::look::viewers::text::expand_tabs(line, &raw);
             let highlights: Vec<(std::ops::Range<usize>, HighlightStyle)> = raw
@@ -1790,7 +1867,18 @@ fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spa
                 .collect();
             // (an empty line keeps its height)
             let shown = if line.is_empty() { " ".to_string() } else { line };
-            div().child(StyledText::new(shown).with_highlights(highlights)).into_any_element()
+            h_flex()
+                .items_start()
+                .child(
+                    div()
+                        .flex_shrink_0()
+                        .w(gutter)
+                        .pr(px(6.))
+                        .text_color(dim)
+                        .child(format!("{:>width$}", i + 1, width = digits)),
+                )
+                .child(div().flex_1().child(StyledText::new(shown).with_highlights(highlights)))
+                .into_any_element()
         }))
         .into_any_element()
 }
