@@ -43,6 +43,8 @@ export class Folder {
         size: f.size,
         written: f.written,
         device: f.device,
+        // the file's path inside the folder, sealed by the client: this code keeps it and cannot read it
+        path: f.path || '',
       }));
       return Response.json({ entries });
     }
@@ -62,10 +64,12 @@ export class Folder {
       const version = prev ? prev.version + 1 : 1;
       const device = request.headers.get('x-device') || '';
       const written = Number(request.headers.get('x-written') || Date.now());
+      // the sealed path, hex: kept as it came, so the other devices know where the file belongs
+      const path = request.headers.get('x-path') || (prev && prev.path) || '';
       await this.state.storage.put('blob:' + id, body);
-      files[id] = { version, size: body.length, written, device };
+      files[id] = { version, size: body.length, written, device, path };
       await this.state.storage.put('files', files);
-      return Response.json({ id, version, size: body.length, written, device });
+      return Response.json({ id, version, size: body.length, written, device, path });
     }
 
     if (verb === 'blob' && request.method === 'DELETE') {
