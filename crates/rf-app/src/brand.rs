@@ -7,6 +7,10 @@ use std::sync::Arc;
 
 use gpui::RenderImage;
 
+/// The program's name, in every place a person reads it: the window, the About page, the notices and the installer. One
+/// constant, so a name is changed once and nowhere is left behind (Mohamed, 2026-12-30: Atlas became Freezer).
+pub const NAME: &str = "Freezer";
+
 /// The wordmark's SVG: the mark's own dark tile (`#16161a`), the white "A" and the ember bar (`#f97316`) that cuts it.
 pub const WORDMARK: &str = include_str!("../assets/atlas-wordmark.svg");
 

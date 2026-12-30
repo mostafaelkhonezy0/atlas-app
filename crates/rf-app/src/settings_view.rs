@@ -9145,29 +9145,6 @@ fn query_value(v: &str) -> String {
 #[allow(dead_code)]
 const RELEASES_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/releases";
 
-/// The About page's top: the logo beside the name (the brand wordmark, as on atlas.com and the speed test card), drawn once per
-/// theme at twice its size so it stays sharp up to 200 % scaling.
-fn about_wordmark(p: &Palette) -> AnyElement {
-    use std::sync::{Arc, Mutex};
-    static DRAWN: Mutex<[Option<Arc<gpui::RenderImage>>; 2]> = Mutex::new([None, None]);
-    const HEIGHT: f32 = 44.0;
-    let ink = if p.dark { crate::brand::WORDMARK_INK } else { "#1b1a1f" };
-    let image = {
-        let mut drawn = DRAWN.lock().unwrap_or_else(|e| e.into_inner());
-        let slot = &mut drawn[p.dark as usize];
-        if slot.is_none() {
-            *slot = crate::brand::wordmark_image((HEIGHT * 2.0) as u32, ink);
-        }
-        slot.clone()
-    };
-    let Some(image) = image else { return div().into_any_element() };
-    div()
-        .px_1()
-        .pt_2()
-        .pb_3()
-        .child(gpui::img(image).h(px(HEIGHT)).w(px(HEIGHT * crate::brand::wordmark_aspect())))
-        .into_any_element()
-}
 
 /// The app's own icon above the wordmark (Mohamed's mark, 2026-12-29): the folder with the snowflake, without its dark tile, so it
 /// does not stand as a square inside the page.
@@ -9183,8 +9160,21 @@ fn about_icon(p: &Palette) -> AnyElement {
         drawn.clone()
     };
     let Some(image) = image else { return div().into_any_element() };
-    let _ = p;
-    div().px_1().pt_2().child(gpui::img(image).h(px(HEIGHT)).w(px(HEIGHT))).into_any_element()
+    // (the name beside the mark, as words: a drawing of a name has to be drawn again every time the name changes)
+    h_flex()
+        .px_1()
+        .pt_2()
+        .pb_1()
+        .gap_3()
+        .items_center()
+        .child(gpui::img(image).h(px(HEIGHT)).w(px(HEIGHT)))
+        .child(
+            v_flex()
+                .gap_0()
+                .child(div().text_size(px(34.)).font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(crate::brand::NAME))
+                .child(div().text_sm().text_color(p.text_secondary).child(t!("Dosya yöneticisi"))),
+        )
+        .into_any_element()
 }
 
 fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
@@ -9194,7 +9184,6 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     let s = cx.global::<Settings>().clone();
     let mut v = vec![
         about_icon(p),
-        about_wordmark(p),
         card(
             p,
             L::FolderOpen,
