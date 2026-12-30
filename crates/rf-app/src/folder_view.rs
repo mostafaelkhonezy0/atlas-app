@@ -13362,6 +13362,9 @@ impl FolderView {
     /// Home: This PC - the user's own folders and the drives, the way Explorer's "This PC" shows them. The files opened last and the
     /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
+        // A drive's tile is wider than a folder's: "Temporary Storage (D:)" was cut to "Temporary S..." at 112 px.
+        const DRIVE_TILE: f32 = 140.0;
+        const FOLDER_TILE: f32 = 112.0;
         let (drives, folders, recent) = {
             let places = self.places.read(cx);
             let s = cx.global::<crate::settings::Settings>();
@@ -13404,17 +13407,17 @@ impl FolderView {
             .p_6()
             .gap_3()
             .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")));
-        page = page.child(self.pc_tiles(p, &drives, cx));
-        page = page.child(self.pc_tiles(p, &folders, cx));
+        page = page.child(self.pc_tiles(p, &drives, DRIVE_TILE, cx));
+        page = page.child(self.pc_tiles(p, &folders, FOLDER_TILE, cx));
         if !recent.is_empty() {
-            page = page.child(self.pc_tiles(p, &recent, cx));
+            page = page.child(self.pc_tiles(p, &recent, FOLDER_TILE, cx));
         }
         page.into_any_element()
     }
 
     /// A row of tiles for the Home page: the same 112 px tile and 64 px symbol the Quick access page uses, so the two pages read
     /// as one program.
-    fn pc_tiles(&mut self, p: &Palette, items: &[(String, std::path::PathBuf, L)], cx: &mut Context<Self>) -> AnyElement {
+    fn pc_tiles(&mut self, p: &Palette, items: &[(String, std::path::PathBuf, L)], tile: f32, cx: &mut Context<Self>) -> AnyElement {
         let mut row = h_flex().flex_wrap().gap_4();
         for (i, (name, path, icon)) in items.iter().enumerate() {
             let target = path.clone();
@@ -13424,7 +13427,7 @@ impl FolderView {
             row = row.child(
                 v_flex()
                     .id(("pc-tile", i))
-                    .w(px(112.))
+                    .w(px(tile))
                     .p_2()
                     .gap_1()
                     .items_center()
