@@ -573,7 +573,12 @@ jobs:
             }
             if ($w.Count -eq 0) { Write-Host "${n}: no window"; continue }
             [SW]::SetForegroundWindow($w[0]) | Out-Null
-            Start-Sleep -Milliseconds 1200
+            # (the Dock's Start menu was left open by the step before and stood over every page of the sweep: Escape first,
+            # twice, since the menu is a window of its own and the first may only reach the window behind it)
+            try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
+            Start-Sleep -Milliseconds 400
+            try { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") } catch { }
+            Start-Sleep -Milliseconds 800
             ShotScreen $n $w[0]
           }
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
