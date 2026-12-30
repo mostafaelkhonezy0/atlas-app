@@ -4,12 +4,14 @@
 //! server. Both live here, because both are the app's business: the folder is the person's own path, and the network is the one
 //! `ureq` the program already ships for its add-ons and its update check. Nothing in this file is Windows-only or Linux-only.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow};
 use rf_sync::cloudflare::{Cloudflare, Http};
 use rf_sync::engine;
 use rf_sync::ids::{FolderKey, OpaqueId};
+use rf_sync::index::Agreed;
 use rf_sync::plan::Plan;
 use rf_sync::tree::{self, Found};
 use rf_sync::transport::Transport;
@@ -51,12 +53,19 @@ impl rf_sync::engine::Files for Folder {
         Ok(std::fs::read(path)?)
     }
 
-    fn write(&self, id: &OpaqueId, bytes: &[u8]) -> Result<()> {
-        let path = self.at(id).ok_or_else(|| anyhow!("no such file in the shared folder"))?;
-        if let Some(parent) = path.parent() {
+    fn rel_of(&self, id: &OpaqueId) -> Option<String> {
+        tree::path_of(&self.files, &self.key, id).map(|p| p.to_string_lossy().replace('\\', "/"))
+    }
+
+    fn write_at(&self, rel: &str, bytes: &[u8]) -> Result<()> {
+        // (the path comes from another device: it is sealed, so only a device with the key could have made it, but a path is still
+        // checked before it is followed - nothing outside the shared folder is ever written)
+        let path = inside(rel).ok_or_else(|| anyhow!("the path another device sent was not usable"))?;
+        let full = self.root.join(path);
+        if let Some(parent) = full.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        Ok(std::fs::write(path, bytes)?)
+        Ok(std::fs::write(full, bytes)?)
     }
 
     fn remove(&self, id: &OpaqueId) -> Result<()> {
@@ -71,6 +80,64 @@ impl rf_sync::engine::Files for Folder {
             m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64)
         })
     }
+}
+
+/// A path inside the folder, from the slash-separated spelling the ids are made from. `None` for anything that would leave the
+/// folder or is not a plain name: a device with the key is trusted, but a bug is not worth a write outside the folder.
+fn inside(rel: &str) -> Option<PathBuf> {
+    let mut out = PathBuf::new();
+    for part in rel.split('/') {
+        if part.is_empty() || part == "." || part == ".." || part.contains(':') || part.contains('\\') {
+            return None;
+        }
+        out.push(part);
+    }
+    (!out.as_os_str().is_empty()).then_some(out)
+}
+
+/// Where the program keeps what a share needs between runs: the folder's agreement with the server, and this device's own name.
+fn state_dir() -> PathBuf {
+    match std::env::var_os("RUSTYFILES_CONFIG_DIR").map(PathBuf::from).or_else(rf_win::portable::data_dir) {
+        Some(cfg) => cfg.join("sync"),
+        None => std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join("atlas").join("sync"),
+    }
+}
+
+/// The versions this device last agreed on with the server, by file id: without it every run would send every file again, and a
+/// deletion here could not be told from a file that is new there.
+fn load_agreement(folder_id: &OpaqueId) -> BTreeMap<OpaqueId, Agreed> {
+    let path = state_dir().join(format!("{}.json", folder_id.as_str()));
+    let Ok(bytes) = std::fs::read(path) else { return BTreeMap::new() };
+    let Ok(map) = serde_json::from_slice::<BTreeMap<String, Agreed>>(&bytes) else { return BTreeMap::new() };
+    map.into_iter().map(|(id, agreed)| (OpaqueId::from_str(&id), agreed)).collect()
+}
+
+fn save_agreement(folder_id: &OpaqueId, agreed: &BTreeMap<OpaqueId, Agreed>) {
+    let dir = state_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let map: BTreeMap<&str, Agreed> = agreed.iter().map(|(id, a)| (id.as_str(), *a)).collect();
+    if let Ok(json) = serde_json::to_vec(&map) {
+        let _ = std::fs::write(dir.join(format!("{}.json", folder_id.as_str())), json);
+    }
+}
+
+/// This device's own name, made once: it is how a device recognises the versions it wrote itself.
+fn device_id() -> String {
+    let path = state_dir().join("device");
+    if let Ok(text) = std::fs::read_to_string(&path) {
+        let name = text.trim().to_string();
+        if !name.is_empty() {
+            return name;
+        }
+    }
+    let mut bytes = [0u8; 8];
+    let made = match getrandom::fill(&mut bytes) {
+        Ok(()) => bytes.iter().map(|b| format!("{b:02x}")).collect::<String>(),
+        Err(_) => "device".to_string(),
+    };
+    let _ = std::fs::create_dir_all(state_dir());
+    let _ = std::fs::write(&path, &made);
+    made
 }
 
 /// The network, through the one `ureq` the program ships.
@@ -133,13 +200,30 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
     let server = if settings.share_server.trim().is_empty() { DEFAULT_SERVER.to_string() } else { settings.share_server.clone() };
     let transport = Cloudflare { base: server, http: &net };
     let folder_id = key.folder_id();
+    let agreed = load_agreement(&folder_id);
     let remote = transport.index(&folder_id)?;
-    let agreed: std::collections::BTreeMap<OpaqueId, u64> = std::collections::BTreeMap::new();
     let locals = tree::locals(&key, &folder.files, &agreed);
+    // (what this device had at the last agreement and no longer has: its own deletions, which the server follows)
+    let gone: BTreeMap<OpaqueId, Agreed> =
+        agreed.iter().filter(|(id, _)| !locals.contains_key(*id)).map(|(id, a)| (id.clone(), *a)).collect();
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
-    let device = crate::installer::version();
-    let plan = Plan::make(&locals, &remote, now, &device);
-    engine::run(&plan, &key, &folder_id, &folder, &transport, &device, now)
+    let device = device_id();
+    let plan = Plan::make(&locals, &remote, &gone, now, &device);
+    let out = engine::run(&plan, &key, &folder_id, &folder, &transport, &device, now)?;
+    // what both sides agree on now: every file this device has, at the version the server holds after the run
+    if let Ok(remote) = transport.index(&folder_id) {
+        let mut now_agreed = BTreeMap::new();
+        if let Ok(files) = tree::list(root) {
+            for f in &files {
+                let id = f.id(&key);
+                if let Some(entry) = remote.get(&id) {
+                    now_agreed.insert(id, Agreed { version: entry.version, size: f.size, written: f.written });
+                }
+            }
+        }
+        save_agreement(&folder_id, &now_agreed);
+    }
+    Ok(out)
 }
 
 /// Makes a key for a folder that is being shared for the first time, and answers its share code.
