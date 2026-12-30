@@ -1,0 +1,12 @@
+# The shared folder's server. Free plan, no R2: each folder is one Durable Object with its own key-value storage.
+name = "freezer-share"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "FOLDERS"
+class_name = "Folder"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Folder"]
