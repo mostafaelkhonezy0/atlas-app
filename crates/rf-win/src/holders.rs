@@ -49,7 +49,7 @@ struct Entry {
 }
 
 /// The programs that are atlas' own (their image names, lower case).
-const OURS: [&str; 4] = ["atlas.exe", "directlook.exe", "atlas-shellguard.exe", "hyperdownload.exe"];
+const OURS: [&str; 6] = ["Freezer.exe", "Freezer-shellguard.exe", "atlas.exe", "directlook.exe", "atlas-shellguard.exe", "hyperdownload.exe"];
 
 /// Access masks seen only on pipes and on handles that give nothing (duplicating some of them can wait on the other end).
 fn skipped(access: u32) -> bool {

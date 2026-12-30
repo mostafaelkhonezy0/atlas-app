@@ -26,7 +26,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
-          Expand-Archive dist/Atlas-win-Portable.zip -DestinationPath app -Force
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
           Get-ChildItem app | Select-Object Name, Length | Format-Table
 
       - name: Make demo files and put them in Windows' recent items
@@ -144,7 +144,7 @@ jobs:
           }
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
-          $p = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "C:\demo" -PassThru
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo" -PassThru
           Start-Sleep -Seconds 30
           $p.Refresh()
           $h = $p.MainWindowHandle
@@ -160,7 +160,7 @@ jobs:
           # the Quick access page: one layout now (the A/B/C exploration is gone from the code, so one shot)
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
-          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
           $q.Refresh()
           $qh = $q.MainWindowHandle
@@ -176,7 +176,7 @@ jobs:
           # the same page in Arabic: the language is a setting in the config folder
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
           Set-Content "C:\rfcfg\settings.toml" 'language = "ar"'
-          $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+          $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
           $q.Refresh()
           $qh = $q.MainWindowHandle
@@ -233,7 +233,7 @@ jobs:
               Set-Content "C:\rfcfg\settings.toml" ("theme = `"" + $theme + "`"`nlanguage = `"" + $lang + "`"") -Encoding utf8
               Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               Start-Sleep -Seconds 2
-              $q = Start-Process -FilePath "app\current\atlas.exe" -ArgumentList "atlas:quick" -PassThru
+              $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
               Start-Sleep -Seconds 16
               $q.Refresh()
               $qh = $q.MainWindowHandle
@@ -316,7 +316,7 @@ jobs:
           Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`ndock_enabled = true") -Encoding utf8
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
-          $p = Start-Process -FilePath "app\current\atlas.exe" -PassThru
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -PassThru
           Start-Sleep -Seconds 22
           $p.Refresh()
           Write-Host "pid=$($p.Id) exited=$($p.HasExited)"
@@ -414,6 +414,134 @@ jobs:
           Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      - name: Every settings page
+        shell: pwsh
+        run: |
+          # Every page Settings has, opened by its own address (`--settings=<category>/<page>`) and photographed, so a page
+          # nobody has looked at cannot ship with its text wrong, a switch with no effect, or a Turkish line left in it.
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          public class SW {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            public delegate bool EnumProc(IntPtr h, IntPtr p);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr p);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+            public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
+            public static List<IntPtr> Titled(string title) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, p) => { if (IsWindowVisible(h) && Title(h) == title) found.Add(h); return true; }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object SW+RECT
+            [SW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { Write-Host "$name: no size"; return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [SW]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`ndock_enabled = true") -Encoding utf8
+          # the app has to be running: `--settings=` hands the page to it
+          if (-not (Get-Process Freezer -ErrorAction SilentlyContinue)) {
+            Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
+            Start-Sleep -Seconds 30
+          }
+          $pages = @(
+                        "overview",
+            "windows/explorer",
+            "windows/startup",
+            "windows/dialogs",
+            "appearance/theme",
+            "appearance/text",
+            "appearance/window",
+            "appearance/bars",
+            "appearance/sidebar",
+            "appearance/home",
+            "appearance/decorations",
+            "dock/dock",
+            "dock/look",
+            "dock/start",
+            "dock/apps",
+            "dock/tray",
+            "dock/alttab",
+            "dock/desktop",
+            "files/view",
+            "files/layout",
+            "files/behaviour",
+            "files/delete",
+            "files/copy",
+            "files/archives",
+            "files/sizes",
+            "files/tags",
+            "files/aliases",
+            "files/filetypes",
+            "tabs/opening",
+            "tabs/tabs",
+            "tabs/dualpane",
+            "contextmenu",
+            "preview/pane",
+            "preview/directlook",
+            "preview/content",
+            "search/hypersearch",
+            "search/files",
+            "input/shortcuts",
+            "input/global",
+            "input/mouse",
+            "input/hypermouse",
+            "addons/store",
+            "addons/hyperdownload",
+            "addons/hypertask",
+            "addons/inalterm",
+            "addons/hypersnip",
+            "addons/hyperdrive",
+            "addons/ferry",
+            "addons/organizer",
+            "system/language",
+            "system/updates",
+            "system/backup",
+            "system/performance",
+            "system/permissions",
+            "system/tools",
+            "system/diagnostics",
+            "system/privacy",
+            "about/about",
+            "about/help"
+          )
+          $i = 0
+          foreach ($page in $pages) {
+            $i++
+            $n = "{0:d2}-{1}" -f $i, ($page -replace "/", "-")
+            Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=$page"
+            Start-Sleep -Seconds 6
+            $w = @([SW]::Titled("Settings"))
+            if ($w.Count -eq 0) { Write-Host "$n: no Settings window"; continue }
+            Shot $w[0] $n
+            # (each page gets its own window: close it before the next, or they stack)
+            [SW]::PostMessage($w[0], 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+            Start-Sleep -Seconds 2
+          }
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
       - name: "The installed icon: the desktop shortcut and the apps list"
         shell: pwsh
         run: |
@@ -431,7 +559,7 @@ jobs:
             Write-Host "$name $($b.Width)x$($b.Height)"
           }
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          $msi = (Resolve-Path "dist\Atlas-win.msi").Path
+          $msi = (Resolve-Path "dist\Freezer-win.msi").Path
           Write-Host "installing $msi"
           Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
           Start-Sleep -Seconds 8
@@ -459,7 +587,7 @@ jobs:
           ShotScreen "70-desktop-installed"
           # the icon of the .msi and of Setup.exe themselves, as the shell draws them
           Add-Type -AssemblyName System.Drawing
-          foreach ($pair in @(@("dist\Atlas-win.msi","72-msi-icon"), @("dist\Atlas-win-Setup.exe","73-setup-icon"), @("app\current\atlas.exe","74-exe-icon"))) {
+          foreach ($pair in @(@("dist\Freezer-win.msi","72-msi-icon"), @("dist\Freezer-win-Setup.exe","73-setup-icon"), @("app\current\Freezer.exe","74-exe-icon"))) {
             $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $pair[0]).Path)
             if ($icon) {
               $bmp = $icon.ToBitmap()
@@ -486,5 +614,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-shots
-          path: shots/*.png
+          path: |
+            shots/*.png
           if-no-files-found: warn

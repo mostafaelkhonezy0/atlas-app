@@ -88,7 +88,7 @@ impl Refusal {
             Refusal::ProgramFiles => T!("Program Files klasörleri düzenlenemez"),
             Refusal::UserProfile => T!("Kullanıcı klasörünün kendisi düzenlenemez: İndirilenler gibi bir alt klasör seçin"),
             Refusal::AppData => T!("AppData klasörü düzenlenemez: uygulamaların ayarları orada durur"),
-            Refusal::AppOwn => T!("atlas'ın kendi ayar ve veri klasörü düzenlenemez"),
+            Refusal::AppOwn => T!("Freezer'ın kendi ayar ve veri klasörü düzenlenemez"),
         }
     }
 }

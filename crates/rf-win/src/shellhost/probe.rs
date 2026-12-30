@@ -14,7 +14,7 @@ use super::mode::{Owner, ShellMode};
 use crate::desktop::monitors::MonitorInfo;
 
 /// The watchdog program that the per-user Shell value will point at one day; the host looks for it next to its own exe.
-pub const GUARD_EXE: &str = "atlas-shellguard.exe";
+pub const GUARD_EXE: &str = "Freezer-shellguard.exe";
 
 const WINLOGON: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
 const CURRENT_VERSION: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
@@ -179,7 +179,7 @@ mod tests {
             Some(tray()),
             vec![monitor(true, Rect::new(0, 0, 2560, 1440)), monitor(false, Rect::new(2560, -618, 4000, 1942))],
             Some(Path::new(r"C:\Users\someone\app")),
-            &|p| guard && p.ends_with(GUARD_EXE),
+            &|p| guard && ["Freezer-shellguard.exe", "atlas-shellguard.exe"].into_iter().any(|g| p.ends_with(g)),
             inputs,
         )
     }

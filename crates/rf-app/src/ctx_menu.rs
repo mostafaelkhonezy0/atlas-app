@@ -991,7 +991,7 @@ impl FolderView {
             && crate::addons::installed(crate::hyperdownload::ID).is_some()
         {
             let file = items[0].clone();
-            v.push(Item::action(t!("Atlas Downloads ile indir"), icon(L::Download), move |_, cx| {
+            v.push(Item::action(t!("Freezer Downloads ile indir"), icon(L::Download), move |_, cx| {
                 let dir = file.parent().map(|d| d.to_path_buf()).unwrap_or_default();
                 crate::hyperdownload::download_torrent(file.clone(), dir, cx)
             }));
@@ -1117,7 +1117,7 @@ impl FolderView {
             // (never greyed out: with nothing picked the chat is opened on the folder itself, which is the commonest way to ask for
             // something - Mohamed, 2026-12-29: the row was only reachable with a selection)
             quick.push(
-                Quick::new(L::Sparkles, t!("Atlas'a sor…"), true, move |window, cx| {
+                Quick::new(L::Sparkles, t!("Freezer'a sor…"), true, move |window, cx| {
                     crate::chat_bar::open(chat_files.clone(), chat_dir.clone(), window, cx);
                 })
                 .keys("Ctrl+I"),
@@ -1129,7 +1129,7 @@ impl FolderView {
         let chat_files = items.to_vec();
         let chat_dir = target_dir.clone();
         v.push(
-            Item::action(t!("Atlas'a sor…"), icon(L::Sparkles), move |window, cx| {
+            Item::action(t!("Freezer'a sor…"), icon(L::Sparkles), move |window, cx| {
                 crate::chat_bar::open(chat_files.clone(), chat_dir.clone(), window, cx);
             })
             .hint(crate::keymap_editor::menu_keys("Ctrl+I", cx)),

@@ -75,7 +75,7 @@ impl Section {
             Section::Start => t!("Başlat ve arama"),
             Section::Apps => t!("Uygulamalar"),
             Section::AltTab => t!("Alt+Tab"),
-            Section::HyperTask => t!("Atlas Tasks"),
+            Section::HyperTask => t!("Freezer Tasks"),
             Section::Keys => t!("Windows kabuğuyken"),
             Section::Tray => t!("Tepsi, saat ve denetim merkezi"),
         }
@@ -486,7 +486,7 @@ fn look_rows() -> Vec<Entry> {
             dock,
             L::Palette,
             t!("Tek çubuk uygulamanın temasını izlesin"),
-            Some(t!("Tek çubuk tarzında çubuk, adaları ve Dock'un panelleri atlas'ın temasının renklerini alır: Açık, Koyu, OLED siyah, tema klasörü, vurgu rengi ve malzeme.")),
+            Some(t!("Tek çubuk tarzında çubuk, adaları ve Dock'un panelleri Freezer'ın temasının renklerini alır: Açık, Koyu, OLED siyah, tema klasörü, vurgu rengi ve malzeme.")),
             Control::Switch(|s| s.dock_bar_app_theme, |s, v| s.dock_bar_app_theme = v),
         ),
         e(
@@ -728,8 +728,8 @@ fn start_rows() -> Vec<Entry> {
             Start,
             dock,
             L::Search,
-            t!("atlas Başlat menüsünü kullan"),
-            Some(t!("Dock'taki logo ve arama alanı Windows'un Başlat menüsü yerine atlas'ın kendi panelini açar. Kapalıyken Windows'un Başlat menüsü ve hızlı arama açılır.")),
+            t!("Freezer Başlat menüsünü kullan"),
+            Some(t!("Dock'taki logo ve arama alanı Windows'un Başlat menüsü yerine Freezer'ın kendi panelini açar. Kapalıyken Windows'un Başlat menüsü ve hızlı arama açılır.")),
             Control::Switch(|s| s.dock_own_start, |s, v| s.dock_own_start = v),
         ),
         e(
@@ -801,8 +801,8 @@ fn start_rows() -> Vec<Entry> {
             Start,
             Needs::OwnStart,
             L::Command,
-            t!("Windows tuşu atlas Başlat'ını açsın"),
-            Some(t!("Windows tuşuna tek başına basınca Windows'unki yerine atlas'ın Başlat'ı açılır; atlas Windows kabuğuyken Win+E, Win+D ve Win+R de onundur. Kapalıyken tuş Windows'undur.")),
+            t!("Windows tuşu Freezer Başlat'ını açsın"),
+            Some(t!("Windows tuşuna tek başına basınca Windows'unki yerine Freezer'ın Başlat'ı açılır; Freezer Windows kabuğuyken Win+E, Win+D ve Win+R de onundur. Kapalıyken tuş Windows'undur.")),
             Control::Switch(|s| s.shell_win_key, |s, v| s.shell_win_key = v),
         ),
         e(
@@ -812,7 +812,7 @@ fn start_rows() -> Vec<Entry> {
             Needs::WinKey,
             L::Search,
             t!("Win+S ve Win+Q Dock'un aramasını açsın"),
-            Some(t!("Bu tuşlar Windows'un araması yerine, ona tıklamak gibi Dock'un aramasını açar. Windows tuşu atlas Başlat'ını açarken çalışır.")),
+            Some(t!("Bu tuşlar Windows'un araması yerine, ona tıklamak gibi Dock'un aramasını açar. Windows tuşu Freezer Başlat'ını açarken çalışır.")),
             Control::Switch(|s| s.dock_win_search, |s, v| s.dock_win_search = v),
         ),
         e(
@@ -975,7 +975,7 @@ fn apps_rows() -> Vec<Entry> {
             dock,
             L::Pin,
             t!("Simge sağ tık menüsü"),
-            Some(t!("Dock'taki bir uygulamanın simgesine sağ tıklayınca atlas'ın kendi menüsü açılır: uygulamanın adı, Dock'a sabitle / Dock'tan kaldır ve pencereleri kapat. Dock'un sabitleme listesi kendisinindir; Windows'un görev çubuğu sabitlerine yazılmaz.")),
+            Some(t!("Dock'taki bir uygulamanın simgesine sağ tıklayınca Freezer'ın kendi menüsü açılır: uygulamanın adı, Dock'a sabitle / Dock'tan kaldır ve pencereleri kapat. Dock'un sabitleme listesi kendisinindir; Windows'un görev çubuğu sabitlerine yazılmaz.")),
             Control::Switch(|s| s.dock_app_menu, |s, v| s.dock_app_menu = v),
         ),
         e(
@@ -1199,8 +1199,8 @@ fn tray_rows() -> Vec<Entry> {
             Tray,
             dock,
             L::Volume2,
-            t!("atlas denetim merkezini kullan"),
-            Some(t!("Dock'taki ağ ve ses simgeleri Windows'un hızlı ayarları yerine atlas'ın panelini açar: ses, ağ, Bluetooth, şimdi çalan, parlaklık. Kapalıyken Windows'un hızlı ayarları açılır.")),
+            t!("Freezer denetim merkezini kullan"),
+            Some(t!("Dock'taki ağ ve ses simgeleri Windows'un hızlı ayarları yerine Freezer'ın panelini açar: ses, ağ, Bluetooth, şimdi çalan, parlaklık. Kapalıyken Windows'un hızlı ayarları açılır.")),
             Control::Switch(|s| s.dock_own_control_centre, |s, v| s.dock_own_control_centre = v),
         ),
         e(
@@ -1230,7 +1230,7 @@ fn tray_rows() -> Vec<Entry> {
             dock,
             L::AppWindow,
             t!("Ses simgesi uygulama seslerini açsın"),
-            Some(t!("Dock'taki ses simgesine tıklayınca denetim merkezi uygulama sesleri açık gelir: her çıkış aygıtı kendi ses düzeyiyle, altında o aygıtta çalan uygulamalar simgeleri ve kendi düzeyleriyle. Simgenin üstünde fare tekerleği yine sistemin sesini değiştirir. Yalnızca atlas denetim merkezi kullanılırken.")),
+            Some(t!("Dock'taki ses simgesine tıklayınca denetim merkezi uygulama sesleri açık gelir: her çıkış aygıtı kendi ses düzeyiyle, altında o aygıtta çalan uygulamalar simgeleri ve kendi düzeyleriyle. Simgenin üstünde fare tekerleği yine sistemin sesini değiştirir. Yalnızca Freezer denetim merkezi kullanılırken.")),
             Control::Switch(|s| s.dock_volume_mixer, |s, v| s.dock_volume_mixer = v),
         ),
         e(
@@ -1250,7 +1250,7 @@ fn tray_rows() -> Vec<Entry> {
             dock,
             L::PanelRight,
             t!("Windows'un hızlı ayarları için düğme"),
-            Some(t!("atlas denetim merkezinin alt satırına Windows'un kendi hızlı ayarlarını açan bir düğme ekler. Win+A ve Dock'taki simgeler yine atlas'ın panelini açar.")),
+            Some(t!("Freezer denetim merkezinin alt satırına Windows'un kendi hızlı ayarlarını açan bir düğme ekler. Win+A ve Dock'taki simgeler yine Freezer'ın panelini açar.")),
             Control::Switch(|s| s.dock_cc_windows_button, |s, v| s.dock_cc_windows_button = v),
         ),
         // (a part of the one switch, a switch of its own since M28, design 6.1; issue 2761)
@@ -1260,8 +1260,8 @@ fn tray_rows() -> Vec<Entry> {
             Tray,
             dock,
             L::Volume2,
-            t!("Ses ve medya tuşları atlas'ın açılır penceresini göstersin"),
-            Some(t!("Kabuk modunda klavyenin ses ve medya tuşları atlas'ın açılır penceresiyle çalışır; onsuz bu tuşlar hiçbir şey yapmaz. Explorer'ın yanında bir şey değiştirmez.")),
+            t!("Ses ve medya tuşları Freezer'ın açılır penceresini göstersin"),
+            Some(t!("Kabuk modunda klavyenin ses ve medya tuşları Freezer'ın açılır penceresiyle çalışır; onsuz bu tuşlar hiçbir şey yapmaz. Explorer'ın yanında bir şey değiştirmez.")),
             Control::Switch(|s| s.shell_volume_keys, |s, v| s.shell_volume_keys = v),
         ),
         e(
@@ -1271,7 +1271,7 @@ fn tray_rows() -> Vec<Entry> {
             dock,
             L::VolumeOff,
             t!("Windows'un ses penceresi açılmasın"),
-            Some(t!("Explorer'ın yanında ses tuşlarını atlas alır ve sesi kendisi değiştirir; Windows'un ses göstergesi çıkmaz. HyperIsland açıksa ses düzeyini o gösterir. Yönetici olarak çalışan bir program öndeyken gösterge yine çıkar.")),
+            Some(t!("Explorer'ın yanında ses tuşlarını Freezer alır ve sesi kendisi değiştirir; Windows'un ses göstergesi çıkmaz. HyperIsland açıksa ses düzeyini o gösterir. Yönetici olarak çalışan bir program öndeyken gösterge yine çıkar.")),
             Control::Switch(|s| s.dock_hide_volume_popup, |s, v| s.dock_hide_volume_popup = v),
         ),
         e(
@@ -1280,8 +1280,8 @@ fn tray_rows() -> Vec<Entry> {
             Tray,
             dock,
             L::Calendar,
-            t!("atlas takvimini kullan"),
-            Some(t!("Dock'taki saate tıklayınca Windows'un takvimi yerine atlas'ın paneli açılır: ay, gün tablosu, saniyeli saat. Kapalıyken Windows'un bildirim merkezi ve takvimi açılır.")),
+            t!("Freezer takvimini kullan"),
+            Some(t!("Dock'taki saate tıklayınca Windows'un takvimi yerine Freezer'ın paneli açılır: ay, gün tablosu, saniyeli saat. Kapalıyken Windows'un bildirim merkezi ve takvimi açılır.")),
             Control::Switch(|s| s.dock_own_calendar, |s, v| s.dock_own_calendar = v),
         ),
         e(
@@ -1310,8 +1310,8 @@ fn tray_rows() -> Vec<Entry> {
             Tray,
             dock,
             L::Bell,
-            t!("atlas bildirim panelini kullan"),
-            Some(t!("Dock'taki zile tıklayınca Windows'un bildirim merkezi yerine atlas'ın paneli açılır: diğer uygulamaların bildirimleri uygulamaya göre gruplanır, zilde bildirim varken vurgu renginde bir rozet ve bildirim sayısı görünür. Kapalıyken Windows'un bildirim merkezi açılır.")),
+            t!("Freezer bildirim panelini kullan"),
+            Some(t!("Dock'taki zile tıklayınca Windows'un bildirim merkezi yerine Freezer'ın paneli açılır: diğer uygulamaların bildirimleri uygulamaya göre gruplanır, zilde bildirim varken vurgu renginde bir rozet ve bildirim sayısı görünür. Kapalıyken Windows'un bildirim merkezi açılır.")),
             Control::Switch(|s| s.dock_own_notifications, |s, v| s.dock_own_notifications = v),
         ),
         e(
@@ -1402,7 +1402,7 @@ fn alt_tab_rows() -> Vec<Entry> {
             AltTab,
             dock,
             L::ArrowLeftRight,
-            t!("Alt+Tab atlas'ın pencere değiştiricisini açsın"),
+            t!("Alt+Tab Freezer'ın pencere değiştiricisini açsın"),
             Some(t!("Kapalıyken Alt+Tab Windows'un kendi pencere değiştiricisini açar; Dock çalışmaya devam eder.")),
             Control::Switch(|s| s.shell_own_switcher, |s, v| s.shell_own_switcher = v),
         ),
@@ -1453,8 +1453,8 @@ fn hypertask_rows() -> Vec<Entry> {
             HyperTask,
             dock,
             L::Activity,
-            t!("Windows Görev Yöneticisi yerine Atlas Tasks'ı aç"),
-            Some(t!("Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi, Atlas Tasks kuruluysa onu açar (Ayarlar › Eklentiler). Kurulu değilse Windows'un Görev Yöneticisi eskisi gibi açılır.")),
+            t!("Windows Görev Yöneticisi yerine Freezer Tasks'ı aç"),
+            Some(t!("Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi, Freezer Tasks kuruluysa onu açar (Ayarlar › Eklentiler). Kurulu değilse Windows'un Görev Yöneticisi eskisi gibi açılır.")),
             Control::Switch(|s| s.dock_hypertask, |s, v| s.dock_hypertask = v),
         ),
     ]
@@ -1472,7 +1472,7 @@ fn keys_rows() -> Vec<Entry> {
             Needs::AsShell,
             L::Scissors,
             t!("Win+Shift+S diğer programlara kalsın"),
-            Some(t!("atlas Explorer'ın yerine çalışırken Win+Shift+S ekran alıntısını başlatmaz; tuşu kullandığınız ekran görüntüsü programı alır. Alıntı, denetim merkezindeki düğmesinden açılmaya devam eder.")),
+            Some(t!("Freezer Explorer'ın yerine çalışırken Win+Shift+S ekran alıntısını başlatmaz; tuşu kullandığınız ekran görüntüsü programı alır. Alıntı, denetim merkezindeki düğmesinden açılmaya devam eder.")),
             Control::Switch(|s| s.dock_leave_win_shift_s, |s, v| s.dock_leave_win_shift_s = v),
         ),
         e(
@@ -1482,7 +1482,7 @@ fn keys_rows() -> Vec<Entry> {
             Needs::AsShellNoHistory,
             L::ClipboardPaste,
             t!("Win+V diğer programlara kalsın"),
-            Some(t!("atlas Explorer'ın yerine çalışırken Win+V'yi kullandığınız pano programı alır. atlas'ın kendi pano geçmişi açıksa tuş onun olmaya devam eder.")),
+            Some(t!("Freezer Explorer'ın yerine çalışırken Win+V'yi kullandığınız pano programı alır. Freezer'ın kendi pano geçmişi açıksa tuş onun olmaya devam eder.")),
             Control::Switch(|s| s.dock_leave_win_v, |s, v| s.dock_leave_win_v = v),
         ),
     ]
@@ -1772,7 +1772,7 @@ fn row(p: &Palette, s: &Settings, e: &Entry, slider: Option<AnyElement>, shell_h
             d.child(note_line(p, parts::desktop_only_note(s).unwrap(), false))
         })
         .when(shell_holds_dock && e.field == "dock_enabled", |d| {
-            d.child(note_line(p, t!("atlas bu oturumda Windows kabuğu. Dock açık kalır, çünkü kapatılırsa görev çubuğu kalmaz. Explorer'a dönmek için kabuk modunu kapatıp yeniden oturum açın."), false))
+            d.child(note_line(p, t!("Freezer bu oturumda Windows kabuğu. Dock açık kalır, çünkü kapatılırsa görev çubuğu kalmaz. Explorer'a dönmek için kabuk modunu kapatıp yeniden oturum açın."), false))
         })
         // under the one switch: what the risky parts do and how they end, then a part that could not start (the others go on)
         // (the two long notes wait behind "How it works": always open, they made the first card three paragraphs long, the user,

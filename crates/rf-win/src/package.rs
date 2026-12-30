@@ -59,7 +59,7 @@ fn local_app_data() -> Option<std::path::PathBuf> {
 }
 
 /// The launcher's name, beside the app in the package (scripts/msix-pack.ps1) and in its copy outside it.
-pub const STORE_LAUNCHER: &str = "atlas-open.exe";
+pub const STORE_LAUNCHER: &str = "Freezer-open.exe";
 
 /// The Store edition's launcher (crates/rf-launcher, src/open.rs), copied out of the package into
 /// `%LOCALAPPDATA%\atlas\store` once per process and refreshed when the package brings a different one. WHY: an MSIX

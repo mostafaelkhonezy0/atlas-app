@@ -1,8 +1,8 @@
 //! The right island: a network and a volume symbol (they show the real state and open our own control centre, `control_centre.rs`;
-//! with "atlas denetim merkezini kullan" off they open Windows' quick settings as before), a thin separator, the time and the date in two
-//! lines (they open our own calendar panel, `cal_view.rs`; Windows' notification centre and calendar with "atlas takvimini kullan"
+//! with "Freezer denetim merkezini kullan" off they open Windows' quick settings as before), a thin separator, the time and the date in two
+//! lines (they open our own calendar panel, `cal_view.rs`; Windows' notification centre and calendar with "Freezer takvimini kullan"
 //! off) and a bell (our own notification panel, `notif_view.rs`, with a badge carrying the count of notifications while there are
-//! any; Windows' notification centre with "atlas bildirim panelini kullan" off). All of it is the user's
+//! any; Windows' notification centre with "Freezer bildirim panelini kullan" off). All of it is the user's
 //! own click on that element; nothing here ever presses a key by itself.
 //!
 //! THE SYMBOLS follow the system: the volume symbol is the level in steps, muted, or no sound device; the network symbol is Ethernet,
@@ -1205,17 +1205,17 @@ fn ime_button(icon: Option<std::sync::Arc<RenderImage>>, pal: Palette, k: f32) -
         .into_any_element()
 }
 
-/// Whether the symbols open our own control centre (the setting "atlas denetim merkezini kullan"; on by default).
+/// Whether the symbols open our own control centre (the setting "Freezer denetim merkezini kullan"; on by default).
 fn own_control_centre(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_control_centre)
 }
 
-/// Whether the clock opens our own calendar (the setting "atlas takvimini kullan"; on by default).
+/// Whether the clock opens our own calendar (the setting "Freezer takvimini kullan"; on by default).
 fn own_calendar(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_calendar)
 }
 
-/// Whether the bell opens our own notification panel (the setting "atlas bildirim panelini kullan"; on by default).
+/// Whether the bell opens our own notification panel (the setting "Freezer bildirim panelini kullan"; on by default).
 fn own_notifications(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_notifications)
 }

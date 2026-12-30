@@ -11230,10 +11230,10 @@ impl Workspace {
         use rf_core::hyperdrive::CloudPath;
         let label = match &accounts {
             Accounts::Hidden => return None,
-            Accounts::Loading => t!("Atlas Drive hesapları yükleniyor…"),
-            Accounts::Failed => t!("Atlas Drive hesapları okunamadı"),
-            Accounts::Ready(names) if names.is_empty() => t!("Atlas Drive hesabı yok"),
-            Accounts::Ready(_) => t!("Atlas Drive hesapları"),
+            Accounts::Loading => t!("Freezer Drive hesapları yükleniyor…"),
+            Accounts::Failed => t!("Freezer Drive hesapları okunamadı"),
+            Accounts::Ready(names) if names.is_empty() => t!("Freezer Drive hesabı yok"),
+            Accounts::Ready(_) => t!("Freezer Drive hesapları"),
         };
         let (rail, from_rail) = (self.sidebar_rail, self.in_rail_peek());
         let s = cx.global::<crate::settings::Settings>();
@@ -11250,8 +11250,8 @@ impl Workspace {
         let loading = matches!(accounts, Accounts::Loading);
         let tip = match &accounts {
             Accounts::Failed => format!("{label} · {}", t!("Yeniden dene")),
-            Accounts::Ready(names) if names.is_empty() => format!("{label} · {}", t!("Atlas Drive hesaplarını yenile")),
-            Accounts::Ready(_) => t!("Atlas Drive hesaplarını yenile").to_string(),
+            Accounts::Ready(names) if names.is_empty() => format!("{label} · {}", t!("Freezer Drive hesaplarını yenile")),
+            Accounts::Ready(_) => t!("Freezer Drive hesaplarını yenile").to_string(),
             _ => label.to_string(),
         };
         let mut list = v_flex().flex_shrink_0().child(
@@ -11267,7 +11267,7 @@ impl Workspace {
         let extra = crate::hyperdrive::mount::extra_rows(&accounts);
         let names: &[String] = match &accounts { Accounts::Ready(names) => names, _ => &[] };
         if matches!(accounts, Accounts::Ready(_)) {
-            let add = t!("Atlas Drive hesabı ekle");
+            let add = t!("Freezer Drive hesabı ekle");
             list = list.child(
                 row().when(from_rail, |d| d.pl(px(rail_peek_icon_pad(explorer, place_icon, crate::settings::text_rem()))))
                     .id("sb-hyperdrive-add").role(Role::Button).aria_label(add)
@@ -11284,7 +11284,7 @@ impl Workspace {
                 // An account removed during an upload still needs its unmount button.
                 let root = CloudPath::root(name).filter(|_| i < names.len());
                 let tip = if rf_core::hyperdrive::drive_letter(name) {
-                    t!("rclone tek harfli hesap adını sürücü harfi olarak okur. Bu hesabı Atlas Drive ile kullanmak için rclone'da yeniden adlandırın.").to_string()
+                    t!("rclone tek harfli hesap adını sürücü harfi olarak okur. Bu hesabı Freezer Drive ile kullanmak için rclone'da yeniden adlandırın.").to_string()
                 } else {
                     name.clone()
                 };
@@ -15069,7 +15069,7 @@ impl Render for Workspace {
                 .text_xs()
                 .text_color(p.text_secondary)
                 .child(Icon::new(L::Star).size(icon::XS).text_color(p.accent))
-                .child(div().flex_1().child(t!("atlas işinize yarıyor mu? GitHub'da bir yıldız, başkalarının da bulmasına yardım eder.")))
+                .child(div().flex_1().child(t!("Freezer işinize yarıyor mu? GitHub'da bir yıldız, başkalarının da bulmasına yardım eder.")))
                 .child(action("star-yes", t!("Yıldız ver"), true))
                 .child(action("star-no", t!("Bir daha gösterme"), false))
         });

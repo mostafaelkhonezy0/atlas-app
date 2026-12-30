@@ -632,7 +632,7 @@ pub fn download_source(source: Source, dir: PathBuf, cx: &mut gpui::App) {
             let card = card_of_thread;
             let rpc = match connect() {
                 Ok(r) => r,
-                Err(Unavailable::NotInstalled) => anyhow::bail!("{}", crate::t!("Atlas Downloads kurulu değil: Ayarlar › Eklentiler'den kurabilirsiniz")),
+                Err(Unavailable::NotInstalled) => anyhow::bail!("{}", crate::t!("Freezer Downloads kurulu değil: Ayarlar › Eklentiler'den kurabilirsiniz")),
                 Err(Unavailable::NoAnswer(e)) => anyhow::bail!("{e}"),
             };
             let options = json!({ "dir": dir.display().to_string() });

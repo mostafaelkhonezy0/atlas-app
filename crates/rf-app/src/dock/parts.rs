@@ -82,29 +82,29 @@ pub fn run_flags(s: &Settings) -> [bool; 6] {
 // ---------------------------------------------------------------- the texts of the one switch
 
 pub fn switch_title() -> &'static str {
-    t!("atlas Dock'unu kullan")
+    t!("Freezer Dock'unu kullan")
 }
 
 /// What the one switch does, one short line each (the Settings search reads it, so the old names are in it: masaüstü, görev çubuğu,
 /// tepsi, Windows tuşu, Alt+Tab).
 pub fn switch_description() -> &'static str {
-    t!("Başlat, arama ve denetim merkeziyle ekranın altında üç yüzen ada.\nKendi masaüstümüz (duvar kâğıdı ve simgeler), Explorer'ınkinin üstünde.\nProgramların tepsi simgeleri Dock'ta.\nDock çalıştığı sürece Windows görev çubuğu gizlenir; Dock durunca geri gelir.\nWindows tuşu ve Alt+Tab, Windows'unkini değil atlas'ınkini açar.")
+    t!("Başlat, arama ve denetim merkeziyle ekranın altında üç yüzen ada.\nKendi masaüstümüz (duvar kâğıdı ve simgeler), Explorer'ınkinin üstünde.\nProgramların tepsi simgeleri Dock'ta.\nDock çalıştığı sürece Windows görev çubuğu gizlenir; Dock durunca geri gelir.\nWindows tuşu ve Alt+Tab, Windows'unkini değil Freezer'ınkini açar.")
 }
 
 /// The warning about the keyboard hook, under the switch.
 pub fn keyboard_warning() -> &'static str {
-    t!("Windows tuşu ve Alt+Tab için klavye, sistem genelinde bir kancayla dinlenir; yalnızca Windows tuşuna tek başına basmaya (ve Windows tuşuyla E ya da D'ye) ve Alt+Tab'a (açıkken Sekme, oklar, Enter, Esc ve Alt'ı bırakmaya da) bakılır, başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez. Windows'un kendi Başlat menüsü ve öndeki programın menü çubuğu açılmasın diye tek bir görünmez, hiçbir şey yapmayan tuş gönderilir. Explorer kabuk değilken Win+E bir atlas penceresi açar, Win+D masaüstünü gösterir; Windows tuşlu diğer kısayollara dokunulmaz. atlas durursa ya da takılırsa Windows eski davranışına döner.")
+    t!("Windows tuşu ve Alt+Tab için klavye, sistem genelinde bir kancayla dinlenir; yalnızca Windows tuşuna tek başına basmaya (ve Windows tuşuyla E ya da D'ye) ve Alt+Tab'a (açıkken Sekme, oklar, Enter, Esc ve Alt'ı bırakmaya da) bakılır, başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez. Windows'un kendi Başlat menüsü ve öndeki programın menü çubuğu açılmasın diye tek bir görünmez, hiçbir şey yapmayan tuş gönderilir. Explorer kabuk değilken Win+E bir Freezer penceresi açar, Win+D masaüstünü gösterir; Windows tuşlu diğer kısayollara dokunulmaz. Freezer durursa ya da takılırsa Windows eski davranışına döner.")
 }
 
 /// The warning about the taskbar, under the switch.
 pub fn taskbar_warning() -> &'static str {
-    t!("Windows'un hiçbir görev çubuğu ayarı değiştirilmez. Görev çubuğu, Dock durunca geri gelir. Dock beklenmedik biçimde ölürse küçük bir yardımcı program (atlas-shellguard.exe) onu bir iki saniye içinde geri getirir; yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez.")
+    t!("Windows'un hiçbir görev çubuğu ayarı değiştirilmez. Görev çubuğu, Dock durunca geri gelir. Dock beklenmedik biçimde ölürse küçük bir yardımcı program (Freezer-shellguard.exe) onu bir iki saniye içinde geri getirir; yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez.")
 }
 
 /// The line under the Dock switch while desktop only is on: the switch reads on and nothing appears, so the page says why and
 /// where the switch that brings the Dock back is. None while desktop only is off.
 pub fn desktop_only_note(s: &Settings) -> Option<&'static str> {
-    s.desktop_only.then(|| t!("Yalnızca masaüstü açık: Dock, bu anahtar açık olsa bile çalışmaz. Dock'u geri getirmek için Masaüstü sayfasındaki \"Yalnızca atlas masaüstünü kullan\" anahtarını kapatın."))
+    s.desktop_only.then(|| t!("Yalnızca masaüstü açık: Dock, bu anahtar açık olsa bile çalışmaz. Dock'u geri getirmek için Masaüstü sayfasındaki \"Yalnızca Freezer masaüstünü kullan\" anahtarını kapatın."))
 }
 
 /// The line on the Masaüstü page: the desktop comes with the Dock, or on its own under desktop only.
@@ -118,7 +118,7 @@ pub fn desktop_comes_with_the_dock() -> &'static str {
 /// hide") is not one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Why {
-    /// `atlas-shellguard.exe` is not next to the program.
+    /// `Freezer-shellguard.exe` is not next to the program.
     GuardMissing,
     /// The guard did not confirm in time.
     GuardNotConfirmed,
@@ -151,9 +151,9 @@ impl Why {
     /// The one honest line for a part that could not start. It always says the rest keep running.
     pub fn line(self, part: Part) -> String {
         let what = match (self, part) {
-            (Why::GuardMissing, _) => t!("Görev çubuğu gizlenemedi: atlas-shellguard.exe program dosyasının yanında bulunamadı."),
-            (Why::GuardNotConfirmed, _) => t!("Görev çubuğu gizlenemedi: yardımcı program (atlas-shellguard.exe) çalıştığını bildirmedi."),
-            (Why::GuardLost, _) => t!("Görev çubuğu geri getirildi: yardımcı program (atlas-shellguard.exe) durdu."),
+            (Why::GuardMissing, _) => t!("Görev çubuğu gizlenemedi: Freezer-shellguard.exe program dosyasının yanında bulunamadı."),
+            (Why::GuardNotConfirmed, _) => t!("Görev çubuğu gizlenemedi: yardımcı program (Freezer-shellguard.exe) çalıştığını bildirmedi."),
+            (Why::GuardLost, _) => t!("Görev çubuğu geri getirildi: yardımcı program (Freezer-shellguard.exe) durdu."),
             (Why::RecordNotSaved, _) => t!("Görev çubuğu gizlenemedi: geri getirme kaydı yazılamadığı için hiçbir şey gizlenmez."),
             (Why::HookRefused, _) => t!("Windows tuşu ve Alt+Tab çalışmıyor: Windows klavye kancasını vermedi."),
             (Why::NotStarted, Part::Desktop) => t!("Masaüstü başlatılamadı."),
@@ -422,7 +422,7 @@ mod tests {
             assert!(keyboard_warning().contains("başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez"));
             assert!(keyboard_warning().contains("atlas durursa ya da takılırsa Windows eski davranışına döner"));
             assert!(taskbar_warning().contains("Dock durunca geri gelir"));
-            assert!(taskbar_warning().contains("atlas-shellguard.exe"));
+            assert!(taskbar_warning().contains("Freezer-shellguard.exe"));
             assert!(taskbar_warning().contains("yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez"));
         });
     }
@@ -453,7 +453,7 @@ mod tests {
     fn a_failure_line_names_the_fault_and_says_the_rest_keep_running() {
         while_turkish(|| {
             let line = Why::GuardMissing.line(Part::Taskbar);
-            assert!(line.contains("atlas-shellguard.exe") && line.ends_with("Diğer parçalar çalışmaya devam ediyor."), "{line}");
+            assert!(line.contains("Freezer-shellguard.exe") && line.ends_with("Diğer parçalar çalışmaya devam ediyor."), "{line}");
             assert!(Why::HookRefused.line(Part::WinKey).contains("klavye kancasını"));
             // the Windows key and Alt+Tab share one hook: one fault, said once
             let lines = failure_lines(&[(Part::WinKey, Why::HookRefused), (Part::Switcher, Why::HookRefused), (Part::Taskbar, Why::GuardMissing)]);

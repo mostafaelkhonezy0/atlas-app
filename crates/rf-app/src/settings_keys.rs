@@ -39,7 +39,7 @@ const ROWS: &[(&str, &[Key])] = &[
             },
         ],
     ),
-    ("atlas'ı yeniden başlatmak açık pencereyi öne getirsin", &[Key { action: "NewWindow", spelled: &["Ctrl+N", "Strg+N"] }]),
+    ("Freezer'ı yeniden başlatmak açık pencereyi öne getirsin", &[Key { action: "NewWindow", spelled: &["Ctrl+N", "Strg+N"] }]),
     ("Kayıtlı oturumlar bu pencerede açılsın", REOPEN_TAB),
     ("Kullanılmayan sekmeleri kapat", REOPEN_TAB),
 ];

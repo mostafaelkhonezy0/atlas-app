@@ -2012,7 +2012,7 @@ impl StartView {
             let sel = ix == self.sel_ix;
             let (title, detail, icon): (SharedString, String, AnyElement) = match entry {
                 Entry::StartMain => (
-                    t!("Dosyaları aramak için atlas'ı arka planda başlat").into(),
+                    t!("Dosyaları aramak için Freezer'ı arka planda başlat").into(),
                     t!("Dosya dizini ana uygulamada tutulur; 10 dakika aranmazsa kendiliğinden kapanır").to_string(),
                     Icon::new(L::HardDrive).size(icon::XL).text_color(secondary).into_any_element(),
                 ),

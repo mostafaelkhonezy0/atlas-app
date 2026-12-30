@@ -876,7 +876,7 @@ pub(super) fn press_start(mon: MonId, cx: &mut App) {
     }
 }
 
-/// Whether the logo and the search field open our own Start panel (the setting "atlas Başlat menüsünü kullan"; on by default).
+/// Whether the logo and the search field open our own Start panel (the setting "Freezer Başlat menüsünü kullan"; on by default).
 fn own_start(cx: &App) -> bool {
     cx.try_global::<crate::settings::Settings>().is_none_or(|s| s.dock_own_start)
 }

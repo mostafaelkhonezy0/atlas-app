@@ -401,7 +401,7 @@ impl StartView {
         };
         match entry {
             Entry::StartMain => (
-                t!("Dosyaları aramak için atlas'ı arka planda başlat").into(),
+                t!("Dosyaları aramak için Freezer'ı arka planda başlat").into(),
                 glyph(L::HardDrive),
                 Some(t!("Dosya dizini ana uygulamada tutulur; 10 dakika aranmazsa kendiliğinden kapanır").to_string()),
             ),

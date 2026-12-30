@@ -529,7 +529,7 @@ impl Render for DownloadsView {
         let (seeding, live): (Vec<Live>, Vec<Live>) = self.live.clone().unwrap_or_default().into_iter().partition(|d| d.seeding);
         list = list.child(section_title(t!("İndiriliyor"), Some(live.len().to_string()), None, &p));
         if live.is_empty() {
-            let line = if self.live.is_none() { t!("Atlas Downloads şu an çalışmıyor: bir indirme başlayınca kendiliğinden açılır.") } else { t!("Şu an inen bir şey yok. Bir bağlantıyı herhangi bir klasöre yapıştırın ya da buradan ekleyin.") };
+            let line = if self.live.is_none() { t!("Freezer Downloads şu an çalışmıyor: bir indirme başlayınca kendiliğinden açılır.") } else { t!("Şu an inen bir şey yok. Bir bağlantıyı herhangi bir klasöre yapıştırın ya da buradan ekleyin.") };
             list = list.child(div().px_2().py_3().text_sm().text_color(p.text_secondary).child(line));
         }
         for d in &live {

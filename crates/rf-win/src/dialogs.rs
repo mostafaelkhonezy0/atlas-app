@@ -75,11 +75,16 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const RUN_VALUE: &str = "atlas";
+const RUN_VALUE: &str = "Freezer";
+
+/// The Run value's name before the program was called Freezer (what Task Manager > Startup listed). Turning the switch on or off
+/// removes it too: one entry in that list, under the program's name.
+const RUN_VALUE_OLD: &str = "atlas";
 
 /// Whether the app starts with Windows (HKCU Run entry, no admin rights needed).
 pub fn starts_with_windows() -> bool {
-    starts_with_windows_as(RUN_VALUE)
+    // (an entry written before the rename starts the program just the same, and the switch says so)
+    starts_with_windows_as(RUN_VALUE) || starts_with_windows_as(RUN_VALUE_OLD)
 }
 
 /// [`starts_with_windows`] for another program of the bundle (Run value `name`).
@@ -185,6 +190,10 @@ pub fn set_sign_in_task(exe: &Path, on: bool) -> std::io::Result<()> {
 /// Run value `name` → `"exe" args…` (HKCU, no admin rights).
 pub fn set_start_with_windows_as(name: &str, exe: &Path, args: &[&str], on: bool) -> windows::core::Result<()> {
     let key = windows_registry::CURRENT_USER.create(RUN_KEY)?;
+    if name == RUN_VALUE {
+        // (an entry written before the rename would otherwise stay beside the new one)
+        let _ = key.remove_value(RUN_VALUE_OLD);
+    }
     if on {
         let mut cmd = format!("\"{}\"", exe.display());
         for a in args {

@@ -14,10 +14,14 @@ const DISPATCH_ARG: &str = "--directlook";
 
 fn main() -> ExitCode {
     let Ok(me) = std::env::current_exe() else { return ExitCode::FAILURE };
-    let app = me.with_file_name("atlas.exe");
-    if !app.exists() {
+    // (the program was atlas.exe until it was named Freezer: a folder from before the rename is still started)
+    let app = ["Freezer.exe", "atlas.exe"]
+        .into_iter()
+        .map(|n| me.with_file_name(n))
+        .find(|p| p.exists());
+    let Some(app) = app else {
         return ExitCode::FAILURE;
-    }
+    };
     match Command::new(&app).arg(DISPATCH_ARG).args(std::env::args_os().skip(1)).spawn() {
         Ok(child) => {
             // the preview may come to the front: whoever started this asked for it

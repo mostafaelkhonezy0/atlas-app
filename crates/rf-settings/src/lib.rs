@@ -3145,7 +3145,7 @@ impl Default for Settings {
             // the folder set Atlas ships, written into icon-themes/ on the first run (rf-app's icon_theme.rs); a pack the user
             // installs and picks still wins
             icon_theme: IconThemePref::Freedesktop,
-            icon_theme_pack: "Atlas".to_string(),
+            icon_theme_pack: "Freezer".to_string(),
             icon_pack_offered: true,
             animations: AnimPref::System,
             selection_fade_ms: default_selection_fade_ms(),
@@ -4100,7 +4100,7 @@ impl Settings {
             self.icon_pack_offered = true;
             if self.icon_theme == IconThemePref::Windows && self.icon_theme_pack.is_empty() {
                 self.icon_theme = IconThemePref::Freedesktop;
-                self.icon_theme_pack = "Atlas".to_string();
+                self.icon_theme_pack = "Freezer".to_string();
             }
         }
         // older files: "restore_session = false" means "start with a new tab"
@@ -4429,7 +4429,34 @@ pub fn flight_off_is_old_default(first_start_ms: i64) -> bool {
 /// What this process last knew the settings file to hold (see [`Settings::save`]); `None` before the first `load`.
 pub static BASELINE: crate::merge::BaselineCell = parking_lot::Mutex::new(None);
 
-/// Where data that can be rebuilt lives (remembered folder sizes): `%LOCALAPPDATA%\atlas`,
+/// The folder the program used before it was named Freezer: `%APPDATA%\atlas` and `%LOCALAPPDATA%\atlas`. The program was called
+/// Atlas until 2026-12-30, and a rename must not cost a person their settings: the old folder is moved to the new name once, and if
+/// the move is refused (a file another program holds) it is copied, so the next start reads everything as it was.
+fn taken_over(old: std::path::PathBuf, new: std::path::PathBuf) -> std::path::PathBuf {
+    if !new.exists() && old.exists() {
+        if std::fs::rename(&old, &new).is_err() && copy_tree(&old, &new).is_err() {
+            log::warn!("settings: could not move {} to {}; the old folder stays where it is", old.display(), new.display());
+        }
+    }
+    new
+}
+
+/// Copies a folder and everything in it (the fallback for [`taken_over`]).
+fn copy_tree(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Where data that can be rebuilt lives (remembered folder sizes): `%LOCALAPPDATA%\Freezer`,
 /// or `RUSTYFILES_CONFIG_DIR` when set, so test copies keep their data apart.
 pub fn local_data_dir() -> Option<std::path::PathBuf> {
     if let Some(d) = std::env::var_os("RUSTYFILES_CONFIG_DIR").filter(|d| !d.is_empty()) {
@@ -4439,10 +4466,11 @@ pub fn local_data_dir() -> Option<std::path::PathBuf> {
     if let Some(d) = rf_win::portable::data_dir() {
         return Some(d);
     }
-    dirs::data_local_dir().map(|d| d.join("atlas"))
+    dirs::data_local_dir().map(|d| taken_over(d.join("atlas"), d.join("Freezer")))
 }
 
-/// `%APPDATA%\atlas`, or `RUSTYFILES_CONFIG_DIR` when set (portable use, tests).
+/// `%APPDATA%\Freezer` (moved from `atlas` on the first start after the rename), or `RUSTYFILES_CONFIG_DIR` when set
+/// (portable use, tests).
 pub fn app_dir() -> Option<std::path::PathBuf> {
     if let Some(d) = std::env::var_os("RUSTYFILES_CONFIG_DIR").filter(|d| !d.is_empty()) {
         return Some(std::path::PathBuf::from(d));
@@ -4451,7 +4479,7 @@ pub fn app_dir() -> Option<std::path::PathBuf> {
     if let Some(d) = rf_win::portable::data_dir() {
         return Some(d);
     }
-    dirs::config_dir().map(|d| d.join("atlas"))
+    dirs::config_dir().map(|d| taken_over(d.join("atlas"), d.join("Freezer")))
 }
 
 #[cfg(all(test, windows))]

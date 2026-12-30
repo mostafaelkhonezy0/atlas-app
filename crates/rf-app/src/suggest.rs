@@ -545,21 +545,21 @@ impl Item {
         match self {
             Item::FileManager => (
                 L::AppWindow,
-                t!("Klasörler atlas'ta açılsın"),
+                t!("Klasörler Freezer'ta açılsın"),
                 t!("Win+E, masaüstündeki klasörler ve diğer programların \"Klasörde göster\" komutu"),
             ),
             Item::CatchExplorer => (
                 L::ExternalLink,
                 t!("Explorer pencerelerini yakala"),
-                t!("Explorer'da açılan bir klasör, onu kim açmış olursa olsun atlas'ta açılır"),
+                t!("Explorer'da açılan bir klasör, onu kim açmış olursa olsun Freezer'ta açılır"),
             ),
             Item::Dock => (L::PanelBottom, t!("Dock"), t!("Görev çubuğu yerine Başlat, uygulamalar, tepsi ve saat; tek anahtarla kapanır")),
             Item::Archives => (
                 L::FileArchive,
-                t!("Arşivler atlas'ta açılsın"),
-                t!("Zip, 7z, rar çift tıklayınca açılır; Windows'un sayfasında atlas'ı seçin"),
+                t!("Arşivler Freezer'ta açılsın"),
+                t!("Zip, 7z, rar çift tıklayınca açılır; Windows'un sayfasında Freezer'ı seçin"),
             ),
-            Item::Dialogs => (L::FolderOpen, t!("Aç / Kaydet pencereleri"), t!("Diğer programların dosya açma ve kaydetme pencereleri atlas ile açılır")),
+            Item::Dialogs => (L::FolderOpen, t!("Aç / Kaydet pencereleri"), t!("Diğer programların dosya açma ve kaydetme pencereleri Freezer ile açılır")),
             Item::Background => (L::Zap, t!("Arka planda çalış"), t!("Pencere kapanınca da hazır bekler; klasörler birkaç kat hızlı açılır")),
             Item::StartWithWindows => (L::Power, t!("Windows ile başlat"), t!("Oturum açılınca arka planda başlar")),
             Item::Admin => (
@@ -731,15 +731,15 @@ pub(crate) fn invitation(p: &Palette, now_ms: i64, cx: &mut App) -> Option<AnyEl
         Invitation::Discord => (
             s.discord_shown_ms,
             L::Users,
-            t!("atlas Discord sunucusu"),
+            t!("Freezer Discord sunucusu"),
             t!("Sorularını sor, fikirlerini paylaş ve yeni özellikleri ilk deneyenlerden ol."),
             t!("Discord'a katıl"),
         ),
         Invitation::Review => (
             s.review_shown_ms,
             L::Star,
-            if packaged { t!("atlas'ı Microsoft Store'da değerlendir") } else { t!("atlas'ı SourceForge'da değerlendir") },
-            t!("Deneyimini paylaşarak başkalarının da atlas'ı keşfetmesine yardımcı olabilirsin."),
+            if packaged { t!("Freezer'ı Microsoft Store'da değerlendir") } else { t!("Freezer'ı SourceForge'da değerlendir") },
+            t!("Deneyimini paylaşarak başkalarının da Freezer'ı keşfetmesine yardımcı olabilirsin."),
             t!("Değerlendir"),
         ),
     };
@@ -845,7 +845,7 @@ pub fn quick_setup(p: &Palette, width: f32, cx: &App) -> AnyElement {
                 ),
         )
         .child(div().when(crate::i18n::active().is_rtl(), |d| d.flex()).text_xs().text_color(p.text_secondary).child(t!(
-            "atlas'tan en iyi şekilde yararlanmak için önerilenler. Hiçbiri siz açmadan açılmaz; hepsi Ayarlar'dan geri alınır."
+            "Freezer'tan en iyi şekilde yararlanmak için önerilenler. Hiçbiri siz açmadan açılmaz; hepsi Ayarlar'dan geri alınır."
         )))
         .child(grid)
         .into_any_element()
@@ -854,15 +854,15 @@ pub fn quick_setup(p: &Palette, width: f32, cx: &App) -> AnyElement {
 impl Tip {
     fn texts(self) -> (L, &'static str, &'static str) {
         match self {
-            Tip::FileManager => (L::AppWindow, t!("Win+E ve masaüstündeki klasörler hâlâ Explorer'ı açıyor. atlas'ta açılsınlar mı?"), t!("Aç")),
+            Tip::FileManager => (L::AppWindow, t!("Win+E ve masaüstündeki klasörler hâlâ Explorer'ı açıyor. Freezer'ta açılsınlar mı?"), t!("Aç")),
             Tip::CatchExplorer => (
                 L::ExternalLink,
-                t!("Bazı programlar Explorer'ı kendileri açıyor. O pencereler de atlas'ta açılsın mı?"),
+                t!("Bazı programlar Explorer'ı kendileri açıyor. O pencereler de Freezer'ta açılsın mı?"),
                 t!("Aç"),
             ),
             Tip::Archives => (
                 L::FileArchive,
-                t!("Arşivler çift tıklayınca da atlas'ta açılabilir: Windows'un sayfasında atlas'ı seçin."),
+                t!("Arşivler çift tıklayınca da Freezer'ta açılabilir: Windows'un sayfasında Freezer'ı seçin."),
                 t!("Seç"),
             ),
             Tip::Admin => (
@@ -870,10 +870,10 @@ impl Tip {
                 t!("Bu sabit diskte Disk kullanımı çok daha hızlı çıkabilir. Yönetici izni gereken özellikleri açarsanız Windows bir kez sorar."),
                 t!("Aç"),
             ),
-            Tip::Dock => (L::PanelBottom, t!("atlas Dock'unu denemek ister misiniz? Görev çubuğunun yerine geçer, tek anahtarla kapanır."), t!("Dene")),
+            Tip::Dock => (L::PanelBottom, t!("Freezer Dock'unu denemek ister misiniz? Görev çubuğunun yerine geçer, tek anahtarla kapanır."), t!("Dene")),
             Tip::Background => (
                 L::Zap,
-                t!("Arka planda çalışma kapalı, bu yüzden atlas her pencerede sıfırdan başlıyor. Açarsanız klasörler birkaç kat hızlı açılır."),
+                t!("Arka planda çalışma kapalı, bu yüzden Freezer her pencerede sıfırdan başlıyor. Açarsanız klasörler birkaç kat hızlı açılır."),
                 t!("Aç"),
             ),
         }

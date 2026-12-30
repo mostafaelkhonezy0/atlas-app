@@ -163,7 +163,7 @@ impl Workspace {
         let token = preview.stop.clone();
         let cancel = temp::tracked(key.service, vec![key.file], cx, move |copies, cx| {
             let _ = this.update(cx, |ws, cx| {
-                ws.cloud_finished(&token, copies.ok_or_else(|| t!("Atlas Drive dosyayı indiremedi.").to_string()), cx);
+                ws.cloud_finished(&token, copies.ok_or_else(|| t!("Freezer Drive dosyayı indiremedi.").to_string()), cx);
             });
         });
         // The request token stays unique. Forward selection changes to the operation's flag.
@@ -215,7 +215,7 @@ impl Workspace {
                 let result = match rx.await {
                     Ok(Ok(Some(files))) => Ok(files),
                     Ok(Err(e)) => Err(e.to_string()),
-                    _ => Err(t!("Atlas Drive dosyayı indiremedi.").to_string()),
+                    _ => Err(t!("Freezer Drive dosyayı indiremedi.").to_string()),
                 };
                 let _ = this.update(cx, |ws, cx| ws.cloud_finished(&stop, result, cx));
             }).detach();

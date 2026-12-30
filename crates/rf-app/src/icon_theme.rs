@@ -45,7 +45,7 @@ fn themes_dir() -> Option<PathBuf> {
 /// The folder set Atlas ships. It is written into `icon-themes/Atlas` on the first run, so the program's own folder artwork is
 /// what a person sees without installing anything (Mohamed, 2026-12-29: "apply them as the program's folder icons"). A pack the
 /// user installs and picks still wins: this only fills a directory the resolver already looks in.
-const BUILT_IN_PACK: &str = "Atlas";
+const BUILT_IN_PACK: &str = "Freezer";
 static BUILT_IN: &[(&str, &[u8])] = &[
     ("index.theme", include_bytes!("../assets/icon-themes/Atlas/index.theme")),
     ("scalable/apps/preferences-system.svg", include_bytes!("../assets/icon-themes/Atlas/scalable/apps/preferences-system.svg")),

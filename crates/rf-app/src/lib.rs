@@ -588,7 +588,7 @@ mod dialog_copy_tests {
 fn store_leaves_something() -> bool {
     let helper = std::env::var_os("ProgramW6432")
         .or_else(|| std::env::var_os("ProgramFiles"))
-        .is_some_and(|pf| std::path::Path::new(&pf).join(r"atlas-helper\atlas-elevated.exe").exists());
+        .is_some_and(|pf| std::path::Path::new(&pf).join(r"atlas-helper").join(rf_elevate::EXE_NAME).exists());
     let autohide = crate::settings::path().and_then(|p| p.parent().map(|d| d.join(rf_win::taskbar_autohide::NOTE_FILE))).is_some_and(|n| n.exists());
     rf_win::default_fm::is_enabled(rf_win::default_fm::CLASSES)
         || rf_win::dialog_reg::any_ours(rf_win::dialog_reg::CLASSES)
@@ -1871,7 +1871,7 @@ pub fn main() {
             } else {
                 is_dir_bounded(PathBuf::from(&arg), std::time::Duration::from_secs(2))
             };
-            // a browsable archive (DirectLook's "atlas'ta aç") opens like a folder, here
+            // a browsable archive (DirectLook's "Freezer'ta aç") opens like a folder, here
             let archive = !cloud && !shell_namespace && archive_view::is_browsable(std::path::Path::new(&arg));
             if is_dir == Some(false) && !archive {
                 #[cfg(windows)]
@@ -2065,7 +2065,7 @@ pub fn main() {
                 crate::i18n::set(settings::Settings::load().language);
                 rf_win::single_instance::notice(
                     "atlas",
-                    t!("atlas zaten yönetici olarak çalışıyor ve normal açılan bir atlas ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp atlas'ı yeniden açın."),
+                    t!("Freezer zaten yönetici olarak çalışıyor ve normal açılan bir Freezer ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp Freezer'ı yeniden açın."),
                 );
             }
         };

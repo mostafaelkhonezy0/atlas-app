@@ -985,9 +985,9 @@ pub fn ask_first_start(cx: &mut gpui::App) {
 /// The first question's text. While Smart App Control is on it ends with a line about the Open / Save dialogs: it blocks their
 /// unsigned DLL inside browsers (issue 4165). The tick is left as it is; the user decides.
 fn first_start_message() -> String {
-    let base = crate::t!("Evet derseniz atlas varsayılan dosya yöneticiniz olur: masaüstündeki klasörler, Win+E, Geri Dönüşüm Kutusu ve başka programların \"Klasörde göster\" komutu atlas'ta açılır. İstediğiniz zaman Ayarlar'dan ya da Ana Sayfa'daki Hızlı kurulum'dan değiştirebilirsiniz.").to_string();
+    let base = crate::t!("Evet derseniz Freezer varsayılan dosya yöneticiniz olur: masaüstündeki klasörler, Win+E, Geri Dönüşüm Kutusu ve başka programların \"Klasörde göster\" komutu Freezer'ta açılır. İstediğiniz zaman Ayarlar'dan ya da Ana Sayfa'daki Hızlı kurulum'dan değiştirebilirsiniz.").to_string();
     if rf_win::smart_app_control::is_on() {
-        format!("{base}\n\n{}", crate::t!("Akıllı Uygulama Denetimi açık: \"Aç / Kaydet pencerelerinde atlas\" işaretliyken tarayıcılarda indirmeler engellenebilir (atlas imzalanana kadar)."))
+        format!("{base}\n\n{}", crate::t!("Akıllı Uygulama Denetimi açık: \"Aç / Kaydet pencerelerinde Freezer\" işaretliyken tarayıcılarda indirmeler engellenebilir (Freezer imzalanana kadar)."))
     } else {
         base
     }
@@ -1002,9 +1002,9 @@ fn first_start_question(dialogs: bool, window: &mut gpui::Window, cx: &mut gpui:
         Ok(())
     });
     let later = Button::new(crate::t!("Şimdi değil"), Kind::Normal, |_, _, _| Ok(()));
-    let check = Check { label: crate::t!("Aç / Kaydet pencerelerinde atlas").into(), note: "".into(), on: tick };
+    let check = Check { label: crate::t!("Aç / Kaydet pencerelerinde Freezer").into(), note: "".into(), on: tick };
     crate::prompt::show_with_checks(
-        crate::t!("Klasörler atlas'ta açılsın mı?"),
+        crate::t!("Klasörler Freezer'ta açılsın mı?"),
         Some(first_start_message()),
         Vec::new(),
         vec![check],

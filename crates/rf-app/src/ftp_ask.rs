@@ -86,7 +86,7 @@ pub fn ask(q: Question, view: WeakEntity<FolderView>, window: &mut Window, cx: &
         // (with the server's words: some answer so when they are full, and then no password helps)
         Some(answer) if !answer.is_empty() => format!("{}\n{answer}", t!("The server did not accept this sign-in. Try again.")),
         Some(_) => t!("The server did not accept this sign-in. Try again.").to_string(),
-        None => t!("The server asks for a sign-in. It is kept until atlas closes and is not saved.").to_string(),
+        None => t!("The server asks for a sign-in. It is kept until Freezer closes and is not saved.").to_string(),
     };
     let form: Rc<RefCell<Option<Entity<Form>>>> = Rc::default();
     let (made, with_name) = (form.clone(), q.user.is_none());

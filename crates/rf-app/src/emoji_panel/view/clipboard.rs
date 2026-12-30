@@ -189,7 +189,7 @@ impl Panel {
         if c.rows.is_empty() {
             let (title, hint) = match c.status {
                 Status::Off => (t!("Pano geçmişi kapalı"), t!("Kopyaladıklarınızı burada görmek için Ayarlar’dan pano geçmişini açın.")),
-                Status::Unavailable => (t!("Pano geçmişi kullanılamıyor"), t!("Windows tuşuyla atlas Başlat menüsünü açmayı etkinleştirin.")),
+                Status::Unavailable => (t!("Pano geçmişi kullanılamıyor"), t!("Windows tuşuyla Freezer Başlat menüsünü açmayı etkinleştirin.")),
                 Status::Failed => (t!("Pano geçmişi başlatılamadı"), t!("Yeniden deneyin.")),
                 Status::Ready if c.revision != 0 => (t!("Henüz kopyalanan bir şey yok"), t!("Metin, dosya veya resim kopyalamak için Ctrl+C’ye basın.")),
                 _ => (t!("Pano geçmişi yükleniyor…"), ""),

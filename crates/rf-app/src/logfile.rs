@@ -1,6 +1,6 @@
 //! The log file: what the app logs (warnings and errors unless `RUST_LOG` says otherwise) goes
-//! to `atlas.log` in the settings folder as well as to stderr, which a release build has
-//! none of. The file is kept small: at 1 MB it becomes `atlas.log.old` (replacing the
+//! to `Freezer.log` in the settings folder as well as to stderr, which a release build has
+//! none of. The file is kept small: at 1 MB it becomes `Freezer.log.old` (replacing the
 //! previous one) and a new file starts.
 
 use std::fs::{File, OpenOptions};
@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::PathBuf;
 
 const MAX_BYTES: u64 = 1 << 20;
-const NAME: &str = "atlas.log";
+const NAME: &str = "Freezer.log";
 
 /// Where the log is written (None without a settings folder).
 pub fn path() -> Option<PathBuf> {
@@ -138,7 +138,7 @@ mod tests {
         // exactly 1 MB written: the file was put aside, the next line starts a new one
         t.write_all(b"after\n").unwrap();
         t.flush().unwrap();
-        assert_eq!(std::fs::metadata(dir.join("atlas.log.old")).unwrap().len(), MAX_BYTES);
+        assert_eq!(std::fs::metadata(dir.join("Freezer.log.old")).unwrap().len(), MAX_BYTES);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "after\n");
         drop(t);
         let _ = std::fs::remove_dir_all(&dir);

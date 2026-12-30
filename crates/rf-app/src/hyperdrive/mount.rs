@@ -115,12 +115,12 @@ pub(crate) fn extra_rows(accounts: &Accounts) -> Vec<String> {
         .map(|d| d.name.clone()).collect()
 }
 
-fn title() -> &'static str { t!("Atlas Drive sürücüsü") }
+fn title() -> &'static str { t!("Freezer Drive sürücüsü") }
 fn mount_label() -> &'static str { t!("Sürücü olarak bağla") }
 fn unmount_label() -> &'static str { t!("Sürücüyü ayır") }
 fn force_label() -> &'static str { t!("Yine de ayır") }
-fn unavailable() -> &'static str { t!("Atlas Drive sürücüsü bağlanamadı. WinFsp kurulumunu ve sürücü harfini kontrol edin.") }
-fn failure() -> &'static str { t!("Atlas Drive sürücüsü ayrılamadı. Açık dosyaları kapatıp yeniden deneyin.") }
+fn unavailable() -> &'static str { t!("Freezer Drive sürücüsü bağlanamadı. WinFsp kurulumunu ve sürücü harfini kontrol edin.") }
+fn failure() -> &'static str { t!("Freezer Drive sürücüsü ayrılamadı. Açık dosyaları kapatıp yeniden deneyin.") }
 
 impl Control {
     pub fn busy(self) -> bool {
@@ -285,7 +285,7 @@ fn mount(generation: u64, name: &str, letter: char, read_only: bool, tracker: &T
     if !read_only && attempt.cache_lock.get().is_none() {
         let lock = std::fs::File::options().write(true).create(true).truncate(false)
             .open(super::data_dir().ok_or_else(failed)?.join("mount.lock")).map_err(|_| failed())?;
-        lock.try_lock().map_err(|_| anyhow::anyhow!(t!("Başka bir Atlas Drive oturumu yazma önbelleğini kullanıyor.")))?;
+        lock.try_lock().map_err(|_| anyhow::anyhow!(t!("Başka bir Freezer Drive oturumu yazma önbelleğini kullanıyor.")))?;
         let _ = attempt.cache_lock.set(lock);
     }
     ensure!(drives::free_mount_letters(0).contains(&letter), "{}", unavailable());
@@ -305,7 +305,7 @@ fn mount(generation: u64, name: &str, letter: char, read_only: bool, tracker: &T
             if state.generation == generation && let Some(d) = state.drives.items.iter_mut().find(|d| d.letter == letter) {
                 d.uncertain = true;
             }
-            bail!("{}", t!("Atlas Drive sürücüsünün durumu doğrulanamadı. Ayırmayı yeniden deneyin."))
+            bail!("{}", t!("Freezer Drive sürücüsünün durumu doğrulanamadı. Ayırmayı yeniden deneyin."))
         }
     }
 }
@@ -408,7 +408,7 @@ fn unmount(generation: u64, name: &str, letter: char, read_only: bool, uncertain
         if count > 0 {
             let left = count.min(u32::MAX as u64) as u32;
             peak = peak.max(left);
-            (tracker.on_progress)(peak, peak - left, Some(format!("{} · {count}", t!("Yüklenmeyi bekleyen Atlas Drive dosyaları"))));
+            (tracker.on_progress)(peak, peak - left, Some(format!("{} · {count}", t!("Yüklenmeyi bekleyen Freezer Drive dosyaları"))));
         }
         std::thread::sleep(Duration::from_millis(750));
     }
@@ -506,9 +506,9 @@ fn session_check(ending: bool) -> Option<String> {
         }
     }
     if total > 0 {
-        Some(t!("Atlas Drive {n} dosya yüklüyor").replace("{n}", &total.to_string()))
+        Some(t!("Freezer Drive {n} dosya yüklüyor").replace("{n}", &total.to_string()))
     } else if unknown {
-        Some(t!("Atlas Drive bekleyen yüklemeleri doğrulayamadı.").into())
+        Some(t!("Freezer Drive bekleyen yüklemeleri doğrulayamadı.").into())
     } else {
         None
     }

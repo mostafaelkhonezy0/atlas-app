@@ -629,7 +629,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
     let line = |t: &str, a: &str| if a.is_empty() { t.to_string() } else { format!("{t} {a}") };
     let (title, text) = match dialog_lang(unsafe { GetUserDefaultUILanguage() }) {
         DialogLang::Russian => (
-            "atlas — помощник администратора",
+            "Freezer — помощник администратора",
             format!(
                 "Программа хочет изменить общий для всех пользователей ярлык \"{name}\".\n\nСейчас он запускает:\n{}\n\nТеперь будет запускать:\n{}\nРабочая папка: {dir}\n\nЭто изменение сделали вы? Если не уверены, нажмите «Нет».",
                 line(old_target, old_args),
@@ -637,7 +637,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
             ),
         ),
         DialogLang::Turkish => (
-            "atlas yönetici yardımcısı",
+            "Freezer yönetici yardımcısı",
             format!(
                 "Tüm kullanıcıların kısayolu \"{name}\" değiştirilmek isteniyor.\n\nŞimdi başlattığı:\n{}\n\nBundan sonra başlatacağı:\n{}\nÇalışma klasörü: {dir}\n\nBu değişikliği siz mi yaptınız? Emin değilseniz Hayır'a basın.",
                 line(old_target, old_args),
@@ -645,7 +645,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
             ),
         ),
         DialogLang::ChineseSimplified => (
-            "atlas 管理员辅助程序",
+            "Freezer 管理员辅助程序",
             format!(
                 "某个程序正尝试更改所有用户共享的快捷方式“{name}”。\n\n当前目标：\n{}\n\n更改后的目标：\n{}\n起始位置：{dir}\n\n此操作是您发起的吗？如果不确定，请选择“否”。",
                 line(old_target, old_args),
@@ -653,7 +653,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
             ),
         ),
         DialogLang::ChineseTraditional => (
-            "atlas 系統管理員輔助程式",
+            "Freezer 系統管理員輔助程式",
             format!(
                 "某個程式正嘗試變更所有使用者共用的捷徑「{name}」。\n\n目前的目標：\n{}\n\n變更後的目標：\n{}\n開始位置：{dir}\n\n這是您發起的操作嗎？如果不確定，請選擇「否」。",
                 line(old_target, old_args),
@@ -700,19 +700,19 @@ fn confirm_shared_delete(names: &[String]) -> bool {
     let list: String = names.iter().map(|n| format!("\n  {n}")).collect();
     let (title, text) = match dialog_lang(unsafe { GetUserDefaultUILanguage() }) {
         DialogLang::Russian => (
-            "atlas — помощник администратора",
+            "Freezer — помощник администратора",
             format!("Эти объекты с общего рабочего стола всех учётных записей будут удалены у всех и навсегда:\n{list}\n\nВы это запрашивали? Если не уверены, нажмите «Нет»."),
         ),
         DialogLang::Turkish => (
-            "atlas yönetici yardımcısı",
+            "Freezer yönetici yardımcısı",
             format!("Bütün hesapların masaüstündeki şu öğeler herkes için kalıcı olarak silinecek:\n{list}\n\nBunu siz mi istediniz? Emin değilseniz Hayır'a basın."),
         ),
         DialogLang::ChineseSimplified => (
-            "atlas 管理员辅助程序",
+            "Freezer 管理员辅助程序",
             format!("将永久删除公共桌面上的以下项目，所有用户都将受到影响：\n{list}\n\n此操作是您发起的吗？如果不确定，请选择“否”。"),
         ),
         DialogLang::ChineseTraditional => (
-            "atlas 系統管理員輔助程式",
+            "Freezer 系統管理員輔助程式",
             format!("將永久刪除公用桌面上的下列項目，所有使用者都會受到影響：\n{list}\n\n這是您發起的操作嗎？如果不確定，請選擇「否」。"),
         ),
         DialogLang::English => (
@@ -880,14 +880,14 @@ fn confirm_usb(stop: Option<char>, what: &str) -> bool {
         IDYES, MB_DEFBUTTON2, MB_ICONWARNING, MB_SETFOREGROUND, MB_SYSTEMMODAL, MB_TOPMOST, MB_YESNO, MessageBoxW,
     };
     let (title, text) = match (dialog_lang(unsafe { GetUserDefaultUILanguage() }), stop) {
-        (DialogLang::Russian, Some(l)) => ("atlas — помощник администратора", format!("Принудительно остановить USB-диск {l}:?\n\nФайлы, которые сейчас записываются на него, могут быть потеряны. Если вы этого не просили, нажмите «Нет».")),
-        (DialogLang::Russian, None) => ("atlas — помощник администратора", format!("Снова включить это USB-устройство?\n\n  {what}\n\nЕсли вы этого не просили, нажмите «Нет».")),
-        (DialogLang::Turkish, Some(l)) => ("atlas yönetici yardımcısı", format!("{l}: USB sürücüsü zorla durdurulsun mu?\n\nŞu anda ona yazılan dosyalar kaybolabilir. Bunu siz istemediyseniz Hayır'ı seçin.")),
-        (DialogLang::Turkish, None) => ("atlas yönetici yardımcısı", format!("Bu USB aygıtı yeniden açılsın mı?\n\n  {what}\n\nBunu siz istemediyseniz Hayır'ı seçin.")),
-        (DialogLang::ChineseSimplified, Some(l)) => ("atlas 管理员辅助程序", format!("是否强制停止 USB 驱动器（{l}:）？\n\n正在写入该驱动器的文件可能会丢失。如果此操作不是您发起的，请选择“否”。")),
-        (DialogLang::ChineseSimplified, None) => ("atlas 管理员辅助程序", format!("是否重新启用此 USB 设备？\n\n  {what}\n\n如果此操作不是您发起的，请选择“否”。")),
-        (DialogLang::ChineseTraditional, Some(l)) => ("atlas 系統管理員輔助程式", format!("是否強制停止 USB 磁碟機（{l}:）？\n\n目前正在寫入該磁碟機的檔案可能會遺失。如果這不是您發起的操作，請選擇「否」。")),
-        (DialogLang::ChineseTraditional, None) => ("atlas 系統管理員輔助程式", format!("是否重新啟用此 USB 裝置？\n\n  {what}\n\n如果這不是您發起的操作，請選擇「否」。")),
+        (DialogLang::Russian, Some(l)) => ("Freezer — помощник администратора", format!("Принудительно остановить USB-диск {l}:?\n\nФайлы, которые сейчас записываются на него, могут быть потеряны. Если вы этого не просили, нажмите «Нет».")),
+        (DialogLang::Russian, None) => ("Freezer — помощник администратора", format!("Снова включить это USB-устройство?\n\n  {what}\n\nЕсли вы этого не просили, нажмите «Нет».")),
+        (DialogLang::Turkish, Some(l)) => ("Freezer yönetici yardımcısı", format!("{l}: USB sürücüsü zorla durdurulsun mu?\n\nŞu anda ona yazılan dosyalar kaybolabilir. Bunu siz istemediyseniz Hayır'ı seçin.")),
+        (DialogLang::Turkish, None) => ("Freezer yönetici yardımcısı", format!("Bu USB aygıtı yeniden açılsın mı?\n\n  {what}\n\nBunu siz istemediyseniz Hayır'ı seçin.")),
+        (DialogLang::ChineseSimplified, Some(l)) => ("Freezer 管理员辅助程序", format!("是否强制停止 USB 驱动器（{l}:）？\n\n正在写入该驱动器的文件可能会丢失。如果此操作不是您发起的，请选择“否”。")),
+        (DialogLang::ChineseSimplified, None) => ("Freezer 管理员辅助程序", format!("是否重新启用此 USB 设备？\n\n  {what}\n\n如果此操作不是您发起的，请选择“否”。")),
+        (DialogLang::ChineseTraditional, Some(l)) => ("Freezer 系統管理員輔助程式", format!("是否強制停止 USB 磁碟機（{l}:）？\n\n目前正在寫入該磁碟機的檔案可能會遺失。如果這不是您發起的操作，請選擇「否」。")),
+        (DialogLang::ChineseTraditional, None) => ("Freezer 系統管理員輔助程式", format!("是否重新啟用此 USB 裝置？\n\n  {what}\n\n如果這不是您發起的操作，請選擇「否」。")),
         (DialogLang::English, Some(l)) => ("atlas administrator helper", format!("Force-stop the USB drive {l}:?\n\nFiles being written to it now can be lost. If you did not ask for this, choose No.")),
         (DialogLang::English, None) => ("atlas administrator helper", format!("Turn this USB device back on?\n\n  {what}\n\nIf you did not ask for this, choose No.")),
     };

@@ -159,7 +159,7 @@ pub fn cards(p: &Palette, s: &Settings, cx: &App) -> Vec<AnyElement> {
             p,
             L::HardDrive,
             t!("Küçük resimleri diske de kaydet"),
-            Some(t!("Hazırlanan küçük resimler atlas'ın kendi klasörüne de yazılır; bir klasör ikinci kez açılınca ya da program yeniden başlayınca diskten okunur. Dosya değişince yeniden hazırlanır. Yalnızca hız farkı yaratır.")),
+            Some(t!("Hazırlanan küçük resimler Freezer'ın kendi klasörüne de yazılır; bir klasör ikinci kez açılınca ya da program yeniden başlayınca diskten okunur. Dosya değişince yeniden hazırlanır. Yalnızca hız farkı yaratır.")),
             switch("thumb-disk", p, disk_on, move |_, cx| {
                 crate::settings::update(cx, |s| s.thumb_disk_cache = !disk_on);
             }),

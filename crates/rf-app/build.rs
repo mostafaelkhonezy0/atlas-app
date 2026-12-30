@@ -51,7 +51,7 @@ fn build_info() {
 /// so they are left as they are.
 fn debug_stack() {
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") && std::env::var("OPT_LEVEL").as_deref() == Ok("0") {
-        println!("cargo:rustc-link-arg-bin=atlas=/STACK:8388608");
+        println!("cargo:rustc-link-arg-bin=Freezer=/STACK:8388608");
     }
 }
 
@@ -72,9 +72,9 @@ fn delay_load() {
         "dwmapi", "dcomp", "dxgi", "d3d11", "dwrite", "pdh", "iphlpapi", "dxva2", "psapi", "wlanapi", "mpr", "powrprof", "d3dcompiler_47", "propsys",
         "oleacc", "mfplat", "setupapi", "cfgmgr32", "mf", "mfreadwrite", "wininet", "crypt32", "wintrust", "winhttp", "rstrtmgr", "secur32",
     ];
-    println!("cargo:rustc-link-arg-bin=atlas=delayimp.lib");
+    println!("cargo:rustc-link-arg-bin=Freezer=delayimp.lib");
     for dll in LIBRARIES {
-        println!("cargo:rustc-link-arg-bin=atlas=/DELAYLOAD:{dll}.dll");
+        println!("cargo:rustc-link-arg-bin=Freezer=/DELAYLOAD:{dll}.dll");
     }
 }
 
@@ -100,7 +100,7 @@ fn main() {
         let _ = std::fs::copy(dir.join("assets/atlas.ico"), out_assets.join("atlas.ico"));
         let _ = std::fs::copy(dir.join("assets/directlook.ico"), out_assets.join("directlook.ico"));
         // (DirectLook has no program of its own any more: it runs in atlas.exe; directlook.exe is rf-launcher's small stub)
-        for (rc, bin) in [("atlas.rc", "atlas")] {
+        for (rc, bin) in [("atlas.rc", "Freezer")] {
             let text = std::fs::read_to_string(dir.join(rc)).expect("read .rc")
                 .replace("0,1,0,0", &commas)
                 .replace("\"0.1.0\"", &format!("\"{ver}\""));

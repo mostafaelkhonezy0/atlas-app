@@ -528,8 +528,8 @@ fn details(info: &AddonInfo) -> Option<String> {
 
 fn details_for(info: &AddonInfo, lang: &str) -> Option<String> {
     let own = match info.id.as_str() {
-        "hyperdrive" => Some(t!("Atlas Drive, rclone kullanır. Bulut klasörlerini sekmelerde açabilir, aktarımları Durum Merkezi'nde izleyebilirsiniz. Atlas Drive'ı kaldırsanız da hesaplarınız rclone yapılandırmasında kalır.")),
-        "hyperdownload" => Some(t!("Tarayıcının indirmelerini devralan indirme yöneticisi. Bir dosyayı birçok bağlantıya bölerek indirir; duraklatılan ya da kesilen indirme kaldığı yerden sürer. Torrent dosyalarını ve magnet bağlantılarını da indirir. İndirilenler atlas'ın içinde, kendi sayfasında listelenir.")),
+        "hyperdrive" => Some(t!("Freezer Drive, rclone kullanır. Bulut klasörlerini sekmelerde açabilir, aktarımları Durum Merkezi'nde izleyebilirsiniz. Freezer Drive'ı kaldırsanız da hesaplarınız rclone yapılandırmasında kalır.")),
+        "hyperdownload" => Some(t!("Tarayıcının indirmelerini devralan indirme yöneticisi. Bir dosyayı birçok bağlantıya bölerek indirir; duraklatılan ya da kesilen indirme kaldığı yerden sürer. Torrent dosyalarını ve magnet bağlantılarını da indirir. İndirilenler Freezer'ın içinde, kendi sayfasında listelenir.")),
         "hypertask" => Some(t!("Windows Görev Yöneticisi'nin yerine geçebilen görev yöneticisi: çalışan işlemleri ve hizmetleri listeler; işlemci, bellek, disk, ağ ve ekran kartı kullanımını gösterir.")),
         "inalterm" => Some(t!("Bir terminal: panelleri bölünebilir, yanında bir dosya ağacı vardır; HyperGlass zeminini ve Zed temalarını kullanır.")),
         _ => None,
@@ -547,10 +547,10 @@ fn usage(info: &AddonInfo) -> Option<String> {
 
 fn usage_for(info: &AddonInfo, lang: &str) -> Option<String> {
     let own = match info.id.as_str() {
-        "hyperdrive" => Some(t!("Kurulumdan sonra aşağıdaki “Atlas Drive hesaplarını göster” seçeneğini açın. Bir hesap ekleyip kenar çubuğundan seçin.")),
-        "hyperdownload" => Some(t!("Kurulunca kenar çubuğuna Atlas Downloads satırı gelir; indirmeler orada görünür. Tarayıcıdan indirme alması için aşağıdaki tarayıcı uzantısını tarayıcınıza yükleyin. İndirme klasörünü ve sayfanın sekmede mi ayrı pencerede mi açılacağını aşağıdaki ayarlardan seçersiniz.")),
-        "hypertask" => Some(t!("Aç düğmesiyle ya da Başlat menüsünden başlatılır; isterseniz masaüstüne kısayolu konur. Aşağıdaki ayar açıkken Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi de Atlas Tasks'ı açar.")),
-        "inalterm" => Some(t!("Aç düğmesiyle ya da Başlat menüsünden başlatılır. Kuruluyken atlas'ın terminal seçiminde de yer alır: \"Terminalde aç\" komutu klasörü inalterm'de açabilir.")),
+        "hyperdrive" => Some(t!("Kurulumdan sonra aşağıdaki “Freezer Drive hesaplarını göster” seçeneğini açın. Bir hesap ekleyip kenar çubuğundan seçin.")),
+        "hyperdownload" => Some(t!("Kurulunca kenar çubuğuna Freezer Downloads satırı gelir; indirmeler orada görünür. Tarayıcıdan indirme alması için aşağıdaki tarayıcı uzantısını tarayıcınıza yükleyin. İndirme klasörünü ve sayfanın sekmede mi ayrı pencerede mi açılacağını aşağıdaki ayarlardan seçersiniz.")),
+        "hypertask" => Some(t!("Aç düğmesiyle ya da Başlat menüsünden başlatılır; isterseniz masaüstüne kısayolu konur. Aşağıdaki ayar açıkken Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi de Freezer Tasks'ı açar.")),
+        "inalterm" => Some(t!("Aç düğmesiyle ya da Başlat menüsünden başlatılır. Kuruluyken Freezer'ın terminal seçiminde de yer alır: \"Terminalde aç\" komutu klasörü inalterm'de açabilir.")),
         _ => None,
     };
     own.map(str::to_string).or_else(|| info.usage_for(lang).map(str::to_string)).filter(|t| !t.trim().is_empty())
@@ -1049,7 +1049,7 @@ fn extension_card(info: &AddonInfo, p: &Palette, cx: &mut App) -> Option<AnyElem
     let key = extension_key(&info.id);
     let busy = state(cx).busy.contains_key(&key);
     let error = state(cx).errors.get(&key).cloned();
-    let mut desc = t!("Tarayıcının indirmelerini Atlas Downloads'a verir. Henüz mağazalarda değil, elle yüklenir: tarayıcınızın düğmesine basın (klasör hazırlanır, yolu panoya kopyalanır, tarayıcı açılır). Tarayıcıda adres çubuğuna chrome://extensions yazın (Edge: edge://extensions, Brave: brave://extensions), Geliştirici modunu açın, \"Paketlenmemiş öğe yükle\"ye basın ve klasör kutusuna yolu yapıştırın.").to_string();
+    let mut desc = t!("Tarayıcının indirmelerini Freezer Downloads'a verir. Henüz mağazalarda değil, elle yüklenir: tarayıcınızın düğmesine basın (klasör hazırlanır, yolu panoya kopyalanır, tarayıcı açılır). Tarayıcıda adres çubuğuna chrome://extensions yazın (Edge: edge://extensions, Brave: brave://extensions), Geliştirici modunu açın, \"Paketlenmemiş öğe yükle\"ye basın ve klasör kutusuna yolu yapıştırın.").to_string();
     if let Some((v, dir)) = extension_info_on_page(&info.id, cx) {
         desc.push('\n');
         desc.push_str(&format!("{} {v} · {}", t!("Hazır olan sürüm:"), dir.display()));
@@ -1368,16 +1368,16 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
         #[cfg(windows)]
         crate::hyperdrive::ID => {
             let on = cx.global::<crate::settings::Settings>().hyperdrive_enabled;
-            let error = (on && crate::hyperdrive::failed()).then(|| t!("Atlas Drive yanıt vermedi. Yeniden denemek için kapatıp açın."));
+            let error = (on && crate::hyperdrive::failed()).then(|| t!("Freezer Drive yanıt vermedi. Yeniden denemek için kapatıp açın."));
             out.push(card(
                 p,
                 L::Cloud,
-                t!("Atlas Drive hesaplarını göster"),
-                error.or(Some(t!("Atlas Drive, rclone kullanır. Hesap bilgileri rclone yapılandırmasında saklanır."))),
+                t!("Freezer Drive hesaplarını göster"),
+                error.or(Some(t!("Freezer Drive, rclone kullanır. Hesap bilgileri rclone yapılandırmasında saklanır."))),
                 crate::settings_view::switch("hyperdrive-enabled", p, on, move |_, cx| crate::settings::update(cx, |s| s.hyperdrive_enabled = !on)),
             ));
             if on && matches!(crate::hyperdrive::accounts(cx), crate::hyperdrive::Accounts::Ready(_)) {
-                out.push(card(p, L::Plus, t!("Atlas Drive hesabı ekle"), None,
+                out.push(card(p, L::Plus, t!("Freezer Drive hesabı ekle"), None,
                     button("hyperdrive-add", p, t!("Ekle"), crate::hyperdrive::account::show)));
             }
         }
@@ -1385,7 +1385,7 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
             let has_window_exe = hd_window_exe_on_page(cx);
             // a hyperdownload with a window of its own keeps its engine's settings there (speed limits, queue, torrents)
             if has_window_exe {
-                out.push(card(p, L::Settings, t!("Atlas Downloads'ın kendi ayarları"), Some(t!("Hız sınırı, sıra ve torrent ayarları Atlas Downloads'ın penceresinde")),
+                out.push(card(p, L::Settings, t!("Freezer Downloads'ın kendi ayarları"), Some(t!("Hız sınırı, sıra ve torrent ayarları Freezer Downloads'ın penceresinde")),
                     button("hd-window-settings", p, t!("Aç"), |_, cx| { crate::hyperdownload::open_window(vec!["--settings".into()], cx); })));
             }
             out.push(download_folder_card(p, cx));
@@ -1394,7 +1394,7 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
                 p,
                 L::PictureInPicture2,
                 t!("İndirilenler ayrı pencerede açılsın"),
-                Some(t!("Kenar çubuğundaki Atlas Downloads satırı, sayfayı sekme yerine kendi penceresinde açar")),
+                Some(t!("Kenar çubuğundaki Freezer Downloads satırı, sayfayı sekme yerine kendi penceresinde açar")),
                 crate::settings_view::switch("hd-own-window", p, own, move |_, cx| crate::settings::update(cx, |s| s.hd_own_window = !own)),
             ));
             if has_window_exe {
@@ -1402,8 +1402,8 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
                 out.push(card(
                     p,
                     L::PanelTop,
-                    t!("İndirilenler atlas sekmesinde açılsın"),
-                    Some(t!("Kenar çubuğundaki Atlas Downloads satırı, Atlas Downloads'ın kendi penceresi yerine atlas'ın sayfasını açar")),
+                    t!("İndirilenler Freezer sekmesinde açılsın"),
+                    Some(t!("Kenar çubuğundaki Freezer Downloads satırı, Freezer Downloads'ın kendi penceresi yerine Freezer'ın sayfasını açar")),
                     crate::settings_view::switch("hd-in-tab", p, in_tab, move |_, cx| crate::settings::update(cx, |s| s.hd_downloads_in_tab = !in_tab)),
                 ));
             }
@@ -1424,7 +1424,7 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
             out.push(card(
                 p,
                 L::SquareTerminal,
-                t!("atlas'ın terminali inalterm olsun"),
+                t!("Freezer'ın terminali inalterm olsun"),
                 Some(t!("Sağ tık menüsündeki \"Terminalde aç\" ve \"Terminalde yönetici olarak aç\" satırları, araç çubuğundaki terminal düğmesi ve kısayolu inalterm'i açar. Kapalıyken terminal kendiliğinden seçilir; başka bir terminali Ayarlar'daki terminal seçiminden belirleyebilirsiniz.")),
                 crate::settings_view::switch("addon-inalterm-default", p, on, move |_, cx| {
                     crate::settings::update(cx, |s| s.choose_terminal(if on { String::new() } else { crate::ctx_menu::INALTERM.to_string() }))
@@ -1436,8 +1436,8 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
             out.push(card(
                 p,
                 L::Scissors,
-                t!("Ekran alıntısını Atlas Snip alsın"),
-                Some(t!("Kontrol merkezindeki Ekran alıntısı düğmesi, atlas --snip ve atlas Explorer'ın yerine çalışırken Win+Shift+S, atlas'ın kendi alıntısı yerine Atlas Snip'i açar. Explorer çalışırken Win+Shift+S Windows'undur; Atlas Snip'in kendi ayarlarından başka bir kısayol seçebilirsiniz.")),
+                t!("Ekran alıntısını Freezer Snip alsın"),
+                Some(t!("Kontrol merkezindeki Ekran alıntısı düğmesi, Freezer --snip ve Freezer Explorer'ın yerine çalışırken Win+Shift+S, Freezer'ın kendi alıntısı yerine Freezer Snip'i açar. Explorer çalışırken Win+Shift+S Windows'undur; Freezer Snip'in kendi ayarlarından başka bir kısayol seçebilirsiniz.")),
                 crate::settings_view::switch("addon-hypersnip-snip", p, snip, move |_, cx| crate::settings::update(cx, |s| s.hypersnip_snip = !snip)),
             ));
             // (the same switch as the pen button on hypersnip's toolbar: its setting "Copy as soon as a region is drawn", turned around)
@@ -1446,15 +1446,15 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
                 p,
                 L::PenTool,
                 t!("Bölge seçilince çizim araçları açılsın"),
-                Some(t!("Seçilen bölgenin yanında oklar, şekiller, yazı, bulanıklaştırma gibi araçlar çıkar; Enter ya da Ctrl+C ile kopyalanır. Kapalıyken bölge çizilir çizilmez panoya kopyalanır. Aynı düğme Atlas Snip'in araç çubuğunda da var.")),
+                Some(t!("Seçilen bölgenin yanında oklar, şekiller, yazı, bulanıklaştırma gibi araçlar çıkar; Enter ya da Ctrl+C ile kopyalanır. Kapalıyken bölge çizilir çizilmez panoya kopyalanır. Aynı düğme Freezer Snip'in araç çubuğunda da var.")),
                 crate::settings_view::switch("addon-hypersnip-tools", p, on, move |_, cx| set_hypersnip_tools(!on, cx)),
             ));
             // (hypersnip keeps the rest of its settings in a window of its own: what the row's Settings button started before M23)
             out.push(card(
                 p,
                 L::Settings,
-                t!("Atlas Snip'in kendi ayarları"),
-                Some(t!("Kısayol tuşu, kayıt klasörü ve Atlas Snip'in diğer ayarları kendi penceresindedir.")),
+                t!("Freezer Snip'in kendi ayarları"),
+                Some(t!("Kısayol tuşu, kayıt klasörü ve Freezer Snip'in diğer ayarları kendi penceresindedir.")),
                 button("addon-hypersnip-own-settings", p, t!("Aç"), |_, cx| {
                     if let Some(exe) = addons::program("hypersnip") {
                         start_program(exe, Some("--settings"), cx);
@@ -1473,8 +1473,8 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
                 out.push(card(
                     p,
                     L::Activity,
-                    t!("Windows Görev Yöneticisi yerine Atlas Tasks'ı aç"),
-                    Some(t!("Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi, Atlas Tasks kuruluysa onu açar (Ayarlar › Eklentiler). Kurulu değilse Windows'un Görev Yöneticisi eskisi gibi açılır.")),
+                    t!("Windows Görev Yöneticisi yerine Freezer Tasks'ı aç"),
+                    Some(t!("Dock'un sağ tık menüsündeki ve Başlat'taki Görev Yöneticisi, Freezer Tasks kuruluysa onu açar (Ayarlar › Eklentiler). Kurulu değilse Windows'un Görev Yöneticisi eskisi gibi açılır.")),
                     crate::settings_view::switch("addon-hypertask-dock", p, on, move |_, cx| crate::settings::update(cx, |s| s.dock_hypertask = !on)),
                 ));
             }
@@ -1483,8 +1483,8 @@ fn addon_settings(id: &str, info: Option<&AddonInfo>, p: &Palette, cx: &mut App)
             out.push(card(
                 p,
                 L::Keyboard,
-                t!("Ctrl+Shift+Esc Atlas Tasks'i açsın"),
-                Some(t!("Ctrl+Shift+Esc tuşlarına basınca Windows'un Görev Yöneticisi yerine Atlas Tasks açılır. Yönetici izni ya da kayıt defteri değişikliği gerekmez; atlas çalışırken geçerlidir. Atlas Tasks kurulu değilse ya da açılamazsa Windows'un Görev Yöneticisi açılır.")),
+                t!("Ctrl+Shift+Esc Freezer Tasks'i açsın"),
+                Some(t!("Ctrl+Shift+Esc tuşlarına basınca Windows'un Görev Yöneticisi yerine Freezer Tasks açılır. Yönetici izni ya da kayıt defteri değişikliği gerekmez; Freezer çalışırken geçerlidir. Freezer Tasks kurulu değilse ya da açılamazsa Windows'un Görev Yöneticisi açılır.")),
                 crate::settings_view::switch("addon-hypertask-key", p, key_on, move |_, cx| crate::settings::update(cx, |s| s.hypertask_key = !key_on)),
             ));
         }
@@ -1939,7 +1939,7 @@ fn addon_row(info: &AddonInfo, p: &Palette, cx: &mut App) -> AnyElement {
                 .text_xs()
                 .text_color(p.text_secondary)
                 .child(Icon::new(L::ShieldAlert).size(px(13.)).text_color(p.text_tertiary))
-                .child(div().flex_1().min_w_0().child(t!("Bu eklentiyi atlas değil, yazarı yapıyor. İndirilen dosya listedeki sürümle karşılaştırılır; ama eklenti her program gibi sizin yetkilerinizle çalışır. Yalnızca yazarına güveniyorsanız kurun."))),
+                .child(div().flex_1().min_w_0().child(t!("Bu eklentiyi Freezer değil, yazarı yapıyor. İndirilen dosya listedeki sürümle karşılaştırılır; ama eklenti her program gibi sizin yetkilerinizle çalışır. Yalnızca yazarına güveniyorsanız kurun."))),
         );
     }
     body = body.child(meta).child(div().pt_1().child(footer));
@@ -2256,7 +2256,7 @@ fn auto_update_card(p: &Palette, cx: &mut App) -> AnyElement {
         p,
         L::RefreshCw,
         t!("Eklentileri kendiliğinden güncelle"),
-        Some(t!("Yeni sürüm çıkınca kendiliğinden kurulur; Atlas Downloads bir şey indiriyorsa indirme bitene kadar bekler. Kapalıyken yeni sürüm durum çubuğunda haber verilir.")),
+        Some(t!("Yeni sürüm çıkınca kendiliğinden kurulur; Freezer Downloads bir şey indiriyorsa indirme bitene kadar bekler. Kapalıyken yeni sürüm durum çubuğunda haber verilir.")),
         crate::settings_view::switch("addons-auto-update", p, auto, move |_, cx| crate::settings::update(cx, |s| s.addons_auto_update = !auto)),
     )
 }
@@ -2268,7 +2268,7 @@ fn start_menu_card(p: &Palette, cx: &mut App) -> AnyElement {
         p,
         L::Menu,
         t!("Eklentiler Başlat menüsünde"),
-        Some(t!("Kendi penceresi olan eklentilerin Başlat menüsünde bir kısayolu olur ve güncellemeden sonra yeni sürümü açar. Kapatınca atlas'ın oraya koyduğu kısayollar kaldırılır; kendi yaptıkların kalır.")),
+        Some(t!("Kendi penceresi olan eklentilerin Başlat menüsünde bir kısayolu olur ve güncellemeden sonra yeni sürümü açar. Kapatınca Freezer'ın oraya koyduğu kısayollar kaldırılır; kendi yaptıkların kalır.")),
         crate::settings_view::switch("addons-in-start", p, on, move |_, cx| {
             crate::settings::update(cx, |s| s.addons_in_start = !on);
             cx.background_spawn(async move { addons::sync_start_entries_with(!on) }).detach();
@@ -2302,7 +2302,7 @@ fn store(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         v_flex()
             .pb_1()
             // (the page's title, "Eklenti mağazası", is the Settings shell's own)
-            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(t!("Eklentiler atlas'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, atlas'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır.")))
+            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(t!("Eklentiler Freezer'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, Freezer'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır.")))
             .into_any_element(),
         auto_update_card(p, cx),
         start_menu_card(p, cx),
