@@ -36,6 +36,8 @@ struct Answer {
     size: u64,
     written: i64,
     device: String,
+    #[serde(default)]
+    path: String,
 }
 
 impl<'a> Transport for Cloudflare<'a> {
@@ -48,15 +50,15 @@ impl<'a> Transport for Cloudflare<'a> {
         self.http.get(&self.url(folder, &format!("blob/{id}")))
     }
 
-    fn put(&self, folder: &OpaqueId, id: &OpaqueId, sealed: &[u8], device: &str, now: i64) -> Result<Entry> {
+    fn put(&self, folder: &OpaqueId, id: &OpaqueId, sealed: &[u8], sealed_path: &str, device: &str, now: i64) -> Result<Entry> {
         let written = now.to_string();
         let body = self.http.put(
             &self.url(folder, &format!("blob/{id}")),
             sealed,
-            &[("x-device", device), ("x-written", &written), ("content-type", "application/octet-stream")],
+            &[("x-device", device), ("x-written", &written), ("x-path", sealed_path), ("content-type", "application/octet-stream")],
         )?;
         let a: Answer = serde_json::from_slice(&body).map_err(|e| anyhow!("the answer did not read: {e}"))?;
-        Ok(Entry { id: OpaqueId::from_str(&a.id), version: a.version, size: a.size, written: a.written, device: a.device })
+        Ok(Entry { id: OpaqueId::from_str(&a.id), version: a.version, size: a.size, written: a.written, device: a.device, path: a.path })
     }
 
     fn delete(&self, folder: &OpaqueId, id: &OpaqueId) -> Result<()> {

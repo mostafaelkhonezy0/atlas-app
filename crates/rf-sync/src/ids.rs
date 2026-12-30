@@ -99,11 +99,29 @@ impl std::fmt::Display for OpaqueId {
 }
 
 fn hex32(bytes: &[u8]) -> String {
+    hex(bytes)
+}
+
+/// Bytes as lowercase hex: how a sealed path travels in the folder's list, where the server keeps it as text it cannot read.
+pub fn hex(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
     for b in bytes {
         s.push_str(&format!("{b:02x}"));
     }
     s
+}
+
+/// Reads hex back; `None` when a character is not hex or the digits do not make whole bytes.
+pub fn unhex(text: &str) -> Option<Vec<u8>> {
+    let digits: Vec<u8> = text
+        .trim()
+        .bytes()
+        .map(|c| (c as char).to_digit(16).map(|d| d as u8))
+        .collect::<Option<Vec<u8>>>()?;
+    if digits.len() % 2 != 0 {
+        return None;
+    }
+    Some(digits.chunks(2).map(|p| p[0] << 4 | p[1]).collect())
 }
 
 /// A path as both sides must spell it: forward slashes, no leading or trailing one, and the case kept (Windows keeps case for

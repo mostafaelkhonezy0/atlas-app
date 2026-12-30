@@ -12,7 +12,7 @@ use std::time::UNIX_EPOCH;
 use anyhow::Result;
 
 use crate::ids::{FolderKey, OpaqueId, normalise};
-use crate::index::Local;
+use crate::index::{Agreed, Local};
 
 /// One file found in the folder.
 #[derive(Clone, Debug, PartialEq)]
@@ -79,7 +79,7 @@ fn written_ms(meta: &std::fs::Metadata) -> i64 {
 
 /// The folder as the plan wants it: one [`Local`] per file, keyed by its opaque id, with the server version this device last agreed
 /// on taken from `agreed` (the ids it saw at the last successful run).
-pub fn locals(key: &FolderKey, files: &[Found], agreed: &BTreeMap<OpaqueId, u64>) -> BTreeMap<OpaqueId, Local> {
+pub fn locals(key: &FolderKey, files: &[Found], agreed: &BTreeMap<OpaqueId, Agreed>) -> BTreeMap<OpaqueId, Local> {
     let mut out = BTreeMap::new();
     for f in files {
         let id = f.id(key);

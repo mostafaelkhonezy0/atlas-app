@@ -20,6 +20,10 @@ pub struct Entry {
     pub written: i64,
     /// The device that wrote it, so a device recognises its own writes and does not send them back.
     pub device: String,
+    /// The file's path inside the folder, sealed with the folder key and carried as hex: the server keeps it and cannot read it,
+    /// and a device that receives a file it has never had knows where to put it. (An id alone cannot be turned back into a path.)
+    #[serde(default)]
+    pub path: String,
 }
 
 /// A folder's whole list, as one read.
@@ -54,8 +58,18 @@ pub struct Local {
     pub size: u64,
     /// When the file was last written on this device, in milliseconds since the epoch.
     pub written: i64,
-    /// The server version this device last agreed on, if any.
-    pub synced: Option<u64>,
+    /// What this device and the server last agreed on for the file, if they ever did.
+    pub synced: Option<Agreed>,
+}
+
+/// What a device and the server agreed on for one file at the last successful run: the version the server held, and the file as it
+/// was here then. A run compares these with what it finds now instead of comparing clocks: two machines' clocks disagree, and a
+/// version is exact.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Agreed {
+    pub version: u64,
+    pub size: u64,
+    pub written: i64,
 }
 
 #[cfg(test)]
@@ -63,7 +77,7 @@ mod tests {
     use super::*;
 
     fn entry(id: &str, version: u64) -> Entry {
-        Entry { id: OpaqueId::from_str(id), version, size: 10, written: 0, device: "a".into() }
+        Entry { id: OpaqueId::from_str(id), version, size: 10, written: 0, device: "a".into(), path: String::new() }
     }
 
     #[test]

@@ -49,6 +49,45 @@ pub fn open(folder: &FolderKey, id: &OpaqueId, version: u64, sealed: &[u8]) -> R
         .map_err(|_| anyhow!("the file could not be opened with this folder key"))
 }
 
+/// A key that only seals a path: apart from the one the content uses, so a sealed name is never a sealed blob.
+fn path_key(folder: &FolderKey) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update(b"freezer-path-v1");
+    h.update(folder.secret());
+    h.finalize().into()
+}
+
+/// The nonce for a path: one per file, since a path never changes (the id is made from it).
+fn path_nonce(id: &OpaqueId) -> [u8; 24] {
+    let mut h = Sha256::new();
+    h.update(b"freezer-pathnonce-v1");
+    h.update(id.as_str().as_bytes());
+    let digest = h.finalize();
+    let mut out = [0u8; 24];
+    out.copy_from_slice(&digest[..24]);
+    out
+}
+
+/// Seals a file's path inside the folder for the other devices. The server keeps it and cannot read it; a device that holds the
+/// folder key opens it and knows where to put the file. The id is the associated data, so a path cannot be moved to another file.
+pub fn seal_path(folder: &FolderKey, id: &OpaqueId, path: &str) -> Result<Vec<u8>> {
+    let cipher = XChaCha20Poly1305::new(Key::from_slice(&path_key(folder)));
+    let nonce = path_nonce(id);
+    cipher
+        .encrypt(XNonce::from_slice(&nonce), Payload { msg: path.as_bytes(), aad: id.as_str().as_bytes() })
+        .map_err(|_| anyhow!("the file's path could not be sealed"))
+}
+
+/// Opens a path another device sealed.
+pub fn open_path(folder: &FolderKey, id: &OpaqueId, sealed: &[u8]) -> Result<String> {
+    let cipher = XChaCha20Poly1305::new(Key::from_slice(&path_key(folder)));
+    let nonce = path_nonce(id);
+    let plain = cipher
+        .decrypt(XNonce::from_slice(&nonce), Payload { msg: sealed, aad: id.as_str().as_bytes() })
+        .map_err(|_| anyhow!("the file's path could not be opened with this folder key"))?;
+    String::from_utf8(plain).map_err(|_| anyhow!("the file's path did not read"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,6 +115,16 @@ mod tests {
     fn a_blob_cannot_be_moved_to_another_file() {
         let sealed = seal(&key(), &OpaqueId::from_str("aa"), 1, b"secret").unwrap();
         assert!(open(&key(), &OpaqueId::from_str("bb"), 1, &sealed).is_err());
+    }
+
+    #[test]
+    fn a_path_goes_up_sealed_and_comes_back_the_same() {
+        let id = OpaqueId::from_str("aa");
+        let sealed = seal_path(&key(), &id, "Photos/2026/holiday.jpg").unwrap();
+        assert!(!sealed.windows(6).any(|w| w == b"Photos"));
+        assert_eq!(open_path(&key(), &id, &sealed).unwrap(), "Photos/2026/holiday.jpg");
+        assert!(open_path(&FolderKey::from_bytes([4u8; 32]), &id, &sealed).is_err());
+        assert!(open_path(&key(), &OpaqueId::from_str("bb"), &sealed).is_err());
     }
 
     #[test]

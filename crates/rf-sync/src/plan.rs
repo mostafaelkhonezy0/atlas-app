@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use crate::ids::OpaqueId;
-use crate::index::{Index, Local};
+use crate::index::{Agreed, Index, Local};
 
 /// One thing to do.
 #[derive(Clone, Debug, PartialEq)]
@@ -41,17 +41,32 @@ impl Plan {
         self.actions.iter().filter(|a| matches!(a, Action::Conflict { .. })).count()
     }
 
-    /// Works out the run. `now` stamps the versions this device is about to write.
-    pub fn make(local: &BTreeMap<OpaqueId, Local>, remote: &Index, now: i64, device: &str) -> Plan {
+    /// Works out the run. `now` stamps the versions this device is about to write; `gone` is what this device had at the last
+    /// agreement and no longer has (its own deletions), with the version it agreed on.
+    pub fn make(local: &BTreeMap<OpaqueId, Local>, remote: &Index, gone: &BTreeMap<OpaqueId, Agreed>, now: i64, device: &str) -> Plan {
         let mut actions = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
         for (id, l) in local {
             seen.insert(id.clone());
             match remote.get(id) {
-                None => actions.push(Action::Send { id: id.clone() }),
+                None => {
+                    // (the server had it at the last agreement and does not now: another device deleted it, so it goes here too)
+                    if l.synced.is_some() {
+                        actions.push(Action::RemoveHere { id: id.clone() });
+                    } else {
+                        actions.push(Action::Send { id: id.clone() });
+                    }
+                }
                 Some(r) => {
-                    let local_changed = l.synced != Some(r.version);
-                    let remote_changed = r.written > l.written;
+                    // (a version and the file as it was at the last agreement: no clock is compared, since two machines' disagree)
+                    let local_changed = match l.synced {
+                        Some(a) => a.size != l.size || a.written != l.written,
+                        None => true,
+                    };
+                    let remote_changed = match l.synced {
+                        Some(a) => a.version != r.version,
+                        None => true,
+                    };
                     match (local_changed, remote_changed) {
                         // the device has not touched it since the agreement: take whatever the server has
                         (false, true) => actions.push(Action::Take { id: id.clone(), version: r.version }),
@@ -72,9 +87,15 @@ impl Plan {
             }
         }
         for r in &remote.entries {
-            if !seen.contains(&r.id) {
-                // gone here, still there: if this device is the one that deleted it, the server follows; otherwise it comes back
-                actions.push(Action::Take { id: r.id.clone(), version: r.version });
+            if seen.contains(&r.id) {
+                continue;
+            }
+            // gone here, still there: if this device deleted it and the server has not moved since, the server follows; if the
+            // server has a newer version, both sides changed it and the person decides; otherwise it is a file from elsewhere.
+            match gone.get(&r.id) {
+                Some(agreed) if agreed.version == r.version => actions.push(Action::RemoveThere { id: r.id.clone(), version: r.version }),
+                Some(_) => actions.push(Action::Conflict { id: r.id.clone() }),
+                None => actions.push(Action::Take { id: r.id.clone(), version: r.version }),
             }
         }
         let _ = now;
@@ -91,15 +112,19 @@ mod tests {
         OpaqueId::from_str(s)
     }
 
+    fn agreed(version: u64) -> Agreed {
+        Agreed { version, size: 5, written: 10 }
+    }
+
     fn remote(id: &str, version: u64, written: i64) -> Entry {
-        Entry { id: OpaqueId::from_str(id), version, size: 5, written, device: "other".into() }
+        Entry { id: OpaqueId::from_str(id), version, size: 5, written, device: "other".into(), path: String::new() }
     }
 
     #[test]
     fn a_file_only_here_goes_up() {
         let mut local = BTreeMap::new();
         local.insert(id("aa"), Local { id: id("aa"), size: 5, written: 10, synced: None });
-        let plan = Plan::make(&local, &Index::default(), 0, "me");
+        let plan = Plan::make(&local, &Index::default(), &BTreeMap::new(), 0, "me");
         assert_eq!(plan.actions, vec![Action::Send { id: id("aa") }]);
     }
 
@@ -107,27 +132,50 @@ mod tests {
     fn a_file_only_there_comes_down() {
         let mut index = Index::default();
         index.insert(remote("bb", 1, 10));
-        let plan = Plan::make(&BTreeMap::new(), &index, 0, "me");
+        let plan = Plan::make(&BTreeMap::new(), &index, &BTreeMap::new(), 0, "me");
         assert_eq!(plan.actions, vec![Action::Take { id: id("bb"), version: 1 }]);
     }
 
     #[test]
     fn both_sides_moving_is_a_conflict() {
         let mut local = BTreeMap::new();
-        local.insert(id("cc"), Local { id: id("cc"), size: 5, written: 10, synced: Some(1) });
+        local.insert(id("cc"), Local { id: id("cc"), size: 5, written: 11, synced: Some(agreed(1)) });
         let mut index = Index::default();
         index.insert(remote("cc", 2, 20));
-        let plan = Plan::make(&local, &index, 0, "me");
+        let plan = Plan::make(&local, &index, &BTreeMap::new(), 0, "me");
         assert_eq!(plan.conflicts(), 1);
+    }
+
+    #[test]
+    fn a_file_the_server_no_longer_has_is_removed_here() {
+        let mut local = BTreeMap::new();
+        local.insert(id("gg"), Local { id: id("gg"), size: 5, written: 5, synced: Some(agreed(1)) });
+        let plan = Plan::make(&local, &Index::default(), &BTreeMap::new(), 0, "me");
+        assert_eq!(plan.actions, vec![Action::RemoveHere { id: id("gg") }]);
+    }
+
+    #[test]
+    fn a_file_deleted_here_is_deleted_there_and_one_the_server_moved_is_a_conflict() {
+        let mut index = Index::default();
+        index.insert(remote("ee", 1, 10));
+        index.insert(remote("ff", 2, 20));
+        let mut gone = BTreeMap::new();
+        gone.insert(id("ee"), agreed(1));
+        gone.insert(id("ff"), agreed(1));
+        let plan = Plan::make(&BTreeMap::new(), &index, &gone, 0, "me");
+        assert_eq!(
+            plan.actions,
+            vec![Action::RemoveThere { id: id("ee"), version: 1 }, Action::Conflict { id: id("ff") }]
+        );
     }
 
     #[test]
     fn an_untouched_file_follows_the_server() {
         let mut local = BTreeMap::new();
-        local.insert(id("dd"), Local { id: id("dd"), size: 5, written: 5, synced: Some(1) });
+        local.insert(id("dd"), Local { id: id("dd"), size: 5, written: 10, synced: Some(agreed(1)) });
         let mut index = Index::default();
         index.insert(remote("dd", 2, 20));
-        let plan = Plan::make(&local, &index, 0, "me");
+        let plan = Plan::make(&local, &index, &BTreeMap::new(), 0, "me");
         assert_eq!(plan.actions, vec![Action::Take { id: id("dd"), version: 2 }]);
     }
 }
