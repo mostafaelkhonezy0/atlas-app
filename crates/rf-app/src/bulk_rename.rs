@@ -370,7 +370,7 @@ fn checkbox(id: &'static str, label: &'static str, on: bool, p: &Palette) -> Sta
         .cursor_pointer()
         .text_sm()
         // the library's check (24 x 24, radius 7)
-        .child(crate::design::controls::check(p, on))
+        .child(crate::design::controls::check_bounce(id, p, on))
         .child(label)
 }
 
