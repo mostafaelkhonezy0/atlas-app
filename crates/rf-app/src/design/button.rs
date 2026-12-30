@@ -191,3 +191,17 @@ pub fn icon_toggle(id: impl Into<ElementId>, icon_name: Option<L>, on: bool, tip
     }
     b
 }
+
+/// A button in a row of buttons, to the controls file (2026-12-30): equal parts of the row, and the one under the pointer takes
+/// 1.7 parts of the row's own width while its neighbours give way, so the row never changes size. The growth is a style on hover, so
+/// a row of these needs nothing shared between them: the row's width stays put and the buttons inside it move.
+pub fn text_flex(id: impl Into<ElementId>, label: impl Into<SharedString>, primary: bool, enabled: bool, p: &Palette) -> Stateful<Div> {
+    let b = text(id, label, primary, enabled, p).flex_grow(1.0);
+    if enabled { b.hover(|s| s.flex_grow(1.7)) } else { b }
+}
+
+/// The same with a symbol before the label.
+pub fn text_icon_flex(id: impl Into<ElementId>, icon_name: L, label: impl Into<SharedString>, primary: bool, enabled: bool, p: &Palette) -> Stateful<Div> {
+    let b = text_icon(id, icon_name, label, primary, enabled, p).flex_grow(1.0);
+    if enabled { b.hover(|s| s.flex_grow(1.7)) } else { b }
+}
