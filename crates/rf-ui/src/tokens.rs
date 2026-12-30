@@ -253,7 +253,7 @@ pub mod input {
     pub const FIELD_HEIGHT: Rems = rems(2.);
     // These fields share a row with fixed-height controls.
     pub const TOOLBAR_HEIGHT: Pixels = px(30.);
-    pub const FORM_HEIGHT: Pixels = px(30.);
+    pub const FORM_HEIGHT: Pixels = px(31.5);
     pub const DIALOG_HEIGHT: Pixels = px(32.);
     pub const PALETTE_HEIGHT: Pixels = px(36.);
     pub const FIELD_X: Pixels = px(9.);
