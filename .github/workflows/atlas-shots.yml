@@ -8,6 +8,10 @@ on:
       run_id:
         description: "Run id of a finished Atlas release run (artifact atlas-release)"
         required: true
+      pages:
+        description: "Settings pages to photograph: all, or a slice of the list like 1-30 / 31-60 (empty = all). The sweep of every page is what runs the job into its 30 minutes."
+        required: false
+        default: "all"
 
 permissions:
   actions: read
@@ -16,7 +20,7 @@ permissions:
 jobs:
   quick:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Download the built artifact
         shell: pwsh
@@ -536,6 +540,18 @@ jobs:
             "about/about",
             "about/help"
           )
+          # (the sweep is the long step: `pages: 1-30` and `pages: 31-60` photograph it in two runs, and neither runs into
+          # the job's minutes)
+          $slice = "${{ inputs.pages }}".Trim()
+          if ($slice -and $slice -ne "all") {
+            $parts = $slice -split "-"
+            $from = [int]$parts[0]
+            $to = if ($parts.Count -gt 1) { [int]$parts[1] } else { $from }
+            if ($from -lt 1) { $from = 1 }
+            if ($to -gt $pages.Count) { $to = $pages.Count }
+            $pages = $pages[($from - 1)..($to - 1)]
+            Write-Host "pages $from..$to of the list"
+          }
           $i = 0
           foreach ($page in $pages) {
             $i++
