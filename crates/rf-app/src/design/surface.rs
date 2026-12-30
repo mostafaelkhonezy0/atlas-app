@@ -35,10 +35,9 @@ pub fn settings_row(p: &Palette, title: String, line: String, right: Vec<AnyElem
     page_card_with(p, p.hover)
         .child(
             h_flex()
-                .min_h(px(56.))
-                .pl_4()
-                .pr_2()
-                .py_2()
+                .min_h(px(52.))
+                // the same padding on all four sides (Mohamed, 2026-12-30: the margins were not equal after the controls shrank)
+                .p(px(12.))
                 .gap_x_3()
                 .gap_y(rf_ui::tokens::space::SM)
                 .items_center()
