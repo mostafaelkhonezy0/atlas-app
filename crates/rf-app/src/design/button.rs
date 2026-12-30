@@ -80,15 +80,15 @@ pub fn text(id: impl Into<ElementId>, label: impl Into<SharedString>, primary: b
     b = if primary {
         b.bg(p.accent).text_color(p.accent_text).font_weight(FontWeight::MEDIUM)
     } else {
-        // no border and no shadow (the controls file), so a secondary button has to carry a surface of its own: on a card the card's
-        // own fill made it read as plain text, so it takes the theme's hover grey and deepens to the pressed grey under the pointer
-        b.bg(p.hover).text_color(p.text)
+        // no border and no shadow (the controls file), so a secondary button carries a wash of the ink: the theme's hover grey is
+        // within a shade of the card it sits on and left the button reading as plain text
+        b.bg(p.text.opacity(0.10)).text_color(p.text)
     };
     if enabled {
         b = if primary {
             b.cursor_pointer().hover(move |s| s.opacity(0.9)).active(move |s| s.opacity(0.82))
         } else {
-            b.cursor_pointer().hover(move |s| s.bg(pressed)).active(move |s| s.bg(pressed))
+            b.cursor_pointer().hover(move |s| s.bg(p.text.opacity(0.16))).active(move |s| s.bg(p.text.opacity(0.22)))
         };
     } else {
         b = b.opacity(0.45);
@@ -121,13 +121,13 @@ pub fn text_icon(
     b = if primary {
         b.bg(p.accent).text_color(ink).font_weight(FontWeight::MEDIUM)
     } else {
-        b.bg(p.hover).text_color(ink)
+        b.bg(ink.opacity(0.10)).text_color(ink)
     };
     if enabled {
         b = if primary {
             b.cursor_pointer().hover(move |s| s.opacity(0.9)).active(move |s| s.opacity(0.82))
         } else {
-            b.cursor_pointer().hover(move |s| s.bg(pressed)).active(move |s| s.bg(pressed))
+            b.cursor_pointer().hover(move |s| s.bg(p.text.opacity(0.16))).active(move |s| s.bg(p.text.opacity(0.22)))
         };
     } else {
         b = b.opacity(0.45);
