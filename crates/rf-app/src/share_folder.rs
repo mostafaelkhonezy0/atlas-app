@@ -96,8 +96,8 @@ impl Net {
 impl Http for Net {
     fn get(&self, url: &str) -> Result<Vec<u8>> {
         let mut resp = self.agent.get(url).header("User-Agent", Self::ua()).call().map_err(|e| anyhow!("{e}"))?;
-        if resp.status() != 200 {
-            return Err(anyhow!("the server answered {}", resp.status()));
+        if resp.status().as_u16() != 200 {
+            return Err(anyhow!("the server answered {}", resp.status().as_u16()));
         }
         Ok(resp.body_mut().read_to_vec().map_err(|e| anyhow!("{e}"))?)
     }
@@ -108,16 +108,16 @@ impl Http for Net {
             req = req.header(*k, *v);
         }
         let mut resp = req.send(body).map_err(|e| anyhow!("{e}"))?;
-        if resp.status() != 200 {
-            return Err(anyhow!("the server answered {}", resp.status()));
+        if resp.status().as_u16() != 200 {
+            return Err(anyhow!("the server answered {}", resp.status().as_u16()));
         }
         Ok(resp.body_mut().read_to_vec().map_err(|e| anyhow!("{e}"))?)
     }
 
     fn delete(&self, url: &str) -> Result<()> {
         let resp = self.agent.delete(url).header("User-Agent", Self::ua()).call().map_err(|e| anyhow!("{e}"))?;
-        if resp.status() >= 300 {
-            return Err(anyhow!("the server answered {}", resp.status()));
+        if resp.status().as_u16() >= 300 {
+            return Err(anyhow!("the server answered {}", resp.status().as_u16()));
         }
         Ok(())
     }
