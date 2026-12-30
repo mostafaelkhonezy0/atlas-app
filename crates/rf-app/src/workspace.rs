@@ -1079,6 +1079,10 @@ pub struct Workspace {
     last_title: String,
     /// Tab strip scrolling (many tabs): keeps the active tab in view.
     tab_scroll: ScrollHandle,
+    /// The sidebar's own list (Home, the pins, the tree, the drives, the tags). It used to track the folder tree's handle, and
+    /// the tree drew its own scroller with that same handle inside this one: whichever was built last took the offset back, so
+    /// the sidebar would not stay scrolled (the user, 2026-12-30: "the sidebar does not scroll").
+    sidebar_list_scroll: ScrollHandle,
     sidebar_scroll_hovered: bool,
     /// A file drag rests near the top (-1) or the bottom (1) edge of the sidebar's list, which then scrolls by itself (issue 301).
     sidebar_edge: i8,
@@ -3736,6 +3740,7 @@ impl Workspace {
             bulk_window: None,
             last_title: String::new(),
             tab_scroll: ScrollHandle::new(),
+            sidebar_list_scroll: ScrollHandle::new(),
             sidebar_scroll_hovered: false,
             sidebar_edge: 0,
             _sidebar_edge_task: None,
@@ -11395,7 +11400,7 @@ impl Workspace {
         let section_divider = p.divider;
         let colors = scroll::classic(p.dark);
         let bar_id = if rail { "sidebar-scrollbar-rail" } else { "sidebar-scrollbar" };
-        let sidebar_scroll = self.side_tree.scroll_handle().clone();
+        let sidebar_scroll = self.sidebar_list_scroll.clone();
         let sidebar_scrollable = sidebar_scroll.max_offset().y > px(0.);
         // The Windows look's wide scrollbar with its track and arrows only where Windows itself draws scrollbars always (Settings ›
         // Accessibility › Visual effects); otherwise the thin one that shows while scrolling, as Explorer's own and our list's (issue
@@ -14117,13 +14122,15 @@ impl Workspace {
                             this.sidebar_edge = 0;
                             return false;
                         }
-                        let scroll = this.side_tree.scroll_handle().clone();
-                        let (now, most) = (scroll.offset(), scroll.max_offset());
-                        // (the offset runs from 0 down to minus the most)
-                        let y = (now.y - px(EDGE_STEP * dir as f32)).clamp(-most.y, px(0.));
-                        if y != now.y {
-                            scroll.set_offset(point(now.x, y));
-                            cx.notify();
+                        // (both scrollers the sidebar has: its own list, and the folder tree inside it when that has room to move)
+                        for scroll in [this.sidebar_list_scroll.clone(), this.side_tree.scroll_handle().clone()] {
+                            let (now, most) = (scroll.offset(), scroll.max_offset());
+                            // (the offset runs from 0 down to minus the most)
+                            let y = (now.y - px(EDGE_STEP * dir as f32)).clamp(-most.y, px(0.));
+                            if y != now.y {
+                                scroll.set_offset(point(now.x, y));
+                                cx.notify();
+                            }
                         }
                         true
                     })
