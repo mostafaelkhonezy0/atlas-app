@@ -94,6 +94,27 @@ impl Store {
     }
 
     /// Changes whenever the pinned entries do (which they are, their order, how they paste): the file that holds them is behind then.
+    /// New limits from Settings: they apply at once, and what no longer fits is dropped oldest-unpinned first (the same order
+    /// `add` evicts in), so lowering the room frees it now rather than at the next copy.
+    pub fn set_limits(&mut self, limits: Limits) {
+        self.limits = limits;
+        while self.list.len() > self.limits.max_entries || self.total > self.limits.max_total_bytes {
+            match self.list.iter().rposition(|e| !e.pinned) {
+                Some(i) => {
+                    let mut gone = self.list.remove(i).unwrap();
+                    self.total -= gone.kept.size();
+                    gone.kept.wipe();
+                }
+                None => break,
+            }
+        }
+    }
+
+    /// The limits it runs under.
+    pub fn limits(&self) -> Limits {
+        Limits { ..self.limits }
+    }
+
     pub fn pins_revision(&self) -> u64 {
         self.pins_revision
     }
