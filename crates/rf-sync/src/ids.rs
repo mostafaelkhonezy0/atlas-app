@@ -39,7 +39,12 @@ impl FolderKey {
         Some(FolderKey(out))
     }
 
-    /// The key the server sees nothing of: it only ever sees the ids this makes.
+    /// The bytes, for the layer that seals a file's content with them.
+    pub(crate) fn secret(&self) -> [u8; 32] {
+        self.0
+    }
+
+    /// The key the server sees nothing about: it only ever sees the ids this makes.
     fn subkey(&self, purpose: &[u8]) -> [u8; 32] {
         let mut h = Sha256::new();
         h.update(b"freezer-share-v1");
