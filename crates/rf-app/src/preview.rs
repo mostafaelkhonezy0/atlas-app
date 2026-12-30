@@ -1712,12 +1712,15 @@ impl Preview {
                 let path = path.clone();
                 let p2 = path.clone();
                 let md = is_markdown(e);
+                // (JSON on one long line is unreadable as it is: it is shown with its own indentation)
+                let json = e.ext.eq_ignore_ascii_case("json");
                 let read = cx.background_spawn(async move {
                     // inside an archive: the extracted copy (small members only)
                     let real = if p2.exists() { Some(p2.clone()) } else { crate::archive_view::real_copy(&p2) };
                     // (Markdown without HTML blocks: they close the app, see `html_blocks_as_text`; GitHub's alerts as titled quotes,
                     // as DirectLook shows them, Discord 2026-12-09)
                     real.and_then(|r| read_text_head(&r)).map(|t| {
+                        let t = if json { pretty_json(&t).unwrap_or(t) } else { t };
                         if md {
                             (PreviewText::Markdown(crate::look::viewers::markdown::parse(&t)), None)
                         } else {
@@ -1832,6 +1835,12 @@ pub(crate) fn item_property_rows(
 /// The text of the pane with its code colours, from the same highlighter the Space preview uses (issue 3679: the pane showed
 /// a code file as plain text while the Space preview coloured it). Plain text and text with right to left letters keep the
 /// plain drawing: its right to left rows are laid out by rf-ui, which knows nothing of the colours.
+/// JSON with its own indentation, when it is JSON at all (a broken one is shown as it is).
+fn pretty_json(text: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    serde_json::to_string_pretty(&v).ok()
+}
+
 fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spans>, window: &Window, cx: &App) -> AnyElement {
     let Some(spans) = spans.filter(|s| !s.is_empty()) else {
         return rf_ui::text::plain_text(text, window, cx);
@@ -1839,11 +1848,16 @@ fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spa
     if crate::rtl::has_rtl(text) {
         return rf_ui::text::plain_text(text, window, cx);
     }
+    // a number beside every line, as wide as the longest one needs (the user, 2026-12-30: "code with line numbers")
+    let lines: Vec<&str> = text.lines().collect();
+    let digits = lines.len().to_string().len().max(2);
+    let gutter = px(6.0 + digits as f32 * 7.6);
+    let dim = crate::theme::Palette::for_window(window).text_secondary;
     div()
         .w_full()
         .flex()
         .flex_col()
-        .children(text.lines().enumerate().map(|(i, line)| {
+        .children(lines.iter().enumerate().map(|(i, line)| {
             let raw = spans.get(i).cloned().unwrap_or_default();
             let (line, raw) = crate::look::viewers::text::expand_tabs(line, &raw);
             let highlights: Vec<(std::ops::Range<usize>, HighlightStyle)> = raw
@@ -1853,7 +1867,18 @@ fn code_text(text: &SharedString, spans: Option<&crate::look::viewers::text::Spa
                 .collect();
             // (an empty line keeps its height)
             let shown = if line.is_empty() { " ".to_string() } else { line };
-            div().child(StyledText::new(shown).with_highlights(highlights)).into_any_element()
+            h_flex()
+                .items_start()
+                .child(
+                    div()
+                        .flex_shrink_0()
+                        .w(gutter)
+                        .pr(px(6.))
+                        .text_color(dim)
+                        .child(format!("{:>width$}", i + 1, width = digits)),
+                )
+                .child(div().flex_1().child(StyledText::new(shown).with_highlights(highlights)))
+                .into_any_element()
         }))
         .into_any_element()
 }
