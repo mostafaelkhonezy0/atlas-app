@@ -258,6 +258,21 @@ pub fn status(cx: &App) -> Status {
 static WAS_KEPT: AtomicBool = AtomicBool::new(false);
 
 /// Whether the user wants the pinned entries on disk (Settings → `clip_keep_pins`, a part of the history).
+/// The history's limits as Settings has them: how many entries it keeps, and the room they may take (a picture may take half
+/// the room and one text entry a quarter, so a single big copy cannot push everything else out).
+fn limits_from_settings(cx: &App) -> Limits {
+    let (keep, room) = cx
+        .try_global::<Settings>()
+        .map(|s| (usize::from(s.clip_keep.clamp(10, 500)), usize::from(s.clip_room_mb.clamp(2, 128)) << 20))
+        .unwrap_or((50, 8 << 20));
+    Limits {
+        max_entries: keep,
+        max_total_bytes: room,
+        max_text_bytes: (room / 4).max(1 << 20),
+        max_image_bytes: (room / 2).max(1 << 20),
+    }
+}
+
 fn keeps_pins(cx: &App) -> bool {
     cx.try_global::<Settings>().is_some_and(|s| s.shell_clip_panel && s.clip_keep_pins)
 }
@@ -268,6 +283,8 @@ fn pins_path() -> Option<std::path::PathBuf> {
 
 pub fn sync(cx: &mut App) {
     let keep = keeps_pins(cx);
+    // (the size the history keeps: the store is made with it, and a later change is put on the running one below)
+    let limits = limits_from_settings(cx);
     let forget = WAS_KEPT.swap(keep, Ordering::AcqRel) && !keep;
     if !wanted(cx) {
         if cx.has_global::<Recording>() {
@@ -290,6 +307,14 @@ pub fn sync(cx: &mut App) {
         return;
     }
     if let Some(r) = cx.try_global::<Recording>() {
+        // A change of the history's size in Settings applies at once: the store drops what no longer fits, oldest unpinned first.
+        {
+            let mut store = r.store.lock();
+            if store.limits().max_entries != limits.max_entries || store.limits().max_total_bytes != limits.max_total_bytes {
+                store.set_limits(limits);
+                r.changes.fetch_add(1, Ordering::Release);
+            }
+        }
         // The switch while the history runs: what is pinned now goes to the disk, or the file goes.
         if let Some(pins) = r.pins.clone() && pins.want(keep) {
             let (store, changes) = (r.store.clone(), r.changes.clone());
@@ -307,7 +332,7 @@ pub fn sync(cx: &mut App) {
     cx.spawn(async move |cx| {
         let pool = cx.background_executor().clone();
         let started = cx.background_executor().spawn_blocking(move || {
-            let mut store = Store::new(Limits::default());
+            let mut store = Store::new(limits);
             let pins = pins_path().map(|path| Arc::new(PinFile::open(path, keep, &mut store)));
             let store = Arc::new(Mutex::new(store));
             let changes = Arc::new(AtomicU64::new(1));

@@ -7192,12 +7192,39 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         s.shell_clip_panel,
         |s, v| s.shell_clip_panel = v,
         || {
-            vec![Kid::of(sub(
-                p,
-                t!("Sabitlenenler yeniden başlatınca da kalsın"),
-                Some(t!("Yalnızca sabitledikleriniz, Windows hesabınız için şifrelenerek diske kaydedilir; diğer kopyalar bellekte kalır. Bu ayarı ya da pano geçmişini kapatınca dosya silinir.")),
-                sw("clipboard-keep-pins", p, s.clip_keep_pins, |s, v| s.clip_keep_pins = v),
-            ))]
+            vec![
+                Kid::of(sub(
+                    p,
+                    t!("Sabitlenenler yeniden başlatınca da kalsın"),
+                    Some(t!("Yalnızca sabitledikleriniz, Windows hesabınız için şifrelenerek diske kaydedilir; diğer kopyalar bellekte kalır. Bu ayarı ya da pano geçmişini kapatınca dosya silinir.")),
+                    sw("clipboard-keep-pins", p, s.clip_keep_pins, |s, v| s.clip_keep_pins = v),
+                )),
+                // (how much the history keeps: Windows' own history keeps 25; these are the steps that suit a file manager)
+                Kid::of(sub(
+                    p,
+                    t!("Geçmişte kaç öğe tutulsun"),
+                    Some(t!("En eski kopya, sınır dolunca düşer. Sabitledikleriniz sayılmaz ve silinmez.")),
+                    dropdown(
+                        "clipboard-keep",
+                        p,
+                        s.clip_keep,
+                        vec![(20, "20".to_string()), (50, "50".to_string()), (100, "100".to_string()), (200, "200".to_string())],
+                        |s, v| s.clip_keep = v,
+                    ),
+                )),
+                Kid::of(sub(
+                    p,
+                    t!("Geçmişin kaplayabileceği alan"),
+                    Some(t!("Toplam yer; bir resim bunun en fazla yarısını, bir metin çeyreğini alır. Küçültünce en eski kopyalar hemen düşer.")),
+                    dropdown(
+                        "clipboard-room",
+                        p,
+                        s.clip_room_mb,
+                        vec![(4, "4 MB".to_string()), (8, "8 MB".to_string()), (16, "16 MB".to_string()), (32, "32 MB".to_string())],
+                        |s, v| s.clip_room_mb = v,
+                    ),
+                )),
+            ]
         },
         cx,
     );
