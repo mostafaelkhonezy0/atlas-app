@@ -72,8 +72,11 @@ fn codewords(payload: &[u8]) -> Vec<u8> {
     for &b in payload {
         push_bits(&mut bits, b as u32, 8);
     }
-    push_bits(&mut bits, 0, (cap - bits.len()).min(4));
-    push_bits(&mut bits, 0, (8 - bits.len() % 8) % 8);
+    // (the counts are worked out before the borrow: `push_bits(&mut bits, .., bits.len())` cannot be written in one line)
+    let terminator = (cap - bits.len()).min(4);
+    push_bits(&mut bits, 0, terminator);
+    let to_byte = (8 - bits.len() % 8) % 8;
+    push_bits(&mut bits, 0, to_byte);
     let mut pad = 0xECu8;
     while bits.len() < cap {
         push_bits(&mut bits, pad as u32, 8);

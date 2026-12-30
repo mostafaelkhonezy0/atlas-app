@@ -13362,23 +13362,40 @@ impl FolderView {
     /// Home: This PC - the user's own folders and the drives, the way Explorer's "This PC" shows them. The files opened last and the
     /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
-        let (folders, drives) = {
+        let (drives, folders, recent) = {
             let places = self.places.read(cx);
-            let folders: Vec<(String, std::path::PathBuf, L)> = places
+            let s = cx.global::<crate::settings::Settings>();
+            // One list, no headings (Mohamed, 2026-12-31): the drives first, all of them in one row - the letters, and whatever is
+            // plugged in beside them; then the folders, named and pictured exactly as the sidebar names them; then the files opened
+            // last.
+            let drives: Vec<(String, std::path::PathBuf, L)> = crate::places::sorted_by_letter(&places.drives)
+                .into_iter()
+                .map(|d| (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d)))
+                .collect();
+            let mut folders: Vec<(String, std::path::PathBuf, L)> = places
                 .user_folders
                 .iter()
                 // (the name the sidebar shows for the same folder: `pin_title` is what translates it, so the tile and the row
                 // never disagree - the Arabic page had Turkish names under the tiles)
                 .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known)))
                 .collect();
-            let drives: Vec<(String, std::path::PathBuf, L)> = crate::places::sorted_by_letter(&places.drives)
-                .into_iter()
-                .map(|d| (crate::places::drive_name(d), d.root.clone(), L::HardDrive))
-                .collect();
-            (folders, drives)
-        };
-        let heading = |text: &'static str| {
-            div().pt_2().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text)
+            // the folders pinned to the sidebar stand with them, under their own names
+            for pin in &places.pinned {
+                if !folders.iter().any(|(_, path, _)| *path == pin.path) {
+                    folders.push((crate::places::pin_title(pin, &s.pinned_names), pin.path.clone(), L::Folder));
+                }
+            }
+            let (cleared, removed, hidden) = (s.recent_cleared_ms, s.recent_removed.clone(), s.recent_hidden.clone());
+            let mut recent: Vec<(String, std::path::PathBuf, L)> = crate::places::recent_without_pub(
+                places.recent.iter().filter(|r| !r.is_dir && r.used_ms > cleared).cloned().collect(),
+                &removed,
+            )
+            .into_iter()
+            .filter(|r| !hidden.iter().any(|h| h.hides(&r.target.to_string_lossy(), r.used_ms)))
+            .map(|r| (r.name.clone(), r.target.clone(), L::File))
+            .collect();
+            recent.truncate(12);
+            (drives, folders, recent)
         };
         let mut page = v_flex()
             .id("this-pc")
@@ -13386,11 +13403,12 @@ impl FolderView {
             .overflow_y_scroll()
             .p_6()
             .gap_3()
-            .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")))
-            .child(heading(t!("Klasörler")));
-        page = page.child(self.pc_tiles(p, &folders, cx));
-        page = page.child(heading(t!("Sürücüler")));
+            .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")));
         page = page.child(self.pc_tiles(p, &drives, cx));
+        page = page.child(self.pc_tiles(p, &folders, cx));
+        if !recent.is_empty() {
+            page = page.child(self.pc_tiles(p, &recent, cx));
+        }
         page.into_any_element()
     }
 
