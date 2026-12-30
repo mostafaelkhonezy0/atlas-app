@@ -44,17 +44,17 @@ pub const SL_BORDER: f32 = 1.0;
 pub const SL_TRACK_H: f32 = 4.0;
 /// The track's radius and the thumb's (no capsules: the controls file's 4 and 8).
 pub const SL_TRACK_RADIUS: f32 = 4.0;
-pub const SL_THUMB_RADIUS: f32 = 8.0;
+pub const SL_THUMB_RADIUS: f32 = 7.0;
 /// The three lines on the thumb, as on the switch's knob: 2 px wide, 3 px apart, 12 px tall.
 pub const SL_LINE_W: f32 = 2.0;
-pub const SL_LINE_H: f32 = 10.0;
+pub const SL_LINE_H: f32 = 9.0;
 pub const SL_LINE_GAP: f32 = 2.0;
 /// The thumb at rest: Freezer's own 30 x 20, white with an 8 px corner and the file's three lines.
-pub const SL_REST_W: f32 = 30.0;
-pub const SL_REST_H: f32 = 20.0;
+pub const SL_REST_W: f32 = 26.0;
+pub const SL_REST_H: f32 = 17.0;
 /// The thumb while it is dragged or the pointer is down on it: the file's 112 %, so 34 x 22 here. No lens and no shadow (DESIGN.md).
-pub const SL_HELD_W: f32 = 34.0;
-pub const SL_HELD_H: f32 = 22.0;
+pub const SL_HELD_W: f32 = 29.0;
+pub const SL_HELD_H: f32 = 19.0;
 
 /// The thumb's box relative to its resting box (`SL_REST_W` x `SL_REST_H`, the one the value places). The held thumb grows about the
 /// centre, so the centre stays exactly on the value.
