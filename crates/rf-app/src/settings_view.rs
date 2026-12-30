@@ -2023,7 +2023,10 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
         nav_scroll.set_offset(Point::default());
     }
     // (scrolls: the 13 entries need more than the 420 px the window may be as low as)
-    let mut nav = v_flex().id("settings-nav").w(px(if strip { NAV_STRIP_W } else { NAV_W })).flex_shrink_0().h_full().overflow_y_scroll().track_scroll(&nav_scroll).px_3();
+    // `min_h_0`: a flex child is as tall as its content unless it is told it may be shorter, and a list that is as tall as its
+    // content has nothing to scroll — it grew past the window and the window cut it (Mohamed, 2026-12-30: "I cannot scroll the
+    // settings list at all"). The page beside it already says `min_w_0` for the same reason.
+    let mut nav = v_flex().id("settings-nav").w(px(if strip { NAV_STRIP_W } else { NAV_W })).flex_shrink_0().h_full().min_h_0().overflow_y_scroll().track_scroll(&nav_scroll).px_3();
     // (no gap between the rows, or the pointer moving from one to the next is over neither: each row's hit area takes half of the
     // 2 px on either side. What stands above them gives the first row's half back, so that nothing moves)
     nav = if strip { nav.pt(rems(1.1875)) } else { nav.pt_5() };

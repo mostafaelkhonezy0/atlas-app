@@ -10,8 +10,11 @@ use super::layout::{DockEdge, Rect, px};
 /// The gap between an island's visible glass and the panel above it, logical px.
 pub const GAP: f32 = 8.0;
 
-/// Opening and closing take this long (eased).
-pub const ANIM_MS: u32 = 120;
+/// Opening and closing take this long (eased). 120 ms was too quick to read as a movement: a panel that grows a whole tray
+/// section in an eighth of a second lands rather than opens (Mohamed, 2026-12-30: "the right side loses its smoothness when it
+/// expands"). 200 ms is the same curve over a time the eye can follow, and it is used for the closing as well, so the two are
+/// the same movement backwards.
+pub const ANIM_MS: u32 = 200;
 /// The panel rises this far (logical px) while it opens and sinks the same while it closes.
 pub const RISE_PX: f32 = 6.0;
 

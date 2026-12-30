@@ -16,6 +16,20 @@ use crate::undo::UndoOp;
 // name is retired every few months, so this asks for whichever lite model Gemini serves now.
 const MODEL: &str = "gemini-flash-lite-latest";
 
+/// The models asked in turn when the one before is busy: the same family, the bigger one first. "This model is currently
+/// experiencing high demand" is the service being full, not the request being wrong (Mohamed, 2026-12-30), so the answer waits a
+/// moment and asks the next model rather than handing the sentence to the person.
+const MODELS_BESIDE: &[&str] = &["gemini-flash-latest", "gemini-flash-lite-latest"];
+
+/// How long to wait before asking the same model again: short, and only once.
+const RETRY_WAIT_MS: u64 = 700;
+
+/// Whether an answer failed because the service was busy, rather than because the request was refused.
+fn busy(answer: &str) -> bool {
+    let a = answer.to_ascii_lowercase();
+    a.contains("high demand") || a.contains("overloaded") || a.contains("unavailable") || a.contains("429") || a.contains("503")
+}
+
 /// What the model is told, and the only shape it may answer in. The language line is there because the rules said nothing about it
 /// and the model answered in English whatever was written (Mohamed, 2026-12-29: "it does not speak Arabic").
 const RULES: &str = "You are Atlas, a Windows file manager's assistant. Answer with JSON only, no prose, in this shape: \
@@ -84,7 +98,32 @@ fn context_of(files: &[PathBuf], folder: &Path) -> String {
 
 /// The plan Gemini answers with, as JSON.
 fn ask(instruction: &str, context: &str, key: &str) -> Result<Value, String> {
-    let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent");
+    // The chosen model, then the ones beside it, and a second try at each after a short wait. A refusal that is not the service
+    // being busy (a bad key, a malformed request) comes back at once: asking again would only make the person wait longer.
+    let mut last = String::new();
+    for model in std::iter::once(&MODEL).chain(MODELS_BESIDE.iter()).copied() {
+        for attempt in 0..2 {
+            match ask_with(model, instruction, context, key) {
+                Ok(v) => return Ok(v),
+                Err(e) => {
+                    let stop = !busy(&e);
+                    last = e;
+                    if stop {
+                        return Err(last);
+                    }
+                    if attempt == 0 {
+                        std::thread::sleep(std::time::Duration::from_millis(RETRY_WAIT_MS));
+                    }
+                }
+            }
+        }
+    }
+    Err(last)
+}
+
+/// One request to one model.
+fn ask_with(model: &str, instruction: &str, context: &str, key: &str) -> Result<Value, String> {
+    let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
     let agent = crate::addons::agent_with(std::time::Duration::from_secs(60), &url);
     let body = json!({
         "systemInstruction": {"parts": [{"text": RULES}]},

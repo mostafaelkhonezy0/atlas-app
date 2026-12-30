@@ -13087,7 +13087,9 @@ impl FolderView {
                         // own effect must not be overwritten by the list's)
                         let inside = ev.bounds.contains(&ev.event.position);
                         let menu = &cx.global::<crate::settings::Settings>().menu;
-                        let ring_on = menu.convert_ring;
+                        // The ring comes only for a drag with Shift held (Mohamed, 2026-12-30: "it should not appear on its own").
+                        // A plain drag over the empty part of the folder is a drop that does nothing, not an invitation to convert.
+                        let ring_on = menu.convert_ring && window.modifiers().shift;
                         // (an open ring takes the moves outside the list too: a slice may lie over the toolbar)
                         let (ring_owns, notify, wait) = if inside || this.ring.open.is_some() {
                             this.ring_drag_move(ev.event.position - ev.bounds.origin, ev.drag(cx).paths(), ring_on)

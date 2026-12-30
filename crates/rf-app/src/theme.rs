@@ -757,22 +757,15 @@ pub fn selection_pill(p: &Palette) -> Div {
     selection_pill_joined(p, false, false)
 }
 
+/// **A selection is a fill, and nothing else** (Mohamed, 2026-12-30: "take the line beside the selected file away"). The bar down
+/// the row's edge is gone from every list at once: the neutral wash is what says a row is chosen, and the accent stays out of it.
+/// The two functions stay so their callers need no change, and so a bar can come back in one place if it is ever wanted again.
+
 /// The pill of a selected row whose neighbour above or below is selected too: it reaches nearly to that edge with a square end, so
 /// that a run of selected rows reads as ONE line cut between its rows, each row still counted by its own piece. The gaps should
 /// look cut, not like separate lines (they were rounded pills 4 px apart).
-pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
-    let (top, bottom) = pill_insets(above, below);
-    let r = px(1.5);
+pub fn selection_pill_joined(_p: &Palette, _above: bool, _below: bool) -> Div {
     div()
-        .absolute()
-        .left(px(0.))
-        .top(px(top))
-        .bottom(px(bottom))
-        .w(px(3.))
-        .when(!above, |d| d.rounded_tl(r).rounded_tr(r))
-        .when(!below, |d| d.rounded_bl(r).rounded_br(r))
-        // (the marker is the ink, not the accent: a selection says where you are, it does not ask to be pressed)
-        .bg(p.text_secondary)
 }
 
 /// How far the pill stays from the row's top and bottom: 8 px on a side with no selected neighbour, 1 px towards one (a 2 px cut).

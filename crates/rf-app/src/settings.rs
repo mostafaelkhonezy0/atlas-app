@@ -291,9 +291,13 @@ pub(crate) fn refresh_interface_font(cx: &mut App) -> SharedString {
     };
     // Arabic is set in IBM Plex Sans Arabic: the same design as the Latin face, with the letters Arabic
     // needs. Only the family changes; the layout, the order and the alignment stay as they are.
-    let family: SharedString = if family.as_ref() == crate::ui_font::PLEX_SANS
-        && rf_i18n::active().code().starts_with("ar")
-    {
+    // Any of our own families, not only IBM Plex Sans: the default is Inal Sans, which has no Arabic letters at all, so the
+    // switch never fired for the font most people are on and Arabic fell through to the system face (Mohamed, 2026-12-30:
+    // "Arabic shows in a different font"). A family the person chose themselves, Segoe UI among them, keeps its own Arabic.
+    let ours_without_arabic = family.as_ref() == crate::ui_font::PLEX_SANS || family.as_ref() == crate::ui_font::INAL_SANS;
+    let family: SharedString = if ours_without_arabic && rf_i18n::active().code().starts_with("ar") {
+        // the Arabic face is registered here too: nothing asked for it by name before
+        crate::ui_font::register_plex(cx);
         crate::ui_font::PLEX_SANS_ARABIC.into()
     } else {
         family
