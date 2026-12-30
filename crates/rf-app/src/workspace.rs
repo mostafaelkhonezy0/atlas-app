@@ -2074,7 +2074,19 @@ pub fn parse_launch(msg: &str) -> (Location, Option<String>) {
     if let Some((parent, name)) = m.strip_prefix(SELECT_PREFIX).and_then(|file| selection_for(Path::new(file))) {
         return (parent, Some(name));
     }
-    if m.is_empty() { (Location::Home, None) } else { (Location::Path(PathBuf::from(m)), None) }
+    if m.is_empty() {
+        return (Location::Home, None);
+    }
+    // A file handed over by another start of the program (Open with Freezer, a file dropped on the icon): its folder opens with it
+    // selected, so the pane shows it. Opening it from there goes to the program Windows has for that type (the user, 2026-12-30).
+    let path = PathBuf::from(m);
+    if let (Some(dir), Some(name)) = (path.parent(), path.file_name())
+        && !dir.as_os_str().is_empty()
+        && path.is_file()
+    {
+        return (Location::Path(dir.to_path_buf()), Some(name.to_string_lossy().into_owned()));
+    }
+    (Location::Path(path), None)
 }
 
 /// The list that owns the picture DirectLook shows: the one whose shown item is `showing`. None when no list holds it
@@ -16478,6 +16490,18 @@ mod launch_tests {
         assert!(!super::names_no_folder_for(&msg, true));
         assert_eq!(super::selection_for(std::path::Path::new(r"\\server\share")), None);
         assert_eq!(parse_launch(&format!(r"{SELECT_PREFIX}D:\snips\")), (Location::Path(r"D:\".into()), Some("snips".into())));
+    }
+
+    #[test]
+    fn a_file_handed_over_opens_its_folder_with_it_selected() {
+        let dir = std::env::temp_dir().join(format!("rf-launch-file-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("notes.txt");
+        std::fs::write(&file, b"x").unwrap();
+        let (loc, sel) = parse_launch(&file.to_string_lossy());
+        assert_eq!(loc, Location::Path(dir.clone()));
+        assert_eq!(sel.as_deref(), Some("notes.txt"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
