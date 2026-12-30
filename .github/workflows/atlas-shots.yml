@@ -435,6 +435,8 @@ jobs:
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
             [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
             public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
             public static List<IntPtr> Of(uint pid) {
               var found = new List<IntPtr>();
@@ -443,11 +445,15 @@ jobs:
             }
           }
           "@
-          function ShotScreen($name) {
-            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+          function ShotScreen($name, $hwnd) {
+            # (the window's own rectangle, so the picture is the program and not the runner's desktop)
+            $r = New-Object SW+RECT
+            [SW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { Write-Host "${name}: no size"; return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
             $g = [System.Drawing.Graphics]::FromImage($bmp)
-            try { $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size) } catch { Write-Host "screen failed: $_" }
+            try { $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size) } catch { Write-Host "screen failed: $_" }
             $g.Dispose()
             $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
           }
@@ -478,7 +484,7 @@ jobs:
             if ($w.Count -eq 0) { Write-Host "${n}: no window"; continue }
             [SW]::SetForegroundWindow($w[0]) | Out-Null
             Start-Sleep -Milliseconds 1200
-            ShotScreen $n
+            ShotScreen $n $w[0]
           }
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
