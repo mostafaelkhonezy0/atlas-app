@@ -72,5 +72,24 @@ the program is built from.
 
 ## Screenshots
 
-Pictures of the program are on their way: they are taken from the build itself, on a Windows machine, so what
-is shown is what ships.
+The window, with the folder on the left and the side pane on the right:
+
+![The window](docs/screenshots/main-window.png)
+
+Quick access, pinned folders and recent files on one page:
+
+![Quick access](docs/screenshots/quick-access.png)
+
+Settings, twelve categories and their pages:
+
+![Settings](docs/screenshots/settings.png)
+
+The side pane reading a Word document:
+
+![The side pane](docs/screenshots/preview.png)
+
+The Dock, with the Windows taskbar out of the way:
+
+![The Dock](docs/screenshots/dock.png)
+
+Every picture is taken from the build itself, on a Windows machine, by the same job that ships it.
