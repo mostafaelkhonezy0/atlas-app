@@ -43,7 +43,9 @@ pub const SW_LINE_W: f32 = 2.0;
 pub const SW_LINE_H: f32 = 10.5;
 pub const SW_LINE_GAP: f32 = 2.0;
 /// From one end to the other.
-pub const SW_TRAVEL: f32 = SW_W - SW_KNOB_W - SW_INSET_X;
+/// How far the knob goes: the track's width less the knob and the inset on both sides (54 - 24 - 6 = 24), so the margin is 3 px
+/// whichever way it is set. (It was counted with one inset, and the knob touched the right edge when the switch was on.)
+pub const SW_TRAVEL: f32 = SW_W - SW_KNOB_W - 2.0 * SW_INSET_X;
 /// The track's colour and the knob's travel: the program's one motion.
 pub const SW_SLIDE: Duration = Duration::from_millis(350);
 /// A switch that was not built for this long was off the screen: it starts where it is instead of sliding to a value that changed
