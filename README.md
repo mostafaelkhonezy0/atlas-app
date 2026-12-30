@@ -3,11 +3,11 @@
 <p align="center"><sub>A fast file manager for Windows, written in Rust.</sub></p>
 
 <p align="center">
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Setup.exe"><img src="docs/download-setup.svg?v=3" width="250" alt="Download the setup"></a>
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Setup.exe"><img src="docs/download-setup.svg?v=4" width="250" alt="Download the setup"></a>
   &nbsp;
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win.msi"><img src="docs/download-installer.svg?v=3" width="250" alt="Download the installer"></a>
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win.msi"><img src="docs/download-installer.svg?v=4" width="250" alt="Download the installer"></a>
   &nbsp;
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Portable.zip"><img src="docs/download-portable.svg?v=3" width="250" alt="Download the portable zip"></a>
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Portable.zip"><img src="docs/download-portable.svg?v=4" width="250" alt="Download the portable zip"></a>
 </p>
 
 <p align="center">Windows 10 or 11, 64-bit.</p>
