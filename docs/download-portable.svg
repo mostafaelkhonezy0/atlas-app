@@ -1,11 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="78" viewBox="0 0 300 78" role="img" aria-label="Download the portable zip">
-  <rect x="0.5" y="0.5" width="299" height="77" rx="12" fill="#1b1b1b" stroke="#3a3a3a"/>
-  <g fill="none" stroke="#f2f3f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M34 24 v14"/>
-    <path d="M28 32 l6 6 6-6"/>
-    <path d="M26 48 h16"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2e33"/><stop offset="1" stop-color="#1f2125"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fdaff"/><stop offset="1" stop-color="#2f9bf5"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="299" height="77" rx="14" fill="url(#bg)" stroke="url(#rim)"/>
+  <g fill="none" stroke="url(#snow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 22 v15"/>
+    <path d="M27 31 l7 7 7-7"/>
+    <path d="M25 47 h18"/>
   </g>
   <text x="58" y="32" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f2f3f3">Download the portable zip</text>
-  <text x="58" y="49" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#c9cecb">No install · unpack and run</text>
-  <text x="58" y="65" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b918e">Portable · 48 MB · 0.9.9</text>
+  <text x="58" y="49" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#b9bfbc">No install · unpack and run</text>
+  <text x="58" y="65" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#828886">Portable · 48 MB · 0.9.9</text>
 </svg>

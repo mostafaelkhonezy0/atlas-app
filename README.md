@@ -1,8 +1,6 @@
-<p align="center"><img src="docs/logo.png" width="104" alt="Freezer"></p>
+<h1 align="center"><img src="docs/logo.png" width="44" alt="Freezer" align="middle">&nbsp;Freezer</h1>
 
-<h1 align="center">Freezer</h1>
-
-<p align="center">A fast file manager for Windows, written in Rust.</p>
+<p align="center"><sub>A fast file manager for Windows, written in Rust.</sub></p>
 
 <p align="center">
   <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Setup.exe"><img src="docs/download-setup.svg" width="250" alt="Download the setup"></a>
