@@ -5041,6 +5041,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let libs = s.show_libraries;
     let user_folders = s.sidebar_user_folders;
     let recent = s.sidebar_recent;
+    let most_opened = s.sidebar_most_opened;
     let groups_on = s.sidebar_groups_on;
     let projects_on = s.projects_on;
     let space = s.sidebar_drive_space;
@@ -5074,6 +5075,18 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                         recent,
                         vec![(0, t!("Kapalı").to_string()), (5, "5".to_string()), (10, "10".to_string())],
                         |s, v| s.sidebar_recent = v,
+                    ),
+                ),
+                sub(
+                    &pp,
+                    t!("En çok açılanlar"),
+                    Some(t!("En sık açılan klasörler, kendi bölümlerinde; yalnızca içine geçerken uğranan klasörler sayılmaz")),
+                    dropdown(
+                        "sb-most",
+                        &pp,
+                        most_opened,
+                        vec![(0, t!("Kapalı").to_string()), (5, "5".to_string()), (10, "10".to_string())],
+                        |s, v| s.sidebar_most_opened = v,
                     ),
                 ),
                 sub(

@@ -39,6 +39,8 @@ struct Store {
     save_pending: bool,
     /// The sidebar's recent folders, as listed last.
     listed: Vec<PathBuf>,
+    /// The sidebar's most opened folders, as listed last (the same reason as `listed`).
+    most: Vec<PathBuf>,
     /// What [`forget`] took out in this run: a [`key`] ("" for every folder) and when.
     forgotten: Vec<(String, i64)>,
     /// `history_excluded`: folders that, with all below them, are never kept (issue 5722).
@@ -268,6 +270,29 @@ fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
         .take(n)
         .map(|v| v.path.clone())
         .collect()
+}
+
+/// The folders opened most often (`sidebar_most_opened`): by how many times, the one opened more recently first when two are
+/// level. Pinned folders and drives are left out, as in `latest`, and a folder only passed through on the way deeper is not
+/// counted as opened on its own.
+pub fn most_opened(n: usize, pins: &[PathBuf]) -> Option<Vec<PathBuf>> {
+    let mut st = STORE.lock();
+    if !st.loaded {
+        return None;
+    }
+    let pins: Vec<String> = pins.iter().map(|p| key(p)).collect();
+    let mut ranked: Vec<&Visit> = st
+        .visits
+        .iter()
+        .filter(|v| {
+            let k = key(&v.path);
+            !k.is_empty() && !k.ends_with(':') && !pins.contains(&k) && v.count > 1
+        })
+        .collect();
+    ranked.sort_by(|a, b| b.count.cmp(&a.count).then(b.last_ms.cmp(&a.last_ms)));
+    let out: Vec<PathBuf> = ranked.into_iter().take(n).map(|v| v.path.clone()).collect();
+    st.most = in_place(&st.most, out);
+    Some(st.most.clone())
 }
 
 /// `latest` as the sidebar shows it: a folder that is listed already keeps its row, so that rows do not move under the pointer.

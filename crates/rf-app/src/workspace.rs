@@ -11696,6 +11696,41 @@ impl Workspace {
                 );
             }
         }
+        // The folders opened most often (`sidebar_most_opened`, off by default), under the recent ones: the places a person comes
+        // back to, in the sidebar without pinning each of them. Counted by `folder_history` from the folders a tab lands on.
+        let most = cx.global::<crate::settings::Settings>().sidebar_most_opened;
+        if most > 0 && !rail {
+            let list = crate::folder_history::most_opened(most, &self.current_pins(cx));
+            if list.is_none() {
+                cx.spawn(async move |this, cx| {
+                    cx.background_spawn(async { crate::folder_history::load() }).await;
+                    let _ = this.update(cx, |_, cx| cx.notify());
+                })
+                .detach();
+            }
+            let mut list = list.unwrap_or_default();
+            if !list.is_empty() {
+                head = head.child(self.sidebar_fold(header(t!("En çok açılanlar")), t!("En çok açılanlar"), "most", folded("most"), rail, p, cx));
+            }
+            if folded("most") {
+                list.clear();
+            }
+            let named: Vec<(String, &Path)> = list
+                .iter()
+                .map(|f| (rf_win::localized::label_if_known(f).map_or_else(|| rf_core::history::display_name(f), |l| l.to_string()), f.as_path()))
+                .collect();
+            for (i, name) in crate::places::pin_labels(&named).into_iter().enumerate() {
+                let loc = Location::Path(list[i].clone());
+                let active = cur == loc && !self.shows_tree(rail);
+                let tip: SharedString = list[i].to_string_lossy().into_owned().into();
+                head = head.child(
+                    div()
+                        .id(tip.clone())
+                        .tooltip(move |_, cx| rf_ui::tooltip::text(&tip, cx))
+                        .child(self.sidebar_item(("sb-most", i).into(), L::Folder, p.accent, name, loc, active, false, None, p, cx, crate::icon_theme::FOLDER_NAMES)),
+                );
+            }
+        }
         // (in the sidebar that comes out of the rail they scroll with the list, as on the rail: no icon moves, issue 5330)
         let pins_apart = self.shows_tree(rail) && !explorer_look && !rail_peek;
         // (not on the rail: there every section after the pins starts with a line of its own, its heading, and this one made two
