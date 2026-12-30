@@ -10,7 +10,7 @@ use crate::theme::Palette;
 
 /// Freezer's own button at the controls file's shape (2026-12-30): 32 px high, an 8 px corner, 8 px between a symbol and its label,
 /// and no border and no shadow. Nothing is a pill: the file rules capsules out of the whole program.
-pub const BTN_H: f32 = 32.0;
+pub const BTN_H: f32 = 28.0;
 pub const BTN_RADIUS: f32 = 8.0;
 pub const BTN_GAP: f32 = 8.0;
 /// An icon button is the same radius at its own size.
@@ -70,7 +70,7 @@ pub fn text(id: impl Into<ElementId>, label: impl Into<SharedString>, primary: b
     let mut b = div()
         .id(id)
         .h(px(BTN_H))
-        .px(px(18.))
+        .px(px(16.))
         .flex()
         .items_center()
         .justify_center()
@@ -110,7 +110,7 @@ pub fn text_icon(
     let mut b = div()
         .id(id)
         .h(px(BTN_H))
-        .px(px(16.))
+        .px(px(14.))
         .flex()
         .items_center()
         .justify_center()
