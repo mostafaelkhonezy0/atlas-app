@@ -179,7 +179,7 @@ mod tests {
             Some(tray()),
             vec![monitor(true, Rect::new(0, 0, 2560, 1440)), monitor(false, Rect::new(2560, -618, 4000, 1942))],
             Some(Path::new(r"C:\Users\someone\app")),
-            &|p| guard && ["Freezer-shellguard.exe", "atlas-shellguard.exe"].iter().any(|g| p.ends_with(g)),
+            &|p| guard && ["Freezer-shellguard.exe", "atlas-shellguard.exe"].into_iter().any(|g| p.ends_with(g)),
             inputs,
         )
     }
