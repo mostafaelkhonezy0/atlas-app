@@ -180,6 +180,8 @@ impl Preview {
                     .text_xs()
                     .map(|d| match text {
                         PreviewText::Markdown(doc) => doc.in_pane(d, window),
+                        // (a document is drawn on its page here too, as in the pane)
+                        PreviewText::Document(doc) => d.p_0().child(document_page(doc, div().id("pw-doc"), window)),
                         PreviewText::Plain(t) => d.font_family("Cascadia Mono").text_color(p.text_secondary)
                             .child(code_text(&t, self.spans.as_ref().filter(|(sp, _)| *sp == path).map(|(_, s)| s.as_ref()), window, cx)),
                     })
