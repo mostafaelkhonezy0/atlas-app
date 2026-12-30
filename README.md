@@ -4,26 +4,34 @@
 
 <p align="center">A fast file manager for Windows, written in Rust.</p>
 
-<p align="center">
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win.msi"><img alt="Download the installer" src="https://img.shields.io/badge/Download-installer%20%C2%B7%20msi-1b1b1b?style=for-the-badge"></a>
-  &nbsp;
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Portable.zip"><img alt="Download the portable zip" src="https://img.shields.io/badge/Download-portable%20%C2%B7%20zip-1b1b1b?style=for-the-badge"></a>
-</p>
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win.msi"><img src="docs/download-installer.svg" width="300" alt="Download the installer"></a><br>
+      <sub>Installer · 44 MB · 0.9.9</sub>
+    </td>
+    <td width="16"></td>
+    <td align="center">
+      <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Portable.zip"><img src="docs/download-portable.svg" width="300" alt="Download the portable zip"></a><br>
+      <sub>Portable · 48 MB · 0.9.9</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">Windows 10 or 11, 64-bit.</p>
 
 ## What it does
 
-- **Quick access** — pinned folders and recent files on one page.
-- **Tabs and panes** — split the window, open a folder in a new tab, come back to the last session.
-- **A side pane that reads the file** — pictures, PDF, Word, Excel, PowerPoint, OpenDocument, CSV, Markdown,
+- **Quick access**: pinned folders and recent files on one page.
+- **Tabs and panes**: split the window, open a folder in a new tab, come back to the last session.
+- **A side pane that reads the file**: pictures, PDF, Word, Excel, PowerPoint, OpenDocument, CSV, Markdown,
   code with line numbers, the contents of an archive, and audio and video with their length. A type it cannot
   read says so instead of standing empty.
-- **Search** — by name as you type, and by meaning when an AI key is set.
-- **A Dock** — an optional bar for the desktop: running windows, pinned programs, a tray area, a Start panel.
-- **One look** — a light 1 px outline, no shadows, no transparency, no blur. Light and dark, following Windows
+- **Search**: by name as you type, and by meaning when an AI key is set.
+- **A Dock**: an optional bar for the desktop: running windows, pinned programs, a tray area, a Start panel.
+- **One look**: a light 1 px outline, no shadows, no transparency, no blur. Light and dark, following Windows
   when asked. IBM Plex Sans and IBM Plex Sans Arabic are built in.
-- **Updates** — Freezer checks its own release page, downloads in the background and installs on restart.
+- **Updates**: Freezer checks its own release page, downloads in the background and installs on restart.
 
 ## Download
 
@@ -66,7 +74,7 @@ so Arabic file names are drawn in the same family as the rest.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). Third-party components and their licences are listed in
+MIT. See [LICENSE](LICENSE). Third-party components and their licences are listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): the fonts (SIL OFL 1.1), the icon set (ISC), and the crates
 the program is built from.
 
