@@ -8,6 +8,15 @@ use rf_ui::{Icon, IconName as L, tokens::icon};
 
 use crate::theme::Palette;
 
+/// The controls file's numbers (2026-12-30): a button is 44 px high with an 8 px radius, 10 px between a symbol and its label, and no
+/// border and no shadow. Nothing is a pill: the file rules capsules out of the whole program.
+pub const BTN_H: f32 = 44.0;
+pub const BTN_RADIUS: f32 = 8.0;
+pub const BTN_GAP: f32 = 10.0;
+/// An icon button is the same radius at its own size.
+pub const ICON_RADIUS: f32 = 8.0;
+pub const ICON_COMPACT_RADIUS: f32 = 6.0;
+
 /// An icon button in a page: 28 px, the secondary ink, a soft fill under the pointer, and a tooltip that says what it does.
 pub fn icon(id: impl Into<ElementId>, icon_name: L, tip: &'static str, p: &Palette) -> Stateful<Div> {
     let hover = p.hover;
@@ -17,7 +26,7 @@ pub fn icon(id: impl Into<ElementId>, icon_name: L, tip: &'static str, p: &Palet
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(px(ICON_RADIUS))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .tooltip(move |_, cx| rf_ui::tooltip::label(tip, cx))
@@ -40,7 +49,7 @@ pub fn icon_compact(
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(px(ICON_COMPACT_RADIUS))
         .text_color(p.text_secondary)
         .cursor_pointer()
         .tooltip(move |_, cx| rf_ui::tooltip::label(tip, cx))
@@ -60,12 +69,12 @@ pub fn text(id: impl Into<ElementId>, label: impl Into<SharedString>, primary: b
     let (hover, pressed) = (p.hover, p.pressed);
     let mut b = div()
         .id(id)
-        .h(px(32.))
-        .px(px(18.))
+        .h(px(BTN_H))
+        .px(px(20.))
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(px(BTN_RADIUS))
         .text_sm()
         .tab_index(0);
     b = if primary {
@@ -98,13 +107,13 @@ pub fn text_icon(
     let ink = if primary { p.accent_text } else { p.text };
     let mut b = div()
         .id(id)
-        .h(px(32.))
-        .px(px(16.))
+        .h(px(BTN_H))
+        .px(px(18.))
         .flex()
         .items_center()
         .justify_center()
-        .gap(px(8.))
-        .rounded_full()
+        .gap(px(BTN_GAP))
+        .rounded(px(BTN_RADIUS))
         .text_sm()
         .tab_index(0);
     b = if primary {
@@ -144,7 +153,7 @@ pub fn icon_tip_state(id: impl Into<ElementId>, icon_name: L, tip: SharedString,
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(px(ICON_RADIUS))
         .cursor_pointer()
         .tab_index(0)
         .when(on, |d| d.bg(p.accent))
@@ -166,7 +175,7 @@ pub fn icon_toggle(id: impl Into<ElementId>, icon_name: Option<L>, on: bool, tip
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(px(ICON_RADIUS))
         .border_1()
         .border_color(if on { p.accent } else { gpui::transparent_black() })
         .cursor_pointer()
