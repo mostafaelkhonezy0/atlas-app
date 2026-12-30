@@ -10,8 +10,6 @@
   <a href="LICENSE">MIT licence</a>
 </p>
 
-![The window](docs/screenshots/main-window.png)
-
 ## What it does
 
 - **Quick access** — pinned folders and recent files on one page.
@@ -39,13 +37,8 @@ Windows 10 or 11, 64-bit.
 
 ## Screenshots
 
-![Quick access](docs/screenshots/quick-access.png)
-
-![Settings](docs/screenshots/settings.png)
-
-![The Dock](docs/screenshots/dock.png)
-
-![The side pane reading a document](docs/screenshots/preview.png)
+Pictures of the program are on their way: they are taken from the build itself, on a Windows machine, so
+what is shown is what ships.
 
 ## Build from source
 
