@@ -173,6 +173,7 @@ mod suggest;
 mod notices;
 mod settings_view;
 mod share;
+mod share_folder;
 #[cfg(windows)]
 mod taskbar_pin;
 #[cfg(windows)]
