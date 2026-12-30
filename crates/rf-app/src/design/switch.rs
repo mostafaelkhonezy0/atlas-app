@@ -25,21 +25,21 @@ fn knob_line() -> Hsla {
 }
 
 /// The track, exactly as the reference file has it.
-pub const SW_H: f32 = 26.0;
-pub const SW_W: f32 = 48.0;
+pub const SW_H: f32 = 30.0;
+pub const SW_W: f32 = 54.0;
 /// The knob: 28 x 20, 5 px from the top and 4 px from the leading edge, so it travels 24 px.
 pub const SW_KNOB_W: f32 = 24.0;
-pub const SW_KNOB_H: f32 = 17.0;
+pub const SW_KNOB_H: f32 = 24.0;
 pub const SW_INSET_X: f32 = 3.0;
-pub const SW_INSET_Y: f32 = 4.0;
+pub const SW_INSET_Y: f32 = 3.0;
 /// The knob while it is held: the file's own proportion (37 of 32), so 32 of 28 here.
-pub const SW_KNOB_HELD: f32 = 27.0;
+pub const SW_KNOB_HELD: f32 = 28.0;
 /// The track's and the knob's radii (Mohamed's controls file: no circles, no capsules).
-pub const SW_RADIUS: f32 = 9.0;
-pub const SW_KNOB_RADIUS: f32 = 6.0;
+pub const SW_RADIUS: f32 = 7.5;
+pub const SW_KNOB_RADIUS: f32 = 5.5;
 /// The three lines on the knob, scaled to our knob: 2 px wide, 2 px apart, 10 px tall.
 pub const SW_LINE_W: f32 = 2.0;
-pub const SW_LINE_H: f32 = 9.0;
+pub const SW_LINE_H: f32 = 10.5;
 pub const SW_LINE_GAP: f32 = 2.0;
 /// From one end to the other.
 pub const SW_TRAVEL: f32 = SW_W - SW_KNOB_W - SW_INSET_X;

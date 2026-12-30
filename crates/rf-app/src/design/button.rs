@@ -10,9 +10,9 @@ use crate::theme::Palette;
 
 /// Freezer's own button at the controls file's shape (2026-12-30): 32 px high, an 8 px corner, 8 px between a symbol and its label,
 /// and no border and no shadow. Nothing is a pill: the file rules capsules out of the whole program.
-pub const BTN_H: f32 = 28.0;
-pub const BTN_RADIUS: f32 = 8.0;
-pub const BTN_GAP: f32 = 8.0;
+pub const BTN_H: f32 = 33.0;
+pub const BTN_RADIUS: f32 = 6.0;
+pub const BTN_GAP: f32 = 7.5;
 /// An icon button is the same radius at its own size.
 pub const ICON_RADIUS: f32 = 8.0;
 pub const ICON_COMPACT_RADIUS: f32 = 6.0;

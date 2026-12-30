@@ -66,11 +66,11 @@ fn bars() -> std::sync::MutexGuard<'static, BTreeMap<String, SegMotion>> {
 }
 
 /// The bar's height, its padding and its radius, as in the reference file.
-pub const SEG_H: f32 = 34.0;
-pub const SEG_PAD: f32 = 4.0;
+pub const SEG_H: f32 = 25.5;
+pub const SEG_PAD: f32 = 3.0;
 /// The bar's radius and the indicator's: the controls file's numbers.
-pub const SEG_RADIUS: f32 = 11.0;
-pub const SEG_INDICATOR_RADIUS: f32 = 8.0;
+pub const SEG_RADIUS: f32 = 8.0;
+pub const SEG_INDICATOR_RADIUS: f32 = 6.0;
 
 /// The bar itself: the frame grey in the light theme, and its dark-theme counterpart in the dark one - the same structure with the
 /// theme's own degrees (Mohamed, 2026-12-28: "it is the counterpart of the other one").
