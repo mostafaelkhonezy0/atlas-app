@@ -303,11 +303,25 @@ jobs:
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
           Start-Process -FilePath (Resolve-Path "app\current\Freezer.exe").Path -ArgumentList "C:\formats" | Out-Null
-          Start-Sleep -Seconds 40
-          $proc = Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $proc) { Write-Host "no window"; exit 0 }
-          $win = @([PW]::Of($proc.Id)) | Select-Object -First 1
-          if (-not $win) { Write-Host "no window handle"; exit 0 }
+          # (the window can take a while on a runner without a graphics card: wait for it, and start the program again once if it
+          # never shows)
+          $win = [IntPtr]::Zero
+          $proc = $null
+          for ($try = 0; $try -lt 2 -and $win -eq [IntPtr]::Zero; $try++) {
+            for ($i = 0; $i -lt 20 -and $win -eq [IntPtr]::Zero; $i++) {
+              Start-Sleep -Seconds 3
+              foreach ($cand in @(Get-Process Freezer -ErrorAction SilentlyContinue)) {
+                $w = @([PW]::Of($cand.Id))
+                if ($w.Count -gt 0) { $win = $w[0]; $proc = $cand; break }
+              }
+            }
+            if ($win -eq [IntPtr]::Zero) {
+              Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force
+              Start-Sleep -Seconds 3
+              Start-Process -FilePath (Resolve-Path "app\current\Freezer.exe").Path -ArgumentList "C:\formats" | Out-Null
+            }
+          }
+          if ($win -eq [IntPtr]::Zero) { Write-Host "no window handle"; exit 0 }
           [PW]::SetForegroundWindow($win) | Out-Null
           Start-Sleep -Seconds 2
           $i = 0
