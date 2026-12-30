@@ -442,6 +442,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
             [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
             public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowTextW(h, sb, 512); return sb.ToString(); }
@@ -452,8 +453,21 @@ jobs:
             }
           }
           "@
+          function Quiet {
+            # (nothing but the program in the picture: the runner's own security prompt stood over a page once, and a photograph
+            # with another window in it is no evidence of anything)
+            Get-Process -Name SecurityHealthUI,SecurityHealthHost,SecHealthUI,SecurityHealthSystray,WindowsSecurity -ErrorAction SilentlyContinue |
+              Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProcessName -notlike "*Freezer*" -and $_.Id -ne $PID } |
+              ForEach-Object { foreach ($h in @([SW]::Of([uint32]$_.Id))) { [SW]::ShowWindow($h, 6) | Out-Null } }
+          }
           function ShotScreen($name, $hwnd) {
-            # (the window's own rectangle, so the picture is the program and not the runner's desktop)
+            # (the program in front and everything else out of the way, then the window's own rectangle)
+            Quiet
+            [SW]::SetForegroundWindow($hwnd) | Out-Null
+            Start-Sleep -Milliseconds 400
+            [SW]::SetForegroundWindow($hwnd) | Out-Null
             $r = New-Object SW+RECT
             [SW]::GetWindowRect($hwnd, [ref]$r) | Out-Null
             $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
@@ -479,6 +493,7 @@ jobs:
             }
           }
           Write-Host "window ready: $ready"
+          Quiet
           $pages = @(
             "overview",
             "windows/explorer",
