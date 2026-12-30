@@ -1,6 +1,7 @@
-//! The range: 32 px high, a 4 px track (radius 4), the fill from the accent to the frame grey, and a 30 x 20 white pill for the
-//! knob with a 1 px border in the frame grey. The knob grows to 1.2 while it is dragged, about its own centre, on the program's one
-//! motion. No shadow, no glass, no blue in the track beyond the accent itself (DESIGN.md, from Mohamed's reference file).
+//! The range, to Mohamed's controls file (2026-12-30): an 8 px track with a 4 px radius, the fill from the accent to the frame
+//! grey, and a 26 x 26 white knob with an 8 px radius and the same three lines the switch's knob carries (12 px tall). The knob grows
+//! to 112 % while it is dragged, about its own centre, on the program's one motion. No shadow, no glass, no circles and no capsules
+//! in the track or the knob beyond the accent itself (DESIGN.md).
 
 use gpui::*;
 use rf_ui::FluentBuilder as _;
@@ -9,6 +10,11 @@ use crate::theme::Palette;
 
 fn white(a: f32) -> Hsla {
     hsla(0., 0., 1., a)
+}
+
+/// One of the three lines on the thumb: a neutral grey, read against the white thumb in both themes.
+fn sl_line() -> Div {
+    div().w(px(SL_LINE_W)).h(px(SL_LINE_H)).rounded(px(1.0)).bg(rgb(0x8C8C8C))
 }
 
 /// The frame grey of the theme (the reference file's `--off`), the track's unfilled part and the knob's hairline.
@@ -36,13 +42,20 @@ impl Thumb {
 /// The slider's box (the settings page's: its height with the 1 px focus border).
 pub const SL_BOX_H: f32 = 24.0;
 pub const SL_BORDER: f32 = 1.0;
-pub const SL_TRACK_H: f32 = 4.0;
-/// The thumb at rest: a solid white capsule, 30 x 20.
-pub const SL_REST_W: f32 = 30.0;
-pub const SL_REST_H: f32 = 20.0;
-/// The thumb while it is dragged or the pointer is down on it: 1.2x, which is 36 x 24. No lens and no shadow (DESIGN.md).
-pub const SL_HELD_W: f32 = 36.0;
-pub const SL_HELD_H: f32 = 24.0;
+pub const SL_TRACK_H: f32 = 8.0;
+/// The track's radius and the thumb's (no capsules: the controls file's 4 and 8).
+pub const SL_TRACK_RADIUS: f32 = 4.0;
+pub const SL_THUMB_RADIUS: f32 = 8.0;
+/// The three lines on the thumb, as on the switch's knob: 2 px wide, 3 px apart, 12 px tall.
+pub const SL_LINE_W: f32 = 2.0;
+pub const SL_LINE_H: f32 = 12.0;
+pub const SL_LINE_GAP: f32 = 3.0;
+/// The thumb at rest: a solid white square with an 8 px radius, 26 x 26.
+pub const SL_REST_W: f32 = 26.0;
+pub const SL_REST_H: f32 = 26.0;
+/// The thumb while it is dragged or the pointer is down on it: 112 %, which is 29 x 29. No lens and no shadow (DESIGN.md).
+pub const SL_HELD_W: f32 = 29.0;
+pub const SL_HELD_H: f32 = 29.0;
 
 /// The thumb's box relative to its resting box (`SL_REST_W` x `SL_REST_H`, the one the value places). The held thumb grows about the
 /// centre, so the centre stays exactly on the value.
@@ -110,9 +123,9 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .top(px((inner_h - SL_TRACK_H) / 2.0))
         .w(px(at.track_w))
         .h(px(SL_TRACK_H))
-        .rounded_full()
+        .rounded(px(SL_TRACK_RADIUS))
         .bg(slider_track_fill(p.dark))
-        .child(crate::rtl::from_the_left(div()).h_full().w(px(at.fill_w)).rounded_full().bg(p.accent))
+        .child(crate::rtl::from_the_left(div()).h_full().w(px(at.fill_w)).rounded(px(SL_TRACK_RADIUS)).bg(p.accent))
         .into_any_element();
     let (rest, held) = (slider_thumb(false), slider_thumb(true));
     let now = if dragging { held } else { rest };
@@ -125,10 +138,17 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .top(px(now.y))
         .w(px(now.w))
         .h(px(now.h))
-        .rounded_full()
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(px(SL_LINE_GAP))
+        .rounded(px(SL_THUMB_RADIUS))
         .bg(white(1.0))
         .border_1()
-        .border_color(off(p));
+        .border_color(off(p))
+        .child(sl_line())
+        .child(sl_line())
+        .child(sl_line());
     if !dragging {
         thumb = thumb.group_active(group, move |mut s| {
             s = s.left(px(held.x)).top(px(held.y)).w(px(held.w)).h(px(held.h));
