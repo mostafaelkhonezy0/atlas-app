@@ -73,10 +73,12 @@ jobs:
           $runs = @(
             @{ lang = "en"; arg = "";                                  name = "24-home" },
             @{ lang = "en"; arg = "::{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"; name = "25-home-address" },
-            @{ lang = "ar"; arg = "";                                  name = "26-home-ar" }
+            @{ lang = "ar"; arg = "";                                  name = "26-home-ar" },
+            @{ lang = "en"; arg = "";                                  name = "27-home-light" }
           )
           foreach ($r in $runs) {
-            Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"" + $r.lang + "`"") -Encoding utf8
+            $theme = if ($r.name -like "*light*") { "light" } else { "dark" }
+            Set-Content "C:\rfcfg\settings.toml" ("theme = `"" + $theme + "`"`nlanguage = `"" + $r.lang + "`"") -Encoding utf8
             Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
             if ($r.arg -eq "") {
