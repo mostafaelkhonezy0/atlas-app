@@ -5,7 +5,7 @@
 <p align="center">A fast file manager for Windows, written in Rust.</p>
 
 <p align="center">
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/latest">Download</a> ·
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases">Download</a> ·
   <a href="#build-from-source">Build from source</a> ·
   <a href="LICENSE">MIT licence</a>
 </p>
@@ -27,7 +27,7 @@
 
 ## Download
 
-The installer, a smaller setup and a portable zip are on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases/latest):
+The installer, a smaller setup and a portable zip are on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases):
 
 | File | What it is |
 | --- | --- |

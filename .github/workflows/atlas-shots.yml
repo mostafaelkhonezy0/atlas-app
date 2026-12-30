@@ -158,7 +158,7 @@ jobs:
           Start-Sleep -Seconds 3
           Shot $h "12-sidebar-later"
           # the Quick access page: one layout now (the A/B/C exploration is gone from the code, so one shot)
-          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
           $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
           Start-Sleep -Seconds 18
@@ -189,7 +189,7 @@ jobs:
             Shot $qh "22-page-A-arabic"
             ShotScreen "23-page-A-arabic-screen"
           }
-          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
       - name: Every theme and every language
@@ -231,7 +231,7 @@ jobs:
           foreach ($theme in @("light","dark","black")) {
             foreach ($lang in @("en","ar")) {
               Set-Content "C:\rfcfg\settings.toml" ("theme = `"" + $theme + "`"`nlanguage = `"" + $lang + "`"") -Encoding utf8
-              Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
               Start-Sleep -Seconds 2
               $q = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "atlas:quick" -PassThru
               Start-Sleep -Seconds 16
@@ -249,7 +249,7 @@ jobs:
                   Shot $qh "41-$theme-settings"
                 }
               }
-              Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             }
           }
       - name: The Dock
@@ -314,7 +314,7 @@ jobs:
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
           # the Dock is a window of its own: it is only drawn while the setting asks for it
           Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`ndock_enabled = true") -Encoding utf8
-          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
           $p = Start-Process -FilePath "app\current\Freezer.exe" -PassThru
           Start-Sleep -Seconds 22
@@ -465,7 +465,65 @@ jobs:
           Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo"
           Start-Sleep -Seconds 40
           $pages = @(
-            ADDRESSES
+            "overview",
+            "windows/explorer",
+            "windows/startup",
+            "windows/dialogs",
+            "appearance/theme",
+            "appearance/text",
+            "appearance/window",
+            "appearance/bars",
+            "appearance/sidebar",
+            "appearance/home",
+            "appearance/decorations",
+            "dock/dock",
+            "dock/look",
+            "dock/start",
+            "dock/apps",
+            "dock/tray",
+            "dock/alttab",
+            "dock/desktop",
+            "files/view",
+            "files/layout",
+            "files/behaviour",
+            "files/delete",
+            "files/copy",
+            "files/archives",
+            "files/sizes",
+            "files/tags",
+            "files/aliases",
+            "files/filetypes",
+            "tabs/opening",
+            "tabs/tabs",
+            "tabs/dualpane",
+            "contextmenu",
+            "preview/pane",
+            "preview/directlook",
+            "preview/content",
+            "search/hypersearch",
+            "search/files",
+            "input/shortcuts",
+            "input/global",
+            "input/mouse",
+            "input/hypermouse",
+            "addons/store",
+            "addons/hyperdownload",
+            "addons/hypertask",
+            "addons/inalterm",
+            "addons/hypersnip",
+            "addons/hyperdrive",
+            "addons/ferry",
+            "addons/organizer",
+            "system/language",
+            "system/updates",
+            "system/backup",
+            "system/performance",
+            "system/permissions",
+            "system/tools",
+            "system/diagnostics",
+            "system/privacy",
+            "about/about",
+            "about/help"
           )
           $i = 0
           foreach ($page in $pages) {
@@ -504,7 +562,7 @@ jobs:
             $bmp.Dispose()
             Write-Host "$name $($b.Width)x$($b.Height)"
           }
-          Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $msi = (Resolve-Path "dist\Freezer-win.msi").Path
           Write-Host "installing $msi"
           Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
