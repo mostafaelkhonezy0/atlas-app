@@ -5,10 +5,12 @@
 <p align="center">A fast file manager for Windows, written in Rust.</p>
 
 <p align="center">
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases">Download</a> ·
-  <a href="#build-from-source">Build from source</a> ·
-  <a href="LICENSE">MIT licence</a>
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win.msi"><img alt="Download the installer" src="https://img.shields.io/badge/Download-installer%20%C2%B7%20msi-1b1b1b?style=for-the-badge"></a>
+  &nbsp;
+  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30b/Freezer-win-Portable.zip"><img alt="Download the portable zip" src="https://img.shields.io/badge/Download-portable%20%C2%B7%20zip-1b1b1b?style=for-the-badge"></a>
 </p>
+
+<p align="center">Windows 10 or 11, 64-bit.</p>
 
 ## What it does
 
@@ -25,20 +27,13 @@
 
 ## Download
 
-The installer, a smaller setup and a portable zip are on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases):
+Two ways, both on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases):
 
 | File | What it is |
 | --- | --- |
 | `Freezer-win.msi` | The installer (Windows Installer, per-user: no administrator prompt) |
 | `Freezer-win-Setup.exe` | The same install as a single setup program |
 | `Freezer-win-Portable.zip` | No install: unpack and run `Freezer.exe` |
-
-Windows 10 or 11, 64-bit.
-
-## Screenshots
-
-Pictures of the program are on their way: they are taken from the build itself, on a Windows machine, so
-what is shown is what ships.
 
 ## Build from source
 
@@ -74,3 +69,8 @@ so Arabic file names are drawn in the same family as the rest.
 MIT — see [LICENSE](LICENSE). Third-party components and their licences are listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): the fonts (SIL OFL 1.1), the icon set (ISC), and the crates
 the program is built from.
+
+## Screenshots
+
+Pictures of the program are on their way: they are taken from the build itself, on a Windows machine, so what
+is shown is what ships.
