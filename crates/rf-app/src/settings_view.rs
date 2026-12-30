@@ -1321,6 +1321,12 @@ pub(crate) fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<Sha
     crate::design::button::text(id, label, false, true, p).on_click(move |_, window, cx| run(window, cx)).into_any_element()
 }
 
+/// A button in a row of buttons (the controls file, 2026-12-30): equal parts of the row, and the one under the pointer takes 1.7
+/// parts while its neighbours give way, so the row keeps its width.
+pub(crate) fn button_flex(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
+    crate::design::button::text_flex(id, label, false, true, p).on_click(move |_, window, cx| run(window, cx)).into_any_element()
+}
+
 pub(crate) fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     // the library's icon button: 28 px, the hairline and the quiet fill, no glass (DESIGN.md); the tip is built at the call
     crate::design::button::icon_tip(id, icon, tip.into(), p)
@@ -4659,8 +4665,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Başlat menüsündeki, masaüstündeki ve görev çubuğuna sabitlenmiş Freezer kısayollarının simgesi. Güncellemelerden sonra da kalır.")),
             h_flex()
                 .gap_2()
-                .child(button("app-icon-pick", p, t!("Seç…"), |window, cx| crate::app_icon::pick(window, cx)))
-                .when(s.app_icon.is_some(), |d| d.child(button("app-icon-default", p, t!("Varsayılan"), |_, cx| crate::app_icon::set(None, cx))))
+                .child(button_flex("app-icon-pick", p, t!("Seç…"), |window, cx| crate::app_icon::pick(window, cx)))
+                .when(s.app_icon.is_some(), |d| d.child(button_flex("app-icon-default", p, t!("Varsayılan"), |_, cx| crate::app_icon::set(None, cx))))
                 .into_any_element(),
         )),
         (ag(AppearanceGroup::Window), card(
