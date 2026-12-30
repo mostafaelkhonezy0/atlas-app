@@ -226,6 +226,46 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
     Ok(out)
 }
 
+/// Copies files and folders into the shared folder - the right-click row "copy to the shared folder". A plain copy: the sync run
+/// picks up whatever stands in the folder, so nothing else is needed. Answers how many items it copied.
+pub fn copy_into_share(settings: &Settings, paths: &[PathBuf]) -> Result<usize> {
+    let root = settings.share_root.trim();
+    if root.is_empty() {
+        return Err(anyhow!("no shared folder yet"));
+    }
+    let root = Path::new(root);
+    let mut done = 0;
+    for src in paths {
+        let Some(name) = src.file_name() else { continue };
+        let dest = root.join(name);
+        // (a file already in the folder is not copied onto itself)
+        if dest == *src {
+            continue;
+        }
+        if src.is_dir() {
+            copy_tree(src, &dest)?;
+        } else {
+            std::fs::copy(src, &dest)?;
+        }
+        done += 1;
+    }
+    Ok(done)
+}
+
+fn copy_tree(from: &Path, to: &Path) -> Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
 /// Makes a key for a folder that is being shared for the first time, and answers its share code.
 pub fn new_share_code() -> Result<String> {
     // the key comes from the system's own randomness (the same source the TLS stack draws on), so two folders never share one

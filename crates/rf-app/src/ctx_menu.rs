@@ -663,6 +663,20 @@ impl FolderView {
         quick
     }
 
+    /// Copies the selection into the shared folder (the right-click row of that name): a plain copy, off the window's thread, and
+    /// the word on the shared folder's page says how it went.
+    fn copy_to_shared(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
+        let settings = cx.global::<crate::settings::Settings>().clone();
+        cx.spawn(async move |_this, cx| {
+            let result = cx.background_spawn(async move { crate::share_folder::copy_into_share(&settings, &paths) }).await;
+            cx.update(|cx| match result {
+                Ok(n) => crate::share_page::note(format!("{} dosya paylaşılan klasöre kopyalandı", n), false, cx),
+                Err(e) => crate::share_page::note(format!("{e:#}"), true, cx),
+            });
+        })
+        .detach();
+    }
+
     fn items_menu(&self, me: &Me, dir: &std::path::Path, items: &[PathBuf], cx: &mut Context<Self>) -> Menu {
         let single_dir = items.len() == 1 && self.selected_is_single_dir();
         // Members of an archive (ZIP, 7z, RAR... opened like a folder) have no file of their own: the rows that need one are left out
@@ -681,6 +695,13 @@ impl FolderView {
         let prefs = cx.global::<crate::settings::Settings>();
         let (mp, show_flatten, explorer_theme) = (prefs.menu.clone(), prefs.show_flatten, prefs.windows_file_explorer_theme);
         let mut v: Vec<Item> = Vec::new();
+        // (the shared folder: a file goes to the other machine by being copied into it - Mohamed, 2026-12-30)
+        if !prefs.share_root.trim().is_empty() && !in_archive && !items.is_empty() {
+            let paths = items.to_vec();
+            v.push(Item::action(t!("Paylaşılan klasöre kopyala"), icon(L::Cloud), act(me, move |view, _w, cx| {
+                view.copy_to_shared(paths.clone(), cx)
+            })));
+        }
 
         let open_icon = if explorer_theme {
             items

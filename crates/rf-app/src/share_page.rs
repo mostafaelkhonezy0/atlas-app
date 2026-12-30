@@ -29,6 +29,13 @@ fn state(cx: &mut App) -> &mut State {
     cx.global_mut::<State>()
 }
 
+/// A word from elsewhere in the program (the right-click row that copies into the folder) for the page's last line.
+pub(crate) fn note(text: String, bad: bool, cx: &mut App) {
+    let st = state(cx);
+    st.note = Some((text, bad));
+    cx.refresh_windows();
+}
+
 /// One run going on in the background: `true` while it does (the switch on starts it, the button asks for one).
 static RUNNING: AtomicBool = AtomicBool::new(false);
 /// The automatic runs' loop: one per program, kept while the switch is on.
