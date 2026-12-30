@@ -2166,6 +2166,9 @@ pub struct Settings {
     /// How many folders the sidebar's "Son klasörler" section lists, the last visited ones, under the pins; 0, the default: no such
     /// section (discussion 914).
     pub sidebar_recent: usize,
+    /// How many folders the sidebar's "En çok açılanlar" section lists, the ones opened most often (folders only passed through on
+    /// the way deeper do not count); 0, the default: no such section.
+    pub sidebar_most_opened: usize,
     /// HyperDownload's row stands with the pinned folders, at the top of the sidebar, instead of above the Recycle Bin.
     pub hd_pinned_top: bool,
     /// HyperDownload's page opens in its own window, not in a tab (off; Discord, 2026-12-09: "opens hyperdownload in a separate window,
@@ -3345,6 +3348,7 @@ impl Default for Settings {
             show_libraries: false,
             sidebar_user_folders: false,
             sidebar_recent: 0,
+            sidebar_most_opened: 0,
             hd_pinned_top: false,
             hd_own_window: false,
             hd_torrent_notices: true,
