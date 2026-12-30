@@ -2,9 +2,68 @@
 //! light one), the indicator sliding on the logical inline start. No blue: Mohamed, 2026-12-28. The radii are the controls file's
 //! (2026-12-30): 11 px on the bar, 8 px on the indicator, a 4 px padding, and nothing round.
 
+use std::collections::BTreeMap;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
 use gpui::*;
 
+use crate::design::switch::ease;
 use crate::theme::Palette;
+
+/// The indicator's travel: the program's one motion (the controls file, 2026-12-30: 350 ms).
+pub const SEG_SLIDE: Duration = Duration::from_millis(350);
+
+/// Where a bar's indicator was and where it is going: the last choice it was built with, and when it changed.
+#[derive(Clone, Copy)]
+struct SegMotion {
+    chosen: usize,
+    from: usize,
+    since: Option<Instant>,
+    seen: Instant,
+}
+
+impl SegMotion {
+    fn new(chosen: usize, now: Instant) -> SegMotion {
+        SegMotion { chosen, from: chosen, since: None, seen: now }
+    }
+
+    fn at(&self, now: Instant, animate: bool) -> f32 {
+        match self.since {
+            None => self.chosen as f32,
+            Some(s) => {
+                let to = self.chosen as f32;
+                if !animate {
+                    return to;
+                }
+                let t = (now.saturating_duration_since(s).as_secs_f32() / SEG_SLIDE.as_secs_f32()).clamp(0.0, 1.0);
+                self.from as f32 + (to - self.from as f32) * ease(t)
+            }
+        }
+    }
+
+    fn running(&self, now: Instant, animate: bool) -> bool {
+        animate && self.since.is_some_and(|s| now.saturating_duration_since(s) < SEG_SLIDE)
+    }
+
+    fn see(&mut self, chosen: usize, now: Instant, animate: bool) -> f32 {
+        if now.saturating_duration_since(self.seen) > Duration::from_secs(2) {
+            *self = SegMotion::new(chosen, now);
+        }
+        self.seen = now;
+        if chosen != self.chosen {
+            self.from = self.at(now, animate).round() as usize;
+            self.chosen = chosen;
+            self.since = Some(now);
+        }
+        self.at(now, animate)
+    }
+}
+
+fn bars() -> std::sync::MutexGuard<'static, BTreeMap<String, SegMotion>> {
+    static BARS: Mutex<BTreeMap<String, SegMotion>> = Mutex::new(BTreeMap::new());
+    BARS.lock().unwrap_or_else(|p| p.into_inner())
+}
 
 /// The bar's height, its padding and its radius, as in the reference file.
 pub const SEG_H: f32 = 34.0;
@@ -76,7 +135,20 @@ pub fn bar(
     let on_fill = parts.get(chosen).and_then(|o| o.fill).unwrap_or_else(|| chosen_fill(p));
     // in a right-to-left window the row runs from the right, so the indicator takes the place counted from the left that the chosen
     // part has there (rtl::place_from_the_left, as the slider's stops and the video's timeline do)
-    let at = crate::rtl::place_from_the_left(chosen, n, gpui::layout_rtl());
+    // the indicator slides on the program's one curve: where it was, where it is going, 350 ms
+    let now = Instant::now();
+    let animate = crate::settings::animations();
+    let (at, running) = {
+        let mut all = bars();
+        let m = all.entry(id.to_string()).or_insert_with(|| SegMotion::new(chosen, now));
+        let pos = m.see(chosen, now, animate);
+        // the motion is a fraction of the way from the old part to the new one, so right-to-left needs nothing extra
+        let (from_i, to_i) = (m.from, m.chosen);
+        let from = crate::rtl::place_from_the_left(from_i, n, gpui::layout_rtl()) as f32;
+        let to = crate::rtl::place_from_the_left(to_i, n, gpui::layout_rtl()) as f32;
+        let frac = if to_i == from_i { to } else { from + (to - from) * (pos - from_i as f32) / (to_i as f32 - from_i as f32) };
+        (frac, m.running(now, animate))
+    };
     let pick = std::rc::Rc::new(pick);
     let mut bar = div()
         .id(id)
@@ -87,6 +159,20 @@ pub fn bar(
         .max_w_full()
         .h(px(SEG_H))
         .rounded(px(SEG_RADIUS))
+        .child(
+            canvas(
+                move |_, window, _| {
+                    if running {
+                        window.request_animation_frame();
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full(),
+        )
         .bg(bar_fill(p))
         .p(px(pad))
         // the indicator: a lane the width of the bar's inside, and the chosen part a share of it (percentages, so a bar squeezed
@@ -103,7 +189,7 @@ pub fn bar(
                         .absolute()
                         .top_0()
                         .bottom_0()
-                        .left(relative(at as f32 / n as f32))
+                        .left(relative(at / n as f32))
                         .w(relative(1.0 / n as f32))
                         .rounded(px(SEG_INDICATOR_RADIUS))
                         .bg(on_fill),
