@@ -98,7 +98,7 @@ pub fn keyboard_warning() -> &'static str {
 
 /// The warning about the taskbar, under the switch.
 pub fn taskbar_warning() -> &'static str {
-    t!("Windows'un hiçbir görev çubuğu ayarı değiştirilmez. Görev çubuğu, Dock durunca geri gelir. Dock beklenmedik biçimde ölürse küçük bir yardımcı program (Freezer-shellguard.exe) onu bir iki saniye içinde geri getirir; yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez.")
+    t!("Windows'un hiçbir görev çubuğu ayarı değiştirilmez. Görev çubuğu, Dock durunca geri gelir. Dock beklenmedik biçimde ölürse küçük bir yardımcı program (atlas-shellguard.exe) onu bir iki saniye içinde geri getirir; yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez.")
 }
 
 /// The line under the Dock switch while desktop only is on: the switch reads on and nothing appears, so the page says why and
@@ -151,9 +151,9 @@ impl Why {
     /// The one honest line for a part that could not start. It always says the rest keep running.
     pub fn line(self, part: Part) -> String {
         let what = match (self, part) {
-            (Why::GuardMissing, _) => t!("Görev çubuğu gizlenemedi: Freezer-shellguard.exe program dosyasının yanında bulunamadı."),
-            (Why::GuardNotConfirmed, _) => t!("Görev çubuğu gizlenemedi: yardımcı program (Freezer-shellguard.exe) çalıştığını bildirmedi."),
-            (Why::GuardLost, _) => t!("Görev çubuğu geri getirildi: yardımcı program (Freezer-shellguard.exe) durdu."),
+            (Why::GuardMissing, _) => t!("Görev çubuğu gizlenemedi: atlas-shellguard.exe program dosyasının yanında bulunamadı."),
+            (Why::GuardNotConfirmed, _) => t!("Görev çubuğu gizlenemedi: yardımcı program (atlas-shellguard.exe) çalıştığını bildirmedi."),
+            (Why::GuardLost, _) => t!("Görev çubuğu geri getirildi: yardımcı program (atlas-shellguard.exe) durdu."),
             (Why::RecordNotSaved, _) => t!("Görev çubuğu gizlenemedi: geri getirme kaydı yazılamadığı için hiçbir şey gizlenmez."),
             (Why::HookRefused, _) => t!("Windows tuşu ve Alt+Tab çalışmıyor: Windows klavye kancasını vermedi."),
             (Why::NotStarted, Part::Desktop) => t!("Masaüstü başlatılamadı."),
