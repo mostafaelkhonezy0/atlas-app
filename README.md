@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/header-dark.png">
-    <img src="docs/header-light.png" width="330" alt="Freezer">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/header-dark-2.png">
+    <img src="docs/header-light-2.png" width="400" alt="Freezer">
   </picture>
 </p>
 
