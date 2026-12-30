@@ -84,8 +84,10 @@ pub struct Rect {
 
 /// The track's colour: the accent when on, Mohamed's grey when off, both at half strength when disabled.
 pub fn track_colour(on: bool, disabled: bool, p: &Palette) -> Hsla {
-    // both steps come from the ladder: the ink for on, the element border for off. Nothing written by hand.
-    let mut c = if on { p.text } else { p.border };
+    // The original drawing, back as it was (2026-12-30): the accent when on, Mohamed's grey when off. The ink and the border it
+    // took for a while turned the switch inside out in the dark theme — a pale track with a dark knob where the drawing has a dark
+    // track with a light one — and left the knob the colour of the window, so on a dark window it was not there at all.
+    let mut c = if on { p.accent } else { rgb(SW_OFF).into() };
     if disabled {
         c.a *= 0.5;
     }
@@ -167,7 +169,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .w(px(rest.w))
         .h(px(rest.h))
         .rounded_full()
-        .bg(if on { p.window_bg } else { p.text });
+        .bg(white());
     let mut track = div()
         .id(id)
         .group(group)
