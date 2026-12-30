@@ -1,5 +1,5 @@
 //! Arşiv görüntüleyici: içeriği ağaç olarak (klasörler açılır/kapanır), özet satırı
-//! ("ZIP arşivi, N klasör ve M dosya"), sıkıştırılmış/açılmış boyut; "atlas'ta aç" Diğer'de.
+//! ("ZIP arşivi, N klasör ve M dosya"), sıkıştırılmış/açılmış boyut; "Freezer'ta aç" Diğer'de.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -46,7 +46,7 @@ impl Viewer for ArchiveViewer {
         // DirectLook ayrı süreç: çıkarma atlas'ın işlem merkezinde yapılır, arşiv oraya gönderilir.
         let path = self.path.clone();
         vec![MoreItem {
-            label: t!("atlas'ta aç").into(),
+            label: t!("Freezer'ta aç").into(),
             action: Rc::new(move |_, cx: &mut App| {
                 crate::look::LookManager::close(cx);
                 open_in_atlas(path.clone());

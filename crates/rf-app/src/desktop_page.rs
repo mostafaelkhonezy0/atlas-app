@@ -88,12 +88,12 @@ pub(crate) fn choice_labels() -> Vec<(IconChoice, String)> {
 
 /// The intro at the top of the page.
 pub(crate) fn intro() -> &'static str {
-    t!("Masaüstü, Explorer'ın masaüstünün üstüne atlas'ın çizdiği masaüstüdür: duvar kâğıdınız, simgeleriniz, sürükle-bırak ve menüler. Varsayılan olarak kapalıdır.")
+    t!("Masaüstü, Explorer'ın masaüstünün üstüne Freezer'ın çizdiği masaüstüdür: duvar kâğıdınız, simgeleriniz, sürükle-bırak ve menüler. Varsayılan olarak kapalıdır.")
 }
 
 /// What is Explorer's (Windows') and what is ours.
 pub(crate) fn whose_line() -> &'static str {
-    t!("Windows'un ayarları yalnızca okunur, hiçbir zaman değiştirilmez. \"Windows ayarını izle\" seçiliyken simge Windows'un kendi ayarına göre görünür; \"Göster\" ve \"Gizle\" yalnızca atlas masaüstünü etkiler, Explorer'ın masaüstüne dokunmaz.")
+    t!("Windows'un ayarları yalnızca okunur, hiçbir zaman değiştirilmez. \"Windows ayarını izle\" seçiliyken simge Windows'un kendi ayarına göre görünür; \"Göster\" ve \"Gizle\" yalnızca Freezer masaüstünü etkiler, Explorer'ın masaüstüne dokunmaz.")
 }
 
 /// Where the settings that are not on this page are.
@@ -103,7 +103,7 @@ pub(crate) fn layout_line() -> &'static str {
 
 /// The line under the icons while the desktop itself is off.
 pub(crate) fn kept_line() -> &'static str {
-    t!("atlas masaüstü kapalı: seçimleriniz kaydedilir ve masaüstü açılınca uygulanır.")
+    t!("Freezer masaüstü kapalı: seçimleriniz kaydedilir ve masaüstü açılınca uygulanır.")
 }
 
 /// Every setting of the page, in the order of the page.
@@ -123,8 +123,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             "shell_desktop_cover",
             General,
             L::Monitor,
-            t!("atlas masaüstü (duvar kâğıdı ve simgeler)"),
-            t!("Dock çalışırken atlas kendi masaüstünü çizer. Kapalıyken Windows'un masaüstü, simgeleri ve masaüstünü düzenleyen başka programlar olduğu gibi kalır ve bu sayfadaki diğer seçimler bir şey yapmaz."),
+            t!("Freezer masaüstü (duvar kâğıdı ve simgeler)"),
+            t!("Dock çalışırken Freezer kendi masaüstünü çizer. Kapalıyken Windows'un masaüstü, simgeleri ve masaüstünü düzenleyen başka programlar olduğu gibi kalır ve bu sayfadaki diğer seçimler bir şey yapmaz."),
             None,
             Control::Switch(|s| s.shell_desktop_cover, |s, v| s.shell_desktop_cover = v),
         ),
@@ -133,8 +133,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             "desktop_only",
             General,
             L::LayoutGrid,
-            t!("Yalnızca atlas masaüstünü kullan"),
-            t!("Duvar kâğıdını ve simgeleri atlas çizer, Dock çalışmaz. Görev çubuğu, Başlat, Windows tuşu ve Alt+Tab Windows'un kalır."),
+            t!("Yalnızca Freezer masaüstünü kullan"),
+            t!("Duvar kâğıdını ve simgeleri Freezer çizer, Dock çalışmaz. Görev çubuğu, Başlat, Windows tuşu ve Alt+Tab Windows'un kalır."),
             None,
             Control::Switch(|s| s.desktop_only, |s, v| s.desktop_only = v),
         ),
@@ -183,7 +183,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             General,
             L::Copy,
             t!("Windows masaüstünün yerleşimini kopyala"),
-            t!("atlas masaüstü bir sonraki açılışında, simgelerin Windows masaüstündeki yerlerini yeniden alır; böylece simgeleriniz karışmaz. Windows'un masaüstü kullanılırken bu anahtarı ve \"atlas masaüstü\"nü açın. Kopyalanınca kendiliğinden kapanır; atlas masaüstündeki mevcut yerleşimin yerini alır."),
+            t!("Freezer masaüstü bir sonraki açılışında, simgelerin Windows masaüstündeki yerlerini yeniden alır; böylece simgeleriniz karışmaz. Windows'un masaüstü kullanılırken bu anahtarı ve \"Freezer masaüstü\"nü açın. Kopyalanınca kendiliğinden kapanır; Freezer masaüstündeki mevcut yerleşimin yerini alır."),
             None,
             Control::Switch(|s| s.desktop_copy_windows, |s, v| s.desktop_copy_windows = v),
         ),
@@ -193,7 +193,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             Icons,
             L::Monitor,
             t!("Bu bilgisayar"),
-            t!("Çift tıklayınca atlas'ta açılır; sağ tık menüsünde Özellikler (Sistem) vardır."),
+            t!("Çift tıklayınca Freezer'ta açılır; sağ tık menüsünde Özellikler (Sistem) vardır."),
             Some(VirtualKind::ThisPc),
             Control::Choice(|s| s.desktop_icon_this_pc, |s, v| s.desktop_icon_this_pc = v),
         ),

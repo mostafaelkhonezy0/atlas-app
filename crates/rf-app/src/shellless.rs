@@ -87,7 +87,7 @@ pub fn op_failure_text(err: &anyhow::Error) -> String {
         return crate::t!("{name} kendi içine ya da kendi alt klasörüne kopyalanamaz ya da taşınamaz. Hiçbir şey değiştirilmedi.").replace("{name}", &name);
     }
     if err.is::<rf_win::protected::Blocked>() {
-        return crate::t!("Windows'un fidye yazılımı koruması (Denetimli klasör erişimi) atlas'ın bu klasörü değiştirmesini engelledi. İzin vermek için: Windows Güvenliği > Virüs ve tehdit koruması > Fidye yazılımı korumasını yönet > Denetimli klasör erişimi üzerinden bir uygulamaya izin ver.").to_string();
+        return crate::t!("Windows'un fidye yazılımı koruması (Denetimli klasör erişimi) Freezer'ın bu klasörü değiştirmesini engelledi. İzin vermek için: Windows Güvenliği > Virüs ve tehdit koruması > Fidye yazılımı korumasını yönet > Denetimli klasör erişimi üzerinden bir uygulamaya izin ver.").to_string();
     }
     if let Some(s) = err.downcast_ref::<EngineStalled>() {
         return crate::t!("Windows'un dosya motoru {n} saniyede başlamadı; Explorer kapanmış ya da takılmış olabilir. İşlem yine de bitebilir: Windows'un kendi penceresine bakın.").replace("{n}", &s.waited.as_secs().to_string());

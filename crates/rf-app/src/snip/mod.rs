@@ -613,10 +613,10 @@ fn close_notice(cx: &mut App) {
 pub fn settings_cards(p: &crate::theme::Palette, s: &Settings) -> Vec<AnyElement> {
     use rf_ui::IconName as L;
     vec![
-        crate::settings_view::section(p, t!("Ekran alıntısı (atlas'ın kendi)")),
+        crate::settings_view::section(p, t!("Ekran alıntısı (Freezer'ın kendi)")),
         // (when the key starts it, once for the group, not inside the first card's line: keylayer.rs `combos_wanted` takes
         // Win+Shift+S only in shell mode, design 2.4, F8)
-        crate::settings_spec::note_line(p, t!("Win+Shift+S onu yalnızca atlas Windows kabuğuyken başlatır; öbür durumda denetim merkezindeki düğmeyi ya da atlas.exe --snip'i kullanın."), false).into_any_element(),
+        crate::settings_spec::note_line(p, t!("Win+Shift+S onu yalnızca Freezer Windows kabuğuyken başlatır; öbür durumda denetim merkezindeki düğmeyi ya da Freezer.exe --snip'i kullanın."), false).into_any_element(),
         crate::settings_view::card(
             p,
             L::Scissors,

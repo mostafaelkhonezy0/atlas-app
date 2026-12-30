@@ -3145,7 +3145,7 @@ impl Default for Settings {
             // the folder set Atlas ships, written into icon-themes/ on the first run (rf-app's icon_theme.rs); a pack the user
             // installs and picks still wins
             icon_theme: IconThemePref::Freedesktop,
-            icon_theme_pack: "Atlas".to_string(),
+            icon_theme_pack: "Freezer".to_string(),
             icon_pack_offered: true,
             animations: AnimPref::System,
             selection_fade_ms: default_selection_fade_ms(),
@@ -4100,7 +4100,7 @@ impl Settings {
             self.icon_pack_offered = true;
             if self.icon_theme == IconThemePref::Windows && self.icon_theme_pack.is_empty() {
                 self.icon_theme = IconThemePref::Freedesktop;
-                self.icon_theme_pack = "Atlas".to_string();
+                self.icon_theme_pack = "Freezer".to_string();
             }
         }
         // older files: "restore_session = false" means "start with a new tab"

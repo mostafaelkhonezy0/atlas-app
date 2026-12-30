@@ -16,11 +16,11 @@ pub(crate) mod edit;
 pub(crate) mod temp;
 
 fn unsafe_path() -> anyhow::Error {
-    anyhow!(t!("Bu ad veya konum Atlas Drive aktarımı için kullanılamaz."))
+    anyhow!(t!("Bu ad veya konum Freezer Drive aktarımı için kullanılamaz."))
 }
 
 fn lost() -> anyhow::Error {
-    anyhow!(t!("Atlas Drive işleminin sonucu doğrulanamadı. Yeniden denemeden önce ilgili klasörleri kontrol edin."))
+    anyhow!(t!("Freezer Drive işleminin sonucu doğrulanamadı. Yeniden denemeden önce ilgili klasörleri kontrol edin."))
 }
 
 fn message(e: CloudError) -> anyhow::Error {
@@ -169,7 +169,7 @@ impl Active {
     fn reserve(src: &Endpoint, dst: &Endpoint, moving: bool) -> Result<Reservation> {
         let item = Self { src: Self::key(src), dst: Self::key(dst), moving };
         let mut active = ACTIVE.lock();
-        ensure!(!active.iter().any(|other| item.overlaps(other)), "{}", t!("Atlas Drive aktarımı sürüyor. Bittiğinde yeniden deneyin."));
+        ensure!(!active.iter().any(|other| item.overlaps(other)), "{}", t!("Freezer Drive aktarımı sürüyor. Bittiğinde yeniden deneyin."));
         let guard = Reservation(item.dst.clone());
         active.push(item);
         Ok(guard)
@@ -200,7 +200,7 @@ impl Session {
                 state.authorize(generation, p).map_err(message)?;
             }
         }
-        ensure!(state.transfers < 4, "{}", t!("Atlas Drive aktarımı sürüyor. Bittiğinde yeniden deneyin."));
+        ensure!(state.transfers < 4, "{}", t!("Freezer Drive aktarımı sürüyor. Bittiğinde yeniden deneyin."));
         let attempt = state.attempt.clone().ok_or_else(lost)?;
         state.transfers += 1;
         Ok(Self { client, attempt })
@@ -435,7 +435,7 @@ fn follow(
         match state {
             Some(State::Finished(true)) => return Ok(true),
             Some(State::Finished(false)) if acknowledged => return Ok(false),
-            Some(State::Finished(false)) => bail!("{}", t!("Atlas Drive işlemi başarısız oldu. Bazı değişiklikler uygulanmış olabilir.")),
+            Some(State::Finished(false)) => bail!("{}", t!("Freezer Drive işlemi başarısız oldu. Bazı değişiklikler uygulanmış olabilir.")),
             Some(State::Running) => {
                 failures = 0;
                 if stopping.is_none() && !tracker.cancel.load(Ordering::Relaxed) && let Ok(stats) = call(Request::Stats(&group)) {

@@ -52,7 +52,7 @@ pub fn open(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut 
         }
     });
     crate::prompt::show(
-        crate::t!("Atlas'a sor"),
+        crate::t!("Freezer'a sor"),
         Some(message),
         Some((crate::t!("ör. bu dosyaları tarihe göre klasörle").to_string(), String::new())),
         vec![go, Button::cancel()],
@@ -162,7 +162,7 @@ fn confirm(plan: Value, files: Vec<PathBuf>, folder: PathBuf, window: &mut Windo
     let say = plan.get("say").and_then(Value::as_str).unwrap_or("").to_string();
     if ops.is_empty() {
         let said = if say.is_empty() { crate::t!("Yapılacak bir şey yok.").to_string() } else { say };
-        crate::prompt::notice(crate::t!("Atlas"), said, window, cx);
+        crate::prompt::notice(crate::t!("Freezer"), said, window, cx);
         return;
     }
     let message = format!("{say}\n\n{}", plan_lines(&ops));

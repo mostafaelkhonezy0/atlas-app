@@ -1191,13 +1191,13 @@ impl FolderView {
             let items = self.cloud_selection();
             if items.is_empty() { return }
             let what = if items.len() == 1 { format!("“{}”", items[0].0) } else { crate::i18n::items(items.len()) };
-            let mut message = format!("{what} — {}\n\n{}", target.1.address().display(), t!("Silinen öğeler Windows Geri Dönüşüm Kutusu'na taşınmaz. Bu işlem atlas içinde geri alınamaz."));
+            let mut message = format!("{what} — {}\n\n{}", target.1.address().display(), t!("Silinen öğeler Windows Geri Dönüşüm Kutusu'na taşınmaz. Bu işlem Freezer içinde geri alınamaz."));
             if items.iter().any(|(_, dir)| *dir) {
                 message.push(' ');
                 message.push_str(t!("Seçili klasörlerin tüm içeriği de silinecek."));
             }
             let view = cx.entity().downgrade();
-            crate::prompt::show(t!("Atlas Drive üzerinden silinsin mi?"), Some(message), None, vec![
+            crate::prompt::show(t!("Freezer Drive üzerinden silinsin mi?"), Some(message), None, vec![
                 crate::prompt::Button::new(t!("Sil"), crate::prompt::Kind::Danger, move |_, _, cx| {
                     cloud_edit(view.clone(), target.clone(), Edit::Delete(items.clone()), cx);
                     Ok(())
@@ -1854,7 +1854,7 @@ impl FolderView {
                 && items[0].is_file()
                 && crate::addons::installed(crate::hyperdownload::ID).is_some()
             {
-                v.push(item(MENU_HYPERDOWNLOAD, t!("Atlas Downloads ile indir")));
+                v.push(item(MENU_HYPERDOWNLOAD, t!("Freezer Downloads ile indir")));
             }
             v.push(item(MENU_ZIP, t!("ZIP olarak sıkıştır")));
             v.push(item(MENU_7Z, t!("7z olarak sıkıştır")));
@@ -2087,7 +2087,7 @@ impl FolderView {
         let Some(button) = rf_win::dnd::held_drag_button() else { return };
         let items = self.cloud_selection();
         if items.iter().any(|(_, dir)| *dir) {
-            crate::prompt::notice(t!("Atlas Drive dosya aktarımı"), t!("Klasörleri aktarmak için Kopyala ve Yapıştır komutlarını kullanın.").to_string(), window, cx);
+            crate::prompt::notice(t!("Freezer Drive dosya aktarımı"), t!("Klasörleri aktarmak için Kopyala ve Yapıştır komutlarını kullanın.").to_string(), window, cx);
             return;
         }
         let Some(entry) = self.entries.get(grabbed as usize) else { return };

@@ -46,7 +46,7 @@ pub struct ChatBar {
 
 impl ChatBar {
     fn new(files: Vec<PathBuf>, folder: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::t!("Atlas'a bir şey sor…")));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::t!("Freezer'a bir şey sor…")));
         cx.subscribe_in(&input, window, |this, _, ev: &InputEvent, window, cx| {
             if matches!(ev, InputEvent::PressEnter { .. }) {
                 this.send(window, cx);

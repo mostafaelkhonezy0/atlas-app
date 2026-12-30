@@ -277,7 +277,7 @@ fn desc_short(text: &str, at: usize) -> String {
 /// The settings whose description is a warning that must stay whole (what the switch does to Windows' sign-in or asks the
 /// administrator for).
 fn never_cut(title: &str) -> bool {
-    [t!("Yönetici izni gereken özellikler"), t!("Windows kabuğu olarak atlas (deneysel)")].contains(&title)
+    [t!("Yönetici izni gereken özellikler"), t!("Windows kabuğu olarak Freezer (deneysel)")].contains(&title)
 }
 
 /// The inline link is part of the same selectable string as the path or
@@ -2464,7 +2464,7 @@ fn confirm_reset(sub: Sub, window: &mut Window, cx: &mut App) {
             "{}\n{}\n\n{}",
             t!("Şunlar varsayılanlarına dönecek:"),
             lines.join("\n"),
-            t!("Diğer sayfaların ayarları, diliniz, etiketleriniz, sık kullanılanlarınız ve sekmeleriniz aynen kalır. Birkaç ayar ancak yeniden başlatılınca etkili olur; atlas bunu sorar.")
+            t!("Diğer sayfaların ayarları, diliniz, etiketleriniz, sık kullanılanlarınız ve sekmeleriniz aynen kalır. Birkaç ayar ancak yeniden başlatılınca etkili olur; Freezer bunu sorar.")
         )
     };
     crate::prompt::show(
@@ -2523,7 +2523,7 @@ fn confirm_reset_all(window: &mut Window, cx: &mut App) {
         format!(
             "{}\n\n{}",
             format!("{} {}.", t!("Bütün ayarlar varsayılanlarına dönecek:"), count),
-            t!("Diliniz, etiketleriniz, sık kullanılanlarınız ve sekmeleriniz kalır. Birkaç ayar ancak yeniden başlatılınca etkili olur; atlas bunu sorar.")
+            t!("Diliniz, etiketleriniz, sık kullanılanlarınız ve sekmeleriniz kalır. Birkaç ayar ancak yeniden başlatılınca etkili olur; Freezer bunu sorar.")
         )
     };
     crate::prompt::show(
@@ -2694,7 +2694,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
             p,
             L::Command,
             t!("Windows tuşu HyperSearch'ü açsın"),
-            Some(t!("Windows tuşuna tek başına basmak Başlat yerine HyperSearch'ü açar. Win+E gibi kısayollar aynı kalır. atlas çalışırken geçerlidir; tam ekran bir oyun ya da video öndeyken tuş Windows'undur.")),
+            Some(t!("Windows tuşuna tek başına basmak Başlat yerine HyperSearch'ü açar. Win+E gibi kısayollar aynı kalır. Freezer çalışırken geçerlidir; tam ekran bir oyun ya da video öndeyken tuş Windows'undur.")),
             sw("qs-win-key", p, s.quick_search_win_key, |s, v| s.quick_search_win_key = v),
         ));
     }
@@ -2779,7 +2779,7 @@ fn shell_off(guard: &std::path::Path) {
 
 /// Warning appended to the shell-mode confirmation when `ShellAppRuntime.exe` is missing (Windows 10).
 fn shell_prompt_body(has_runtime: bool) -> String {
-    let mut body = t!("Bir sonraki oturum açışında Explorer başlamaz; masaüstü, görev çubuğu ve Başlat atlas'tan gelir. Deneysel: bazı Windows parçaları (bildirimler, bazı uygulamaların açılışı) eksik kalabilir. Geri dönmek için bu anahtarı kapatıp oturumu yeniden açın; oturum açarken Shift basılı tutmak da o seferlik Explorer'ı açar.").to_string();
+    let mut body = t!("Bir sonraki oturum açışında Explorer başlamaz; masaüstü, görev çubuğu ve Başlat Freezer'tan gelir. Deneysel: bazı Windows parçaları (bildirimler, bazı uygulamaların açılışı) eksik kalabilir. Geri dönmek için bu anahtarı kapatıp oturumu yeniden açın; oturum açarken Shift basılı tutmak da o seferlik Explorer'ı açar.").to_string();
     // (said on its own: people expected Explorer to close at once and did not know a sign-out is what makes the switch)
     body.push_str("\n\n");
     body.push_str(t!("Şimdi bir şey değişmez: Explorer siz oturumu kapatana kadar çalışmaya devam eder. Geçmek için oturumu kapatıp yeniden açın ya da bilgisayarı yeniden başlatın."));
@@ -2795,7 +2795,7 @@ fn ask_shell_on(guard: std::path::PathBuf, window: &mut Window, cx: &mut App, th
     #[cfg(windows)]
     let handle = window.window_handle();
     let rx = crate::prompt::pick_rich(
-        t!("atlas Windows kabuğu olsun mu?"),
+        t!("Freezer Windows kabuğu olsun mu?"),
         shell_prompt_body(rf_win::shell_switch::has_shell_app_runtime()),
         None,
         vec![(t!("Evet, aç").into(), crate::prompt::Kind::Primary), (t!("İptal").into(), crate::prompt::Kind::Normal)],
@@ -2821,7 +2821,7 @@ fn ask_shell_on(guard: std::path::PathBuf, window: &mut Window, cx: &mut App, th
                 let ask = cx.update_window(handle, |_, window, cx| {
                     crate::prompt::pick_rich(
                         t!("Oturumu şimdi kapatalım mı?"),
-                        t!("atlas, oturumu kapatıp yeniden açtığınızda Windows kabuğu olur. Önce açık işlerinizi kaydedin.").to_string(),
+                        t!("Freezer, oturumu kapatıp yeniden açtığınızda Windows kabuğu olur. Önce açık işlerinizi kaydedin.").to_string(),
                         None,
                         vec![(t!("Oturumu kapat").into(), crate::prompt::Kind::Primary), (t!("Sonra").into(), crate::prompt::Kind::Normal)],
                         window,
@@ -2873,8 +2873,8 @@ fn reuse_window_card(p: &Palette, s: &Settings) -> AnyElement {
         p,
         s,
         L::AppWindow,
-        t!("atlas'ı yeniden başlatmak açık pencereyi öne getirsin"),
-        Some(t!("Başlat menüsünden, bir kısayoldan ya da atlas.exe ile klasör vermeden yeniden açınca, açık pencere (küçültülmüşse geri yüklenerek) öne gelir ve yeni sekme eklenmez. Yeni pencere Ctrl+N ile ya da menüden açılır.")),
+        t!("Freezer'ı yeniden başlatmak açık pencereyi öne getirsin"),
+        Some(t!("Başlat menüsünden, bir kısayoldan ya da Freezer.exe ile klasör vermeden yeniden açınca, açık pencere (küçültülmüşse geri yüklenerek) öne gelir ve yeni sekme eklenmez. Yeni pencere Ctrl+N ile ya da menüden açılır.")),
         sw("reuse-window", p, s.reuse_window_on_launch, |s, v| s.reuse_window_on_launch = v),
     )
 }
@@ -2896,10 +2896,10 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
     use crate::run_mode::Mode;
     let (now, facts, guard) = run_mode_now(s);
     let desc = match now {
-        Some(Mode::Beside) => t!("atlas bir uygulama gibi açılır; klasörler, Win+E ve Windows'un görev çubuğu Explorer'da kalır."),
-        Some(Mode::Instead) => t!("Klasörler ve Win+E atlas'ta açılır; Windows'un görev çubuğu ve masaüstü kalır. atlas Windows'la başlar ve arka planda bekler."),
-        Some(Mode::WithDock) => t!("Klasörler ve Win+E atlas'ta açılır; Windows'un görev çubuğu yerine atlas'ın Dock'u, Başlat'ı ve masaüstü gelir. Explorer arkada çalışmaya devam eder."),
-        Some(Mode::Shell) => t!("Oturum açınca Explorer hiç başlamaz; masaüstü, Dock, Başlat ve klasörler atlas'tan gelir."),
+        Some(Mode::Beside) => t!("Freezer bir uygulama gibi açılır; klasörler, Win+E ve Windows'un görev çubuğu Explorer'da kalır."),
+        Some(Mode::Instead) => t!("Klasörler ve Win+E Freezer'ta açılır; Windows'un görev çubuğu ve masaüstü kalır. Freezer Windows'la başlar ve arka planda bekler."),
+        Some(Mode::WithDock) => t!("Klasörler ve Win+E Freezer'ta açılır; Windows'un görev çubuğu yerine Freezer'ın Dock'u, Başlat'ı ve masaüstü gelir. Explorer arkada çalışmaya devam eder."),
+        Some(Mode::Shell) => t!("Oturum açınca Explorer hiç başlamaz; masaüstü, Dock, Başlat ve klasörler Freezer'tan gelir."),
         None => t!("Şu anki anahtarlarınız bu modlardan birine uymuyor. Bir mod seçmek onları birlikte değiştirir."),
     };
     // one box per mode, side by side (wrapping on a narrow window); "Custom" is a box of its own, shown only while the switches make
@@ -2932,7 +2932,7 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
     for m in Mode::ALL.into_iter().filter(|m| *m != Mode::Shell || guard.is_some()) {
         let (id, icon, line) = match m {
             Mode::Beside => ("run-mode-beside", L::AppWindow, t!("Yalnızca uygulama")),
-            Mode::Instead => ("run-mode-instead", L::FolderOpen, t!("Klasörler ve Win+E atlas'ta")),
+            Mode::Instead => ("run-mode-instead", L::FolderOpen, t!("Klasörler ve Win+E Freezer'ta")),
             Mode::WithDock => ("run-mode-dock", L::PanelBottom, t!("Ayrıca Dock, Başlat ve masaüstü")),
             Mode::Shell => ("run-mode-shell", L::Monitor, t!("Explorer hiç başlamaz")),
         };
@@ -2958,7 +2958,7 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
         tiles.push(tile("run-mode-custom", L::SlidersHorizontal, t!("Özel"), t!("Anahtarlar bir moda uymuyor"), true).into_any_element());
     }
     shell(p)
-        .child(card_body(p, L::AppWindow, t!("atlas nasıl çalışsın").into(), Some(desc.into()), None))
+        .child(card_body(p, L::AppWindow, t!("Freezer nasıl çalışsın").into(), Some(desc.into()), None))
         // (equal columns, so the boxes line up: two of them a row for the four modes, three when "Custom" is a fifth)
         .child(div().grid().grid_cols(if tiles.len() > 4 { 3 } else { 2 }).gap_2().px_4().pb_4().children(tiles))
         .into_any_element()
@@ -3061,7 +3061,7 @@ fn choose_run_mode(to: crate::run_mode::Mode, now: crate::run_mode::Facts, guard
     }
     if plan.dock_kept_for_now {
         crate::prompt::notice(
-            t!("atlas nasıl çalışsın"),
+            t!("Freezer nasıl çalışsın"),
             t!("Bir sonraki oturum açışında Explorer geri gelir. O zamana kadar Dock açık kalır, çünkü şu an Explorer çalışmıyor ve Dock olmadan görev çubuğu olmazdı; sonra Dock ve kabuk sayfasından kapatabilirsiniz.").to_string(),
             window,
             cx,
@@ -3202,7 +3202,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         "startup",
         p,
         L::Power,
-        t!("atlas açılınca"),
+        t!("Freezer açılınca"),
         None,
         Some(startup_dd),
         move || {
@@ -3244,7 +3244,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Wand,
         t!("Hızlı kurulum"),
-        Some(t!("Ana Sayfa'nın başında, atlas'tan en iyi şekilde yararlanmak için önerilenler")),
+        Some(t!("Ana Sayfa'nın başında, Freezer'tan en iyi şekilde yararlanmak için önerilenler")),
         button("quick-setup", p, t!("Ana Sayfa'da göster"), |_, cx| settings::update(cx, |s| s.quick_setup_closed = false)),
     ));
     v.push(card(
@@ -3509,7 +3509,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Menu,
         t!("Her zaman klasik Windows menüsü"),
-        Some(t!("Sağ tık, atlas'ın menüsü yerine Windows'un klasik menüsünü açar")),
+        Some(t!("Sağ tık, Freezer'ın menüsü yerine Windows'un klasik menüsünü açar")),
         sw("always-classic", p, s.menu.always_classic, |s, v| s.menu.always_classic = v),
     ));
     // (Shift+right-click opened the classic menu until issue 833; kept as a choice, off)
@@ -3517,17 +3517,17 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Menu,
         t!("Shift+sağ tık Windows'un klasik menüsünü açsın"),
-        Some(t!("Kapalıyken Shift+sağ tık atlas'ın menüsünü bütün komutlarıyla açar.")),
+        Some(t!("Kapalıyken Shift+sağ tık Freezer'ın menüsünü bütün komutlarıyla açar.")),
         sw("shift-classic", p, s.menu.shift_classic, |s, v| s.menu.shift_classic = v),
     ));
     v.push(card(
         p,
         L::Clock,
-        t!("Son kullanılanlarda atlas menüsü"),
-        Some(t!("Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine atlas'ın menüsü açılır")),
+        t!("Son kullanılanlarda Freezer menüsü"),
+        Some(t!("Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine Freezer'ın menüsü açılır")),
         sw("home-recent-menu", p, s.menu.home_recent_own_menu, |s, v| s.menu.home_recent_own_menu = v),
     ));
-    v.push(section(p, t!("atlas'ın komutları")));
+    v.push(section(p, t!("Freezer'ın komutları")));
     v.push(card(
         p,
         L::ListPlus,
@@ -4016,7 +4016,7 @@ fn hidden_commands_card(p: &Palette, s: &Settings) -> AnyElement {
         p,
         L::EyeOff,
         t!("Gizlediğiniz program komutları"),
-        Some(t!("Bir komuta tıklayınca sağ tık menüsünde gösterilmez; yeniden tıklayınca yine gösterilir. Burada atlas açıldığından beri menülerde görülen komutlar ve gizlenenler var.")),
+        Some(t!("Bir komuta tıklayınca sağ tık menüsünde gösterilmez; yeniden tıklayınca yine gösterilir. Burada Freezer açıldığından beri menülerde görülen komutlar ve gizlenenler var.")),
         row.into_any_element(),
     )
 }
@@ -4652,8 +4652,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         (ag(AppearanceGroup::Window), card(
             p,
             L::Image,
-            t!("atlas'ın kendi simgesi"),
-            Some(t!("Başlat menüsündeki, masaüstündeki ve görev çubuğuna sabitlenmiş atlas kısayollarının simgesi. Güncellemelerden sonra da kalır.")),
+            t!("Freezer'ın kendi simgesi"),
+            Some(t!("Başlat menüsündeki, masaüstündeki ve görev çubuğuna sabitlenmiş Freezer kısayollarının simgesi. Güncellemelerden sonra da kalır.")),
             h_flex()
                 .gap_2()
                 .child(button("app-icon-pick", p, t!("Seç…"), |window, cx| crate::app_icon::pick(window, cx)))
@@ -4926,7 +4926,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     v.push((ag(AppearanceGroup::Window), card(
         p,
         L::PanelTop,
-        t!("Pencere başlığında \" - atlas\" gizle"),
+        t!("Pencere başlığında \" - Freezer\" gizle"),
         Some(t!("Görev çubuğu ve Alt+Tab'da yalnızca klasör adı görünür")),
         sw("hide-app-name-in-title", p, s.hide_app_name_in_title, |s, v| s.hide_app_name_in_title = v),
     )));
@@ -4999,7 +4999,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     v.push((ag(AppearanceGroup::Preview), card(
         p,
         L::FileText,
-        t!("PDF dosyalarını atlas gösterir"),
+        t!("PDF dosyalarını Freezer gösterir"),
         Some(t!("Önizleme PDF'leri DirectLook gibi kendisi çizer; kurulu PDF programının önizlemesi (araç çubuğu, araması) kullanılmaz")),
         sw("preview-pdf-own", p, s.preview_pdf_own, |s, v| s.preview_pdf_own = v),
     )));
@@ -5139,7 +5139,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 sub(
                     &pp,
                     t!("Geri Dönüşüm Kutusu'nun yeri"),
-                    Some(t!("En altta Ayarlar'ın üstünde, listede Etiketler'in altında (Atlas Downloads ile birlikte) ya da sabitlenmiş klasörlerin arasında")),
+                    Some(t!("En altta Ayarlar'ın üstünde, listede Etiketler'in altında (Freezer Downloads ile birlikte) ya da sabitlenmiş klasörlerin arasında")),
                     dropdown(
                         "sb-recycle-place",
                         &pp,
@@ -5880,7 +5880,7 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ChevronsDownUp,
             t!("Daraltılan grupları hatırla"),
-            Some(t!("Bir klasörde daraltılan gruplar, klasör yeniden açıldığında da daraltılmış gelir; atlas yeniden başlatıldıktan sonra da")),
+            Some(t!("Bir klasörde daraltılan gruplar, klasör yeniden açıldığında da daraltılmış gelir; Freezer yeniden başlatıldıktan sonra da")),
             sw("keep-folds", p, s.remember_folded_groups, |s, v| s.remember_folded_groups = v),
         ),
         section(p, t!("Ayrıntılar görünümü")),
@@ -6121,7 +6121,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 Kid::free(sub(
                     &pp,
                     t!("Yüklenirken Windows simgeleri"),
-                    Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, atlas'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
+                    Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, Freezer'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
                     dropdown("win-icons", &pp, placeholder, placeholder_choices(), |s, v| s.windows_placeholder_icons = v),
                 )),
                 Kid::free(sub(
@@ -6579,7 +6579,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         "name-index",
         p,
         L::Zap,
-        t!("atlas'ın ad dizini (hızlı)"),
+        t!("Freezer'ın ad dizini (hızlı)"),
         Some(&name_index_status()),
         s.name_index,
         |s, v| s.name_index = v,
@@ -6595,8 +6595,8 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ));
     let index_on = |_: &mut Window, cx: &mut App| settings::update(cx, |s| s.name_index = true);
     let drives = index_drives_card(p, s, cx);
-    v.push(needs_on(p, "index-drives-on", s.name_index, t!("atlas'ın ad dizini (hızlı)"), drives, index_on));
-    v.push(needs_on(p, "index-excluded-on", s.name_index, t!("atlas'ın ad dizini (hızlı)"), index_exclusions(p, s), index_on));
+    v.push(needs_on(p, "index-drives-on", s.name_index, t!("Freezer'ın ad dizini (hızlı)"), drives, index_on));
+    v.push(needs_on(p, "index-excluded-on", s.name_index, t!("Freezer'ın ad dizini (hızlı)"), index_exclusions(p, s), index_on));
     part_at(v.len(), Sub::GeneralLanguage);
     v.push(card(
         p,
@@ -7092,7 +7092,7 @@ fn while_running(p: &Palette, id: &'static str, s: &Settings, row: AnyElement) -
     if s.run_in_background || crate::settings_spec::Needs::DockOn.met(s) {
         return row;
     }
-    let line = t!("Yalnızca atlas çalışırken işe yarar. Pencere kapalıyken de işe yaraması için “{x}” ayarını açın.").replace("{x}", t!("Pencere kapatılınca arka planda çalışmaya devam et"));
+    let line = t!("Yalnızca Freezer çalışırken işe yarar. Pencere kapalıyken de işe yaraması için “{x}” ayarını açın.").replace("{x}", t!("Pencere kapatılınca arka planda çalışmaya devam et"));
     v_flex().child(row).child(turn_on_line(p, id, 50., line, t!("Şimdi aç"), |_, cx| settings::update(cx, |s| s.run_in_background = true))).into_any_element()
 }
 
@@ -7184,8 +7184,8 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         "clipboard-history",
         p,
         L::ClipboardPaste,
-        t!("Win+V ile atlas pano geçmişini aç"),
-        Some(t!("Dosya Gezgini'nin yanında Win+V'yi yalnızca bu anahtar alır; Windows kabuğuyken “Windows tuşu atlas Başlat'ını açsın” da gerekir. atlas çalışırken işe yarar.")),
+        t!("Win+V ile Freezer pano geçmişini aç"),
+        Some(t!("Dosya Gezgini'nin yanında Win+V'yi yalnızca bu anahtar alır; Windows kabuğuyken “Windows tuşu Freezer Başlat'ını açsın” da gerekir. Freezer çalışırken işe yarar.")),
         s.shell_clip_panel,
         |s, v| s.shell_clip_panel = v,
         || {
@@ -7203,8 +7203,8 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         "emoji-panel",
         p,
         L::Keyboard,
-        t!("Win+. ile atlas emoji panelini aç"),
-        Some(t!("atlas çalışırken Dosya Gezgini ile birlikte de kullanabilirsiniz. Pano geçmişini açmaz.")),
+        t!("Win+. ile Freezer emoji panelini aç"),
+        Some(t!("Freezer çalışırken Dosya Gezgini ile birlikte de kullanabilirsiniz. Pano geçmişini açmaz.")),
         s.emoji_panel,
         |s, v| s.emoji_panel = v,
         || {
@@ -7857,7 +7857,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Eye,
         t!("DirectLook: Boşlukla önizleme"),
-        Some(t!("Boşluk ile önizleme. Ayrı bir program olarak çalışır: atlas'ı yavaşlatmaz, biri kapanınca öteki etkilenmez.")),
+        Some(t!("Boşluk ile önizleme. Ayrı bir program olarak çalışır: Freezer'ı yavaşlatmaz, biri kapanınca öteki etkilenmez.")),
         switch("dl-enabled", p, enabled, move |window, cx| if enabled {
             settings::update(cx, |s| s.directlook_enabled = false);
             crate::look::ipc::send(crate::look::ipc::Msg::Quit, false);
@@ -7934,7 +7934,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Monitor,
         t!("Explorer ve masaüstünde de Boşluk ile önizle"),
-        Some(t!("Boşluk, Dosya Gezgini'nde ve masaüstünde de önizler. atlas bunun için klavyeyi her yerde dinler ve Windows ile başlar.")),
+        Some(t!("Boşluk, Dosya Gezgini'nde ve masaüstünde de önizler. Freezer bunun için klavyeyi her yerde dinler ve Windows ile başlar.")),
         switch("look-wide", p, l.look_system_wide, {
             let on = l.look_system_wide;
             move |_, cx| {
@@ -7983,7 +7983,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::AppWindow,
             t!("Bildirim alanında DirectLook simgesi"),
-            Some(t!("atlas arka planda çalışırken gösterilmez: tek simge atlas'ınkidir")),
+            Some(t!("Freezer arka planda çalışırken gösterilmez: tek simge Freezer'ınkidir")),
             lsw("look-tray", p, l.look_tray_icon, |s, v| s.look_tray_icon = v),
         )),
         dl(card(p, L::MousePointerClick, t!("Açılınca pencereyi odakla"), Some(t!("Kapalıyken klavye Explorer'da kalır: oklarla dosyalar arasında gezinilir")), lsw("look-focus", p, l.look_focus_on_open, |s, v| s.look_focus_on_open = v))),
@@ -8020,7 +8020,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Package,
         t!("3B modelleri F3D ile göster"),
-        Some(t!("atlas'ın kendisinin çizmediği türler için (STEP, USD gibi). Ücretsiz F3D programı (f3d.app) kurulu olmalıdır; açık olduğu sürece bir işlemci çekirdeğini meşgul eder.")),
+        Some(t!("Freezer'ın kendisinin çizmediği türler için (STEP, USD gibi). Ücretsiz F3D programı (f3d.app) kurulu olmalıdır; açık olduğu sürece bir işlemci çekirdeğini meşgul eder.")),
         lsw("look-f3d", p, l.look_f3d, |s, v| s.look_f3d = v),
     )));
     // text font and size
@@ -8212,8 +8212,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         let row = card(
             p,
             L::FileArchive,
-            t!("Arşivleri atlas ile aç"),
-            Some(t!("Zip, 7z, rar, tar için varsayılan uygulama Windows'ta seçilir. Açılan sayfada atlas'ı varsayılan yapın.")),
+            t!("Arşivleri Freezer ile aç"),
+            Some(t!("Zip, 7z, rar, tar için varsayılan uygulama Windows'ta seçilir. Açılan sayfada Freezer'ı varsayılan yapın.")),
             button("dfm-arch", p, t!("Varsayılan uygulamalar"), |_, _| {
                 let page = format!("ms-settings:defaultapps?registeredAppUser={}", rf_win::default_fm::APP_NAME);
                 if let Err(e) = rf_win::shell::open(std::path::Path::new(&page)) {
@@ -8221,7 +8221,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 }
             }),
         );
-        if dfm_on { row } else { inert_with_line(p, 50., t!("Yalnızca “{x}” açıkken işe yarar.").replace("{x}", t!("Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın")), row) }
+        if dfm_on { row } else { inert_with_line(p, 50., t!("Yalnızca “{x}” açıkken işe yarar.").replace("{x}", t!("Klasörler, Win+E ve Dosya Gezgini Freezer'ta açılsın")), row) }
     };
     let mut out: Vec<AnyElement> = Vec::new();
     part_at(out.len(), Sub::GeneralBackup);
@@ -8245,7 +8245,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Power,
             // (Linux: an autostart entry, read by the desktop at sign-in; see rf-linux `dialogs::set_start_with_windows`)
-            if cfg!(target_os = "linux") { t!("Oturum açıldığında atlas'ı aç") } else { t!("Windows başladığında atlas'ı aç") },
+            if cfg!(target_os = "linux") { t!("Oturum açıldığında Freezer'ı aç") } else { t!("Windows başladığında Freezer'ı aç") },
             None,
             switch("start-win", p, start_on, move |window, _| {
                 if let Ok(exe) = std::env::current_exe().map(|e| rf_win::package::launch_path(&e)) {
@@ -8412,7 +8412,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Bell,
             t!("Uzun işlemler bitince bildirim göster"),
-            Some(t!("Kopyalama, taşıma, sıkıştırma 10 saniyeden uzun sürdüyse ve atlas önde değilse")),
+            Some(t!("Kopyalama, taşıma, sıkıştırma 10 saniyeden uzun sürdüyse ve Freezer önde değilse")),
             sw("notify-ops", p, s.notify_long_ops, |s, v| s.notify_long_ops = v),
         ),
         card(
@@ -8430,7 +8430,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 p,
                 L::Activity,
                 t!("Çizim").into(),
-                Some(t!("Otomatik ekran kartıyla çizer, bir oyun onu meşgul ederken işlemciye geçer. atlas çok CPU kullanıyorsa Ekran kartı'nı deneyin.").into()),
+                Some(t!("Otomatik ekran kartıyla çizer, bir oyun onu meşgul ederken işlemciye geçer. Freezer çok CPU kullanıyorsa Ekran kartı'nı deneyin.").into()),
                 Some(dropdown(
                     "renderer",
                     p,
@@ -8449,14 +8449,14 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let catch_explorer = card(
         p,
         L::ExternalLink,
-        t!("Explorer pencereleri atlas'a taşınsın"),
+        t!("Explorer pencereleri Freezer'a taşınsın"),
         Some(t!("Bir program bir klasörü Explorer'da açınca pencere kapanır ve klasör burada açılır. Bu Bilgisayar ve Denetim Masası Explorer'da kalır.")),
         sw("catch-explorer", p, s.catch_explorer_windows, |s, v| s.catch_explorer_windows = v),
     );
     let catch_explorer = if s.run_in_background {
         catch_explorer
     } else {
-        let line = t!("Yalnızca atlas çalışırken işe yarar. Pencere kapalıyken de işe yaraması için “{x}” ayarını açın.").replace("{x}", t!("Pencere kapatılınca arka planda çalışmaya devam et"));
+        let line = t!("Yalnızca Freezer çalışırken işe yarar. Pencere kapalıyken de işe yaraması için “{x}” ayarını açın.").replace("{x}", t!("Pencere kapatılınca arka planda çalışmaya devam et"));
         v_flex()
             .child(catch_explorer)
             .child(turn_on_line(p, "catch-explorer-background", 50., line, t!("Şimdi aç"), |_, cx| settings::update(cx, |s| s.run_in_background = true)))
@@ -8466,8 +8466,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let open_folders = card(
         p,
         L::AppWindow,
-        t!("Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın"),
-        Some(t!("Klasörler, Win+E ve Dosya Gezgini'nin kendisi atlas'ta açılır, yalnızca bu Windows kullanıcısı için. Dosya Gezgini'ni geri almak için kapatın.")),
+        t!("Klasörler, Win+E ve Dosya Gezgini Freezer'ta açılsın"),
+        Some(t!("Klasörler, Win+E ve Dosya Gezgini'nin kendisi Freezer'ta açılır, yalnızca bu Windows kullanıcısı için. Dosya Gezgini'ni geri almak için kapatın.")),
         switch("dfm", p, dfm_on, move |window, cx| {
             // (on the one worker of these writes, so an Undo runs after the turning on it undoes)
             let done = crate::settings_risky::default_fm(if dfm_on { crate::settings_risky::Fm::Off } else { crate::settings_risky::Fm::On });
@@ -8506,7 +8506,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ShieldCheck,
             t!("Yönetici izni gereken özellikler"),
-            Some(t!("Açınca Windows bir kez yönetici izni sorar; ondan sonra yönetici izni gereken özellikler sormadan çalışır. Kapalıyken atlas hiçbir zaman yönetici izni istemez. Kapatınca yapılan her şey geri alınır.")),
+            Some(t!("Açınca Windows bir kez yönetici izni sorar; ondan sonra yönetici izni gereken özellikler sormadan çalışır. Kapalıyken Freezer hiçbir zaman yönetici izni istemez. Kapatınca yapılan her şey geri alınır.")),
             switch("admin-helper", p, on, move |window, cx| {
                 if !crate::admin_helper::busy() {
                     crate::admin_helper::toggle(!on, cx);
@@ -8534,8 +8534,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         out.push(card(
             p,
             L::Monitor,
-            t!("Windows kabuğu olarak atlas (deneysel)"),
-            Some(t!("Bir sonraki oturum açışından itibaren Explorer yerine atlas'ın masaüstü, dock'u ve Başlat'ı açılır. Kapatıp oturumu yeniden açınca Explorer geri gelir. Bir sorun olursa ya da oturum açarken Shift basılı tutulursa Explorer kendiliğinden açılır.")),
+            t!("Windows kabuğu olarak Freezer (deneysel)"),
+            Some(t!("Bir sonraki oturum açışından itibaren Explorer yerine Freezer'ın masaüstü, dock'u ve Başlat'ı açılır. Kapatıp oturumu yeniden açınca Explorer geri gelir. Bir sorun olursa ya da oturum açarken Shift basılı tutulursa Explorer kendiliğinden açılır.")),
             switch("shell-switch", p, on, move |window, cx| {
                 let guard = guard.clone();
                 if on {
@@ -8551,12 +8551,12 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     // every folder answer "Application not found", and it also wins over the switch above): said, with a way to take its place
     if let Some(other) = rf_win::default_fm::other_folder_handler(rf_win::default_fm::CLASSES) {
         let who = other.program.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| other.command.clone());
-        let mut text = t!("{program} klasörleri açan program olarak kayıtlı: Windows klasörleri onunla açar, atlas'ın varsayılan dosya yöneticisi ayarı geçerli olmaz.").replace("{program}", &who);
+        let mut text = t!("{program} klasörleri açan program olarak kayıtlı: Windows klasörleri onunla açar, Freezer'ın varsayılan dosya yöneticisi ayarı geçerli olmaz.").replace("{program}", &who);
         if !other.program_exists {
             text.push(' ');
             text.push_str(t!("Bu program artık bulunamıyor, bu yüzden klasörler açılmıyor olabilir (\"Uygulama bulunamadı\")."));
         }
-        let mut take = button("dfm-take-over", p, t!("Yine de atlas kullansın"), |window, cx| {
+        let mut take = button("dfm-take-over", p, t!("Yine de Freezer kullansın"), |window, cx| {
             // (folders open here only then, as with the switch: asked to keep, design 4.9; the undo gives the other program back)
             let was_on = crate::DEFAULT_FM.load(std::sync::atomic::Ordering::Relaxed);
             let done = crate::settings_risky::default_fm(crate::settings_risky::Fm::TakeOver);
@@ -8578,11 +8578,11 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     // (issue 4165: Smart App Control blocks the unsigned dialog DLL inside browsers, so the card says so while it is on)
     let dialogs_desc: String = {
         let base = if has_dll {
-            t!("Uygulamaların dosya açma, kaydetme ve klasör seçme pencereleri atlas ile açılır. Pencereye kendi seçeneklerini ekleyen uygulamalarda Windows'un penceresi açılır. Açık uygulamalarda, yeniden başlatınca geçerli olur.")
+            t!("Uygulamaların dosya açma, kaydetme ve klasör seçme pencereleri Freezer ile açılır. Pencereye kendi seçeneklerini ekleyen uygulamalarda Windows'un penceresi açılır. Açık uygulamalarda, yeniden başlatınca geçerli olur.")
         } else {
-            t!("atlas_dialog.dll bulunamadı: atlas'ı kurulum betiğiyle kurun.")
+            t!("atlas_dialog.dll bulunamadı: Freezer'ı kurulum betiğiyle kurun.")
         };
-        if rf_win::smart_app_control::is_on() { format!("{base} {}", t!("Akıllı Uygulama Denetimi açık: atlas imzalanana kadar tarayıcılarda indirmeler engellenebilir.")) } else { base.to_string() }
+        if rf_win::smart_app_control::is_on() { format!("{base} {}", t!("Akıllı Uygulama Denetimi açık: Freezer imzalanana kadar tarayıcılarda indirmeler engellenebilir.")) } else { base.to_string() }
     };
     // (the switch and the "Turn on" of the lines below do the same; without the DLL neither does anything)
     let set_dialogs = move |on: bool| {
@@ -8598,7 +8598,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             crate::FILE_DIALOGS.store(rf_win::dialog_reg::is_enabled(classes), std::sync::atomic::Ordering::Relaxed);
         });
     };
-    let dialogs_title = t!("Aç / Kaydet pencerelerinde atlas");
+    let dialogs_title = t!("Aç / Kaydet pencerelerinde Freezer");
     let dialogs_switch = switch("dlg", p, dialogs_on, move |window, cx| {
         // (without the DLL the switch does nothing, so it does not open the card either)
         if !dialogs_on && has_dll {
@@ -8614,7 +8614,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let folders: Vec<(String, String)> = s.dialog_folders.iter().map(|(a, d)| (a.clone(), d.clone())).collect();
     // Without the DLL no "Turn on" can do anything (`set_dialogs` returns): the rows say why, with no button, instead of a line whose
     // button does nothing (review of M14).
-    let no_dll = t!("atlas_dialog.dll bulunamadı: atlas'ı kurulum betiğiyle kurun.");
+    let no_dll = t!("atlas_dialog.dll bulunamadı: Freezer'ı kurulum betiğiyle kurun.");
     out.push(need_expander(
         "dialogs",
         p,
@@ -8670,8 +8670,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 // issue 5544: open directly in the active atlas folder (below per-app pins)
                 Kid::of(sub(
                     &pp,
-                    t!("Aç / Kaydet penceresi açık atlas klasöründe başlasın"),
-                    Some(t!("Açıkken pencere, son etkin atlas sekmesinin klasöründe açılır; program için sabitlenmiş bir klasör varsa o öne geçer. Kaydet pencerelerindeki dosya adı korunur.")),
+                    t!("Aç / Kaydet penceresi açık Freezer klasöründe başlasın"),
+                    Some(t!("Açıkken pencere, son etkin Freezer sekmesinin klasöründe açılır; program için sabitlenmiş bir klasör varsa o öne geçer. Kaydet pencerelerindeki dosya adı korunur.")),
                     switch("dialog-auto-jump", &pp, auto_jump, move |_, cx| settings::update(cx, |s| s.dialog_auto_jump = !auto_jump)),
                 )),
             ];
@@ -8801,7 +8801,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::SquareTerminal,
             t!("Betikler açık klasörleri okuyabilsin"),
-            Some(t!("\"atlas --state\" açık pencereleri, sekmelerin klasörlerini ve seçimi JSON olarak yazar. Yalnızca bu Windows kullanıcısının programları okuyabilir; hiçbir şey değiştirilemez.")),
+            Some(t!("\"Freezer --state\" açık pencereleri, sekmelerin klasörlerini ve seçimi JSON olarak yazar. Yalnızca bu Windows kullanıcısının programları okuyabilir; hiçbir şey değiştirilemez.")),
             sw("state-api", p, s.state_api, |s, v| s.state_api = v),
         ),
     ]);
@@ -8811,7 +8811,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ScrollText,
             t!("Günlük dosyası"),
-            Some(t!("Uyarılar ve hatalar atlas.log dosyasına yazılır (en çok 1 MB; dolunca eskisi .old olur). Bir sorunu bildirirken eklenebilir.")),
+            Some(t!("Uyarılar ve hatalar Freezer.log dosyasına yazılır (en çok 1 MB; dolunca eskisi .old olur). Bir sorunu bildirirken eklenebilir.")),
             button("log-open", p, t!("Klasörde göster"), |_, cx| {
                 if let Some(path) = crate::logfile::path() {
                     // (after this window's own update: a window cannot be given a tab while it handles the click, and a second
@@ -8823,7 +8823,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ]);
     // the speed test is a part of Diagnostics (design 4.13), but M21 moved only its address here and the page lost it: it was
     // reachable from nowhere and the search found nothing for "speed test" (the owner, 2026-12-25)
-    note_setting(t!("Bu bilgisayarda hız testi"), Some(t!("atlas'ın hızını bu bilgisayarda ölçme")));
+    note_setting(t!("Bu bilgisayarda hız testi"), Some(t!("Freezer'ın hızını bu bilgisayarda ölçme")));
     out.push(section(p, t!("Bu bilgisayarda hız testi")));
     out.extend(crate::bench_view::page(p, cx));
     // the thumbnail cache's limit and a clear button (thumb_cache.rs): a Performance setting (design 1.11), where its page reset
@@ -8872,7 +8872,7 @@ fn privacy(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             .pb_2()
             .whitespace_normal()
             .text_color(p.text_secondary)
-            .child(t!("atlas telemetri ve çökme raporu göndermez. Bilgisayarın dışına bir şey gönderen ya da bir şey okuyan her ayar burada; birine tıklayınca kendi sayfası açılır."))
+            .child(t!("Freezer telemetri ve çökme raporu göndermez. Bilgisayarın dışına bir şey gönderen ya da bir şey okuyan her ayar burada; birine tıklayınca kendi sayfası açılır."))
             .into_any_element(),
     ];
     // (a page this system leaves out would open empty: the Dock's on Linux)
@@ -8942,9 +8942,9 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
         State::NotInstalled => t!("Bu kopya kurulum programıyla kurulmadı: güncellemeleri güncelleme sayfasından alın.").to_string(),
         State::Store => t!("Güncellemeleri Microsoft Store getirir.").to_string(),
         State::StoreUpdate => t!("Microsoft Store'da yeni sürüm var.").to_string(),
-        State::Idle => t!("Güncellemeler Atlas'ın kendi sunucusundan gelir.").to_string(),
+        State::Idle => t!("Güncellemeler Freezer'ın kendi sunucusundan gelir.").to_string(),
         State::Checking => t!("Denetleniyor…").to_string(),
-        State::UpToDate => t!("atlas güncel.").to_string(),
+        State::UpToDate => t!("Freezer güncel.").to_string(),
         State::Available(v) => format!("{} {v}", t!("Yeni sürüm var:")),
         // (the percent sign where the language puts it: issue 1114, "%85" in a language that writes "85%")
         State::Downloading(v, pct) => format!("{} {v} · {}", t!("İndiriliyor:"), crate::i18n::pct(*pct as f32)),
@@ -9191,7 +9191,7 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             Some(&version),
             button("copy-ver", p, t!("Kopyala"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("atlas {ver}")))),
         ),
-        section(p, t!("Atlas")),
+        section(p, t!("Freezer")),
         link_row(p, "updates", L::Download, t!("Güncelleme sayfası"), Some("atlas-feed.pages.dev"), |_, _| {
             open_url(crate::installer::UPDATE_BASE)
         }),
@@ -9520,7 +9520,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
                 // (Ferry's three switches are one line)
                 what.dedup();
                 if dialogs_on {
-                    what.push(t!("atlas'ın Aç / Kaydet pencereleri").to_string());
+                    what.push(t!("Freezer'ın Aç / Kaydet pencereleri").to_string());
                 }
                 if !themes.is_empty() {
                     what.push(format!("{}: {}", t!("Yeni temalar"), short_list(&themes).replace("\n• ", ", ")));
@@ -9529,7 +9529,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
                 let lead = if !themes.is_empty() && what.len() == 1 {
                     t!("Bu dosyada temalar da var. Yalnızca dosyaya güveniyorsan al:")
                 } else {
-                    t!("Bu dosya atlas'ın çalıştıracağı programları da değiştiriyor. Yalnızca dosyaya güveniyorsan al:")
+                    t!("Bu dosya Freezer'ın çalıştıracağı programları da değiştiriyor. Yalnızca dosyaya güveniyorsan al:")
                 };
                 let message = format!("{lead}\n\n• {}", what.join("\n• "));
                 // The question goes to the window the click came from first (issue 2635): after the file dialog closes there
@@ -9622,7 +9622,7 @@ fn program_key_name(key: &str) -> &'static str {
         "docx_template" => t!("DOCX şablonu"),
         "open_rules" => t!("Dosya türlerinin açıldığı programlar"),
         "toolbar_commands" => t!("Özel komutlar"),
-        "app_icon" => t!("atlas'ın kendi simgesi"),
+        "app_icon" => t!("Freezer'ın kendi simgesi"),
         "background_image" => t!("Arka plan resmi"),
         "dock_start_icon" => t!("Başlat düğmesi simgesi"),
         "ferry_enabled" | "ferry_visibility" | "ferry_auto_accept_trusted" => t!("Ferry"),
@@ -10793,8 +10793,8 @@ mod placement_tests {
     fn the_settings_people_looked_for_elsewhere_are_on_the_sub_page_they_belong_to() {
         let on = |func: &str, title: &str| sub_in_source(func, title);
         // (design 1.9, M20: the keys that work everywhere on a page of their own, a key of the file list with the keys)
-        assert_eq!(on("actions", "Win+V ile atlas pano geçmişini aç").as_deref(), Some("ShortcutsGlobal"));
-        assert_eq!(on("actions", "Win+. ile atlas emoji panelini aç").as_deref(), Some("ShortcutsGlobal"));
+        assert_eq!(on("actions", "Win+V ile Freezer pano geçmişini aç").as_deref(), Some("ShortcutsGlobal"));
+        assert_eq!(on("actions", "Win+. ile Freezer emoji panelini aç").as_deref(), Some("ShortcutsGlobal"));
         assert_eq!(on("actions", "Backspace ile üst klasöre git"), None, "a key of the file list stays on Shortcuts in atlas");
         // Discord, Dugl: the context menu's switches are with the context menu now, not among the tabs
         assert_eq!(on("general", "Tüm komutları göster").as_deref(), Some("ContextMenu"));
@@ -10802,16 +10802,16 @@ mod placement_tests {
         assert_eq!(on("general", "Sekmelerde kapatma düğmesi").as_deref(), Some("Tabs"));
         assert_eq!(on("general", "Dil"), None, "the language stays on the page's own sub-page");
         assert_eq!(on("files", "Arşivleri klasör gibi aç").as_deref(), Some("FilesArchives"));
-        assert_eq!(on("files", "atlas'ın ad dizini (hızlı)").as_deref(), Some("FileSearch"));
+        assert_eq!(on("files", "Freezer'ın ad dizini (hızlı)").as_deref(), Some("FileSearch"));
         assert_eq!(on("files", "Boyut biçimi").as_deref(), Some("GeneralLanguage"));
         assert_eq!(on("files", "Silmeden önce sor").as_deref(), Some("FilesDelete"));
-        assert_eq!(on("advanced", "Windows kabuğu olarak atlas (deneysel)").as_deref(), Some("WindowsExplorer"));
+        assert_eq!(on("advanced", "Windows kabuğu olarak Freezer (deneysel)").as_deref(), Some("WindowsExplorer"));
         // (the Windows category's three pages, M14: rows of the old Integration page and of General's startup page)
         assert_eq!(on("advanced", "Klasörleri başka bir program açıyor").as_deref(), Some("WindowsExplorer"));
-        assert_eq!(on("advanced", "Explorer pencereleri atlas'a taşınsın").as_deref(), Some("WindowsExplorer"));
+        assert_eq!(on("advanced", "Explorer pencereleri Freezer'a taşınsın").as_deref(), Some("WindowsExplorer"));
         assert_eq!(on("advanced", "Pencere kapatılınca arka planda çalışmaya devam et").as_deref(), Some("WindowsStartup"));
         assert_eq!(on("advanced", "Tepsi simgesini gizle").as_deref(), Some("WindowsStartup"));
-        assert_eq!(on("advanced", "Aç / Kaydet pencerelerinde atlas").as_deref(), Some("WindowsDialogs"));
+        assert_eq!(on("advanced", "Aç / Kaydet pencerelerinde Freezer").as_deref(), Some("WindowsDialogs"));
         assert_eq!(on("advanced", "Windows'un Aç / Kaydet penceresini alan programlar").as_deref(), Some("WindowsDialogs"));
         assert_eq!(on("advanced", "Kopyaları doğrula").as_deref(), Some("FilesCopy"));
         assert_eq!(on("advanced", "Günlük dosyası").as_deref(), Some("Diagnostics"));

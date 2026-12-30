@@ -356,7 +356,7 @@ impl DesktopView {
                     ExtraItem { id: DESKTOP_MENU_PASTE, label: t!("Yapıştır\tCtrl+V").into(), enabled: ctx.clipboard_files },
                     ExtraItem { id: DESKTOP_MENU_DISPLAY, label: t!("Görüntü ayarları").into(), enabled: true },
                     ExtraItem { id: DESKTOP_MENU_PERSONALIZE, label: t!("Kişiselleştir").into(), enabled: true },
-                    ExtraItem { id: DESKTOP_MENU_OPEN_IN_RF, label: t!("atlas'ta aç").into(), enabled: true },
+                    ExtraItem { id: DESKTOP_MENU_OPEN_IN_RF, label: t!("Freezer'ta aç").into(), enabled: true },
                 ];
                 let (subs, does) = classic_subs(&ctx, &LayoutNow { size, room, sort: sort.key, descending: sort.descending, align, auto, shown });
                 let (tx, rx) = oneshot::channel();
@@ -534,7 +534,7 @@ fn sort_label(k: SortName) -> &'static str {
 /// A command of ours that lives inside "more options" (not at the top level of the empty desktop's menu).
 fn own_more_item(me: &Me, cmd: BgCmd) -> Item {
     match cmd {
-        BgCmd::OpenInRustyfiles => Item::action(t!("atlas'ta aç"), icon(L::FolderOpen), act(me, |v, _, cx| v.open_desktop_folder(cx))),
+        BgCmd::OpenInRustyfiles => Item::action(t!("Freezer'ta aç"), icon(L::FolderOpen), act(me, |v, _, cx| v.open_desktop_folder(cx))),
         // (only the command above is ever put there: `menu_plan::more_prefix`)
         _ => Item::action("", MenuIcon::None, |_, _| {}).enabled(false),
     }

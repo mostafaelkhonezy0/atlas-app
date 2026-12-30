@@ -131,7 +131,7 @@ pub(crate) fn ask(what: &str, undo: impl Fn(&mut App) + 'static, window: &mut Wi
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Fm {
     On,
-    /// On, and in the place of another program's folder handler ("Yine de atlas kullansın").
+    /// On, and in the place of another program's folder handler ("Yine de Freezer kullansın").
     TakeOver,
     Off,
 }
@@ -192,7 +192,7 @@ pub(crate) fn refresh_after(done: std::sync::mpsc::Receiver<()>, cx: &mut App) {
 }
 
 /// The question after the default file manager was turned on, whichever control did it (the switch, a run mode, Quick setup, the
-/// first start's question, "Yine de atlas kullansın"): design 4.9 ties it to the setting, not to one control (review of M30).
+/// first start's question, "Yine de Freezer kullansın"): design 4.9 ties it to the setting, not to one control (review of M30).
 /// `was_on`: it was on before (the take-over button), so the undo puts that back: off, which also gives the other program's folder
 /// handler back, then on again. Deferred, so a question asked from another dialog's button opens after that dialog has gone
 /// (`prompt::close` closes the last one asked).
@@ -205,7 +205,7 @@ pub(crate) fn ask_default_fm(was_on: bool, window: &mut Window, cx: &mut App) {
             }
             refresh_after(done, cx);
         };
-        ask(t!("Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın"), undo, window, cx);
+        ask(t!("Klasörler, Win+E ve Dosya Gezgini Freezer'ta açılsın"), undo, window, cx);
     });
 }
 
@@ -222,7 +222,7 @@ pub(crate) fn ask_if_win_key_turned_on(was_on: bool, window: &mut Window, cx: &m
         return;
     }
     window.defer(cx, |window, cx| {
-        ask(t!("Windows tuşu atlas Başlat'ını açsın"), |cx| crate::settings::update(cx, |s| s.shell_win_key = false), window, cx);
+        ask(t!("Windows tuşu Freezer Başlat'ını açsın"), |cx| crate::settings::update(cx, |s| s.shell_win_key = false), window, cx);
     });
 }
 

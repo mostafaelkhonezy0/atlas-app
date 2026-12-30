@@ -311,7 +311,7 @@ fn steady_program(id: &str) -> Option<PathBuf> {
 /// here: started on its own it has no window, its downloads show in atlas.
 const IN_START: [(&str, &str); 4] = [
     ("inalterm", "inalterm"),
-    ("hypertask", "Atlas Tasks"),
+    ("hypertask", "Freezer Tasks"),
     ("rustywallpaper", "Atlas Wallpaper"),
     ("atonacht", "Atonacht"),
 ];
@@ -1069,7 +1069,7 @@ pub fn install(info: &AddonInfo, progress: &dyn Fn(u64, u64), cancelled: &dyn Fn
     if !program_file(&package, &info.id, &exe) {
         let _ = std::fs::remove_dir_all(&staging);
         if info.id == "hyperdrive" {
-            return Err(crate::t!("Atlas Drive paketinde rclone.exe eksik veya boş.").into());
+            return Err(crate::t!("Freezer Drive paketinde rclone.exe eksik veya boş.").into());
         }
         return Err(format!("{exe} is not in the zip"));
     }

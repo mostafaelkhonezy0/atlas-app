@@ -12629,7 +12629,7 @@ impl FolderView {
             if self.location().cloud_address().is_some() {
                 #[cfg(windows)]
                 let label = match self.cloud_recovery {
-                    Some(crate::hyperdrive::Recovery::Setting) => t!("Atlas Drive hesabı ayarını aç"),
+                    Some(crate::hyperdrive::Recovery::Setting) => t!("Freezer Drive hesabı ayarını aç"),
                     Some(crate::hyperdrive::Recovery::Addons) => t!("Eklenti listesini aç"),
                     _ => t!("Yeniden dene"),
                 };

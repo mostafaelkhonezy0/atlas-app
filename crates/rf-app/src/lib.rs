@@ -1871,7 +1871,7 @@ pub fn main() {
             } else {
                 is_dir_bounded(PathBuf::from(&arg), std::time::Duration::from_secs(2))
             };
-            // a browsable archive (DirectLook's "atlas'ta aç") opens like a folder, here
+            // a browsable archive (DirectLook's "Freezer'ta aç") opens like a folder, here
             let archive = !cloud && !shell_namespace && archive_view::is_browsable(std::path::Path::new(&arg));
             if is_dir == Some(false) && !archive {
                 #[cfg(windows)]
@@ -2065,7 +2065,7 @@ pub fn main() {
                 crate::i18n::set(settings::Settings::load().language);
                 rf_win::single_instance::notice(
                     "atlas",
-                    t!("atlas zaten yönetici olarak çalışıyor ve normal açılan bir atlas ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp atlas'ı yeniden açın."),
+                    t!("Freezer zaten yönetici olarak çalışıyor ve normal açılan bir Freezer ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp Freezer'ı yeniden açın."),
                 );
             }
         };

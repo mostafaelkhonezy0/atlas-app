@@ -120,7 +120,7 @@ fn test_label(t: OpenTest) -> &'static str {
 
 /// The name of an app's row: atlas is measured twice, from scratch and while its copy runs in the background.
 fn row_label(k: AppKind, shared: bool) -> String {
-    if k == AppKind::Rustyfiles && shared { t!("atlas, arka planda").to_string() } else { app_label(k).to_string() }
+    if k == AppKind::Rustyfiles && shared { t!("Freezer, arka planda").to_string() } else { app_label(k).to_string() }
 }
 
 /// atlas' median on `o`, measured the way `shared` says: started from scratch, or handed to its copy running in the background.
@@ -482,10 +482,10 @@ fn summary_text(r: &Results, link: &str) -> String {
 /// The short line for X / WhatsApp / Reddit titles.
 fn headline(r: &Results) -> String {
     match speedup(r, OpenTest::Files100k, AppKind::Explorer) {
-        Some((ours, theirs)) => t!("atlas bilgisayarımda 100.000 dosyalık klasörü {ours} sürede açtı, Dosya Gezgini {theirs}.")
+        Some((ours, theirs)) => t!("Freezer bilgisayarımda 100.000 dosyalık klasörü {ours} sürede açtı, Dosya Gezgini {theirs}.")
             .replace("{ours}", &ms(ours))
             .replace("{theirs}", &ms(theirs)),
-        None => t!("atlas: Windows için hızlı, ücretsiz ve açık kaynak dosya yöneticisi.").to_string(),
+        None => t!("Freezer: Windows için hızlı, ücretsiz ve açık kaynak dosya yöneticisi.").to_string(),
     }
 }
 
@@ -894,7 +894,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                 .bg(p.hover)
                 .child(Icon::new(L::Zap).size(icon::MD).text_color(p.accent))
                 .child(div().flex_1().min_w_0().text_sm().text_color(p.text).child(t!(
-                    "Arka planda çalışma sizde kapalı, bu yüzden atlas'ınız klasörleri bu testteki \"atlas, arka planda\" satırından yavaş açıyor. Açarsanız o hızda açar."
+                    "Arka planda çalışma sizde kapalı, bu yüzden Freezer'ınız klasörleri bu testteki \"Freezer, arka planda\" satırından yavaş açıyor. Açarsanız o hızda açar."
                 )))
                 .child(crate::settings_view::button("bench-background-on", p, t!("Aç"), |_, cx| {
                     crate::settings::update(cx, |s| s.run_in_background = true)
@@ -1160,7 +1160,7 @@ fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
     }
     Some(
         shell(p)
-            .child(h_flex().px_4().pt_4().pb_1().child(div().font_weight(FontWeight::SEMIBOLD).child(t!("atlas motorları ve Windows"))))
+            .child(h_flex().px_4().pt_4().pb_1().child(div().font_weight(FontWeight::SEMIBOLD).child(t!("Freezer motorları ve Windows"))))
             .child(list)
             .into_any_element(),
     )
@@ -1169,7 +1169,7 @@ fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
 fn star_card(p: &Palette, r: &Results) -> AnyElement {
     let line = match speedup(r, OpenTest::Files100k, AppKind::Explorer) {
         Some((ours, theirs)) if theirs > ours => {
-            t!("atlas bu bilgisayarda büyük klasörü Dosya Gezgini'nden {x} hızlı açtı.").replace("{x}", &times(theirs, ours))
+            t!("Freezer bu bilgisayarda büyük klasörü Dosya Gezgini'nden {x} hızlı açtı.").replace("{x}", &times(theirs, ours))
         }
         _ => t!("Test bitti.").to_string(),
     };
@@ -1187,7 +1187,7 @@ fn star_card(p: &Palette, r: &Results) -> AnyElement {
                         .min_w_0()
                         .child(div().font_weight(FontWeight::SEMIBOLD).child(line))
                         .child(div().text_sm().text_color(p.text_secondary).child(t!(
-                            "atlas ücretsiz ve tek kişinin emeği. Beğendiysen GitHub'da bir yıldız ver: başkalarının da bulmasına yardım eder."
+                            "Freezer ücretsiz ve tek kişinin emeği. Beğendiysen GitHub'da bir yıldız ver: başkalarının da bulmasına yardım eder."
                         ))),
                 ),
         )

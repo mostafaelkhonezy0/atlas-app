@@ -37,7 +37,7 @@ const fn tile(id: &'static str, title: Option<&'static str>, home: Option<Sub>) 
 /// slides up, HyperIsland, Alt+Tab, live wallpapers, every command, every tray icon, the taskbar layout, where folders from other
 /// programs open.
 pub(crate) const MOST_ASKED: [Tile; 11] = [
-    tile("preset:run_mode", Some("atlas nasıl çalışsın"), Some(Sub::WindowsExplorer)),
+    tile("preset:run_mode", Some("Freezer nasıl çalışsın"), Some(Sub::WindowsExplorer)),
     tile("dock_magnify", None, None),
     tile("beta_updates", Some("Güncelleme kanalı"), None),
     tile("shell_taskbar_fully_hidden", None, None),

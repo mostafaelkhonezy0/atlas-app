@@ -53,14 +53,14 @@ impl CloudError {
 
     pub fn message(self) -> &'static str {
         match self {
-            Self::Disabled => crate::t!("Atlas Drive hesapları kapalı"),
-            Self::NotInstalled => crate::t!("Atlas Drive eklentisi kurulu değil"),
-            Self::Timeout => crate::t!("Atlas Drive klasörü okunurken zaman aşımına uğrandı"),
-            Self::Denied => crate::t!("Atlas Drive klasörüne erişim reddedildi"),
-            Self::Missing => crate::t!("Atlas Drive hesabı veya klasörü bulunamadı"),
-            Self::Busy => crate::t!("Diğer Atlas Drive klasörleri yükleniyor"),
-            Self::Startup | Self::Disconnected => crate::t!("Atlas Drive yanıt vermedi"),
-            Self::Unsupported | Self::InvalidReply => crate::t!("Atlas Drive klasörü okunamadı"),
+            Self::Disabled => crate::t!("Freezer Drive hesapları kapalı"),
+            Self::NotInstalled => crate::t!("Freezer Drive eklentisi kurulu değil"),
+            Self::Timeout => crate::t!("Freezer Drive klasörü okunurken zaman aşımına uğrandı"),
+            Self::Denied => crate::t!("Freezer Drive klasörüne erişim reddedildi"),
+            Self::Missing => crate::t!("Freezer Drive hesabı veya klasörü bulunamadı"),
+            Self::Busy => crate::t!("Diğer Freezer Drive klasörleri yükleniyor"),
+            Self::Startup | Self::Disconnected => crate::t!("Freezer Drive yanıt vermedi"),
+            Self::Unsupported | Self::InvalidReply => crate::t!("Freezer Drive klasörü okunamadı"),
         }
     }
 }
@@ -272,10 +272,10 @@ pub fn change_files(f: impl FnOnce() -> Result<(), String>, removing: bool) -> R
             return Err(account::busy().into());
         }
         if state.drives.active() {
-            return Err(crate::t!("Önce Atlas Drive sürücülerini ayırın.").into());
+            return Err(crate::t!("Önce Freezer Drive sürücülerini ayırın.").into());
         }
         if state.transfers != 0 {
-            return Err(crate::t!("Atlas Drive aktarımı sürüyor. Bittiğinde yeniden deneyin.").into());
+            return Err(crate::t!("Freezer Drive aktarımı sürüyor. Bittiğinde yeniden deneyin.").into());
         }
         state.changing = true;
         state.invalidate()

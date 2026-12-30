@@ -3,7 +3,7 @@
 //! desktop, the Start menu and the notifications, nothing is injected into anything and nothing needs elevation. Everything it does
 //! is undone when it exits.
 //!
-//! * LEFT: the Windows logo (opens our own Start panel, `panel.rs` / `start.rs`; the Windows key when "atlas Başlat menüsünü kullan" is off), a
+//! * LEFT: the Windows logo (opens our own Start panel, `panel.rs` / `start.rs`; the Windows key when "Freezer Başlat menüsünü kullan" is off), a
 //!   search field (the same panel with the keyboard in its field, results from the quick search's sources: `search.rs`) and the
 //!   weather of the city set in Settings. `left.rs`
 //! * MIDDLE: the dock. The apps pinned to the Windows taskbar, the other running apps, a separator, the Recycle Bin and the
@@ -12,9 +12,9 @@
 //!   pin / unpin on the dock's own list `own_pins.rs`, close), and resting the pointer on a running app shows its windows
 //!   (`hover_preview.rs`: live pictures, never activated).
 //! * RIGHT: network and volume symbols that show the real state and open our own control centre (`control_centre.rs`; Win+A when
-//!   "atlas denetim merkezini kullan" is off), the time and date (our own calendar panel, `cal_view.rs`; Win+N when
+//!   "Freezer denetim merkezini kullan" is off), the time and date (our own calendar panel, `cal_view.rs`; Win+N when
 //!   "atlas takvimi kullan" is off), a bell (our own notification panel, `notif_view.rs`, with a badge carrying the count of
-//!   notifications while there are any; Win+N when "atlas bildirim panelini kullan" is off). `right.rs`
+//!   notifications while there are any; Win+N when "Freezer bildirim panelini kullan" is off). `right.rs`
 //!   With "Dil değişince göster" on, a switch of the input language also shows the language's short name for a moment at the text
 //!   caret of the window the user types in (`lang_hint.rs`).
 //!

@@ -104,7 +104,7 @@ pub const CATS: [(Cat, L, &str); 13] = [
     (Cat::Overview, L::Grid2x2, "Genel bakış"),
     // (design 1.1, M14: what was "Windows ile bütünleşme" under the Dock, and the start and background switches of General: asked
     // first and most, R1, and the old page was named after the Dock and shell, not after Explorer, I1537)
-    (Cat::Windows, L::AppWindow, "atlas ve Windows"),
+    (Cat::Windows, L::AppWindow, "Freezer ve Windows"),
     (Cat::Appearance, L::Palette, "Görünüm"),
     // (design 2.2: FAQ #13, people asked for "new window" and "separate windows", and looked for them under General)
     (Cat::Tabs, L::PanelTop, "Sekmeler ve pencereler"),
@@ -113,7 +113,7 @@ pub const CATS: [(Cat, L, &str); 13] = [
     (Cat::Input, L::Keyboard, "Klavye ve fare"),
     (Cat::Search, L::Search, "Arama"),
     // (design 2.2: "Dock and desktop" says what people did not know, that the Dock brings a desktop, FAQ #8; the shell's switch went
-    // to "atlas ve Windows")
+    // to "Freezer ve Windows")
     (Cat::Shell, L::PanelBottom, "Dock ve masaüstü"),
     // (design 2.2, M19: people think "preview" or "Space", not "DirectLook", FAQ #14; the Files category's preview pane moved in)
     (Cat::Look, L::Eye, "Önizlemeler"),
@@ -151,7 +151,7 @@ const fn s(sub: Sub, cat: Cat, icon: L, name: &'static str, blurb: &'static str,
 /// Every sub-page, in the order its category lists them.
 pub static SUBS: [SubInfo; 59] = [
     s(Sub::Overview, Cat::Overview, L::Grid2x2, "Genel bakış", "En çok sorulan ayarlar, son değişiklikler ve özellikler", true),
-    s(Sub::WindowsExplorer, Cat::Windows, L::FolderOpen, "Dosya Gezgini'nin yerine", "Klasörler, Win+E ve Dosya Gezgini atlas'ta açılsın ya da Explorer kalsın", true),
+    s(Sub::WindowsExplorer, Cat::Windows, L::FolderOpen, "Dosya Gezgini'nin yerine", "Klasörler, Win+E ve Dosya Gezgini Freezer'ta açılsın ya da Explorer kalsın", true),
     s(Sub::WindowsStartup, Cat::Windows, L::Power, "Açılış ve arka plan", "Windows ile başlatma, pencere kapanınca arka planda çalışma", true),
     s(Sub::WindowsDialogs, Cat::Windows, L::AppWindow, "Aç ve Kaydet pencereleri", "Diğer programların Aç, Kaydet ve klasör seçme pencereleri", true),
     s(Sub::AppearanceTheme, Cat::Appearance, L::Palette, "Tema ve renkler", "Açık ve koyu tema, vurgu rengi, arka plan, simge teması", true),
@@ -184,14 +184,14 @@ pub static SUBS: [SubInfo; 59] = [
     s(Sub::ContextMenu, Cat::ContextMenu, L::Menu, "Sağ tık menüsü", "Menüdeki komutlar ve menünün davranışı", true),
     // (design 1.9, M20: the keys of atlas' windows apart from the ones that work everywhere, which were on three pages; and the
     // mouse's page has what Ctrl+wheel and a pinch do, from Layout and sorting)
-    s(Sub::Shortcuts, Cat::Input, L::Keyboard, "atlas'taki kısayollar", "Klavye kısayolları, komut paleti, Total Commander tuşları", true),
-    s(Sub::ShortcutsGlobal, Cat::Input, L::Globe, "Her yerdeki kısayollar", "Win+V, Win+., USB kısayolu, ekran alıntısı: atlas'ın dışında da çalışan tuşlar", true),
+    s(Sub::Shortcuts, Cat::Input, L::Keyboard, "Freezer'taki kısayollar", "Klavye kısayolları, komut paleti, Total Commander tuşları", true),
+    s(Sub::ShortcutsGlobal, Cat::Input, L::Globe, "Her yerdeki kısayollar", "Win+V, Win+., USB kısayolu, ekran alıntısı: Freezer'ın dışında da çalışan tuşlar", true),
     s(Sub::Scrolling, Cat::Input, L::Mouse, "Fare ve dokunmatik yüzey", "Akıcı kaydırma, Ctrl+tekerlek, sıkıştırma", true),
     // the pointer's motion blur and shake to find (cursor_blur): named in the family of HyperGlass, HyperTask, HyperSearch, on its
     // own page, as the user and the main session agreed on 2026-12-13
     s(Sub::HyperMouse, Cat::Input, L::MousePointer, "HyperMouse", "İmleç hareket bulanıklığı, sallayınca büyüyen imleç", true),
     s(Sub::HyperSearch, Cat::Search, L::Search, "HyperSearch", "Her yerden arama: kısayolu, web araması, yer imleri", true),
-    s(Sub::FileSearch, Cat::Search, L::FileSearch, "Klasörlerde arama", "Windows Arama dizini, atlas'ın ad dizini, dizine alınan diskler ve klasörler", true),
+    s(Sub::FileSearch, Cat::Search, L::FileSearch, "Klasörlerde arama", "Windows Arama dizini, Freezer'ın ad dizini, dizine alınan diskler ve klasörler", true),
     s(Sub::DockGeneral, Cat::Shell, L::PanelBottom, "Dock", "Dock'u açma, neleri üstlendiği, boyutu, yeri, gizlenmesi", true),
     // (the 48-row Dock page split in two, design 1.3.2: its look and its behaviour)
     s(Sub::DockLook, Cat::Shell, L::Palette, "Dock'un görünüşü", "Dock tarzı, simgelerin boyutu ve büyümesi, köşeler, yazılar, hareket", true),
@@ -199,8 +199,8 @@ pub static SUBS: [SubInfo; 59] = [
     s(Sub::DockMiddle, Cat::Shell, L::LayoutGrid, "Uygulamalar", "Çalışan ve sabitlenmiş uygulamalar, önizlemeler, HyperIsland", true),
     s(Sub::DockRight, Cat::Shell, L::PanelRight, "Tepsi, saat ve denetim merkezi", "Tepsi simgeleri, ağ ve ses simgeleri, saat, takvim, bildirimler", true),
     // (FAQ #7: about twenty people looked through every page for the switcher's settings)
-    s(Sub::DockAltTab, Cat::Shell, L::AppWindow, "Alt+Tab", "atlas'ın pencere değiştiricisi ya da Windows'unki", true),
-    s(Sub::Desktop, Cat::Shell, L::Monitor, "Masaüstü", "atlas masaüstü ve simgeleri", true),
+    s(Sub::DockAltTab, Cat::Shell, L::AppWindow, "Alt+Tab", "Freezer'ın pencere değiştiricisi ya da Windows'unki", true),
+    s(Sub::Desktop, Cat::Shell, L::Monitor, "Masaüstü", "Freezer masaüstü ve simgeleri", true),
     s(Sub::FilesPreview, Cat::Look, L::PanelRight, "Önizleme paneli", "Yeri ve gösterdiği bilgiler", true),
     s(Sub::LookWindow, Cat::Look, L::Eye, "Boşlukla önizleme (DirectLook)", "DirectLook'u açma, penceresi ve davranışı", true),
     // (DirectLook's Content and Files to preview, nine rows, as one page; "İçerik" was one word with Properties' "Contains")
@@ -210,7 +210,7 @@ pub static SUBS: [SubInfo; 59] = [
     // row of the store, under all the other cards); not installed, no page (`on_this_system`)
     s(Sub::AddonHyperDownload, Cat::Addons, L::CloudDownload, "hyperdownload", "İndirme klasörü, kendi penceresi, tarayıcı eklentisi", true),
     s(Sub::AddonHyperTask, Cat::Addons, L::Activity, "HyperTask", "Görev Yöneticisi yerine HyperTask, Ctrl+Shift+Esc", true),
-    s(Sub::AddonInalterm, Cat::Addons, L::SquareTerminal, "inalterm", "atlas'ın terminali olarak inalterm", true),
+    s(Sub::AddonInalterm, Cat::Addons, L::SquareTerminal, "inalterm", "Freezer'ın terminali olarak inalterm", true),
     s(Sub::AddonHypersnip, Cat::Addons, L::Scissors, "hypersnip", "Ekran alıntıları, çizim araçları, kendi ayarları", true),
     s(Sub::AddonHyperdrive, Cat::Addons, L::Cloud, "hyperdrive", "Bulut hesapları sürücü olarak", true),
     s(Sub::Ferry, Cat::Addons, L::Send, "Ferry", "Yakındaki cihazlara dosya gönderme", true),
@@ -557,7 +557,7 @@ mod tests {
             assert_eq!(place_from_arg(&pair).place, Some(Place::sub(want)), "{:?}", i.sub);
         }
         // every category has at least one sub-page that is ready (else it would be an empty entry in the list); on Linux the Dock
-        // and desktop's category has none since its Windows page left for "atlas ve Windows" (M14), and the list leaves it out
+        // and desktop's category has none since its Windows page left for "Freezer ve Windows" (M14), and the list leaves it out
         for (cat, _, _) in CATS {
             assert!(!subs(cat).is_empty() || matches!(cat, Cat::Tabs | Cat::ContextMenu) || (cfg!(target_os = "linux") && cat == Cat::Shell), "{cat:?} has nothing ready");
         }

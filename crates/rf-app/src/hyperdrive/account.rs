@@ -18,20 +18,20 @@ mod field;
 
 fn check_name(name: &str, names: &[String]) -> Result<(), &'static str> {
     if !rf_core::hyperdrive::remote_usable(name) || name == "RCLONE_ENCRYPT_V0" {
-        return Err(t!("Atlas Drive adı için harf, rakam, boşluk veya _ - . + @ kullanın. Tek harf, başta tire ve başta veya sonda boşluk geçersizdir."));
+        return Err(t!("Freezer Drive adı için harf, rakam, boşluk veya _ - . + @ kullanın. Tek harf, başta tire ve başta veya sonda boşluk geçersizdir."));
     }
     if names.iter().any(|n| n == name) {
-        return Err(t!("Bu adla bir Atlas Drive hesabı zaten var."));
+        return Err(t!("Bu adla bir Freezer Drive hesabı zaten var."));
     }
     Ok(())
 }
 
 pub(super) fn busy() -> &'static str {
-    t!("Atlas Drive hesabı ekleniyor. İşlem bitince yeniden deneyin.")
+    t!("Freezer Drive hesabı ekleniyor. İşlem bitince yeniden deneyin.")
 }
 
 fn title() -> &'static str {
-    t!("Atlas Drive hesabı ekle")
+    t!("Freezer Drive hesabı ekle")
 }
 
 pub(crate) fn show(window: &mut Window, cx: &mut App) {
@@ -45,7 +45,7 @@ pub(crate) fn show(window: &mut Window, cx: &mut App) {
         state.generation
     };
     let owner = window.window_handle();
-    prompt::show(title(), Some(t!("Atlas Drive sağlayıcıları okunuyor…").into()), None, vec![Button::cancel()], window, cx);
+    prompt::show(title(), Some(t!("Freezer Drive sağlayıcıları okunuyor…").into()), None, vec![Button::cancel()], window, cx);
     let loading = prompt::active_id(cx);
     cx.spawn(async move |cx| {
         let result = cx.background_spawn(async move {
@@ -63,8 +63,8 @@ pub(crate) fn show(window: &mut Window, cx: &mut App) {
             if current(generation).is_err() { return; }
             match result {
                 Ok(list) if !list.is_empty() => choose(generation, list, window, cx),
-                Ok(_) => prompt::notice(title(), t!("Bu Atlas Drive sürümünde desteklenen sağlayıcı bulunamadı.").into(), window, cx),
-                Err(_) => prompt::notice(title(), t!("Atlas Drive sağlayıcıları okunamadı. Hesapları yenileyip tekrar deneyin.").into(), window, cx),
+                Ok(_) => prompt::notice(title(), t!("Bu Freezer Drive sürümünde desteklenen sağlayıcı bulunamadı.").into(), window, cx),
+                Err(_) => prompt::notice(title(), t!("Freezer Drive sağlayıcıları okunamadı. Hesapları yenileyip tekrar deneyin.").into(), window, cx),
             }
         });
     }).detach();
@@ -84,7 +84,7 @@ fn start(generation: u64, setup: Setup, window: &mut Window, cx: &mut App) -> Re
     {
         let mut state = MANAGER.lock();
         if state.generation != generation || !matches!(state.accounts, Accounts::Ready(_)) {
-            return Err(t!("Atlas Drive hesapları değişti. Hesapları yenileyip tekrar deneyin.").into());
+            return Err(t!("Freezer Drive hesapları değişti. Hesapları yenileyip tekrar deneyin.").into());
         }
         if state.configuring { return Err(busy().into()); }
         state.configuring = true;
@@ -121,11 +121,11 @@ fn start(generation: u64, setup: Setup, window: &mut Window, cx: &mut App) -> Re
 /// Why the account cannot be taken out or signed in again now: another setup holds rclone's list, it stands as a drive, or files are on their way.
 fn removable(state: &super::Manager, generation: u64, name: &str) -> Result<(), &'static str> {
     if state.generation != generation || !matches!(&state.accounts, Accounts::Ready(names) if names.iter().any(|n| n == name)) {
-        return Err(t!("Atlas Drive hesapları değişti. Hesapları yenileyip tekrar deneyin."));
+        return Err(t!("Freezer Drive hesapları değişti. Hesapları yenileyip tekrar deneyin."));
     }
     if state.configuring { return Err(busy()); }
-    if state.drives.holds(name) { return Err(t!("Önce Atlas Drive sürücülerini ayırın.")); }
-    if state.transfers != 0 { return Err(t!("Atlas Drive aktarımı sürüyor. Bittiğinde yeniden deneyin.")); }
+    if state.drives.holds(name) { return Err(t!("Önce Freezer Drive sürücülerini ayırın.")); }
+    if state.transfers != 0 { return Err(t!("Freezer Drive aktarımı sürüyor. Bittiğinde yeniden deneyin.")); }
     Ok(())
 }
 
@@ -158,7 +158,7 @@ pub(crate) fn remove(name: String, window: &mut Window, cx: &mut App) {
         }
         state.generation
     };
-    let text = t!("{name} hesabı atlas'tan kaldırılır. Buluttaki dosya ve klasörler olduğu gibi kalır.").replace("{name}", &name);
+    let text = t!("{name} hesabı Freezer'tan kaldırılır. Buluttaki dosya ve klasörler olduğu gibi kalır.").replace("{name}", &name);
     prompt::show(remove_label(), Some(text), None, vec![
         Button::new(t!("Kaldır"), Kind::Danger, move |_, window, cx| {
             {
@@ -180,7 +180,7 @@ pub(crate) fn remove(name: String, window: &mut Window, cx: &mut App) {
                         Ok(()) => crate::settings::update(cx, |s| { s.hyperdrive_letters.remove(&name); }),
                         Err(e) => {
                             log::warn!("hyperdrive: an account could not be removed: {e:?}");
-                            prompt::notice(remove_label(), t!("Atlas Drive hesabı kaldırılamadı.").into(), window, cx);
+                            prompt::notice(remove_label(), t!("Freezer Drive hesabı kaldırılamadı.").into(), window, cx);
                         }
                     }
                     cx.refresh_windows();
@@ -211,11 +211,11 @@ fn delete(generation: u64, name: &str) -> Result<(), CloudError> {
 }
 
 fn uncertain() -> anyhow::Error {
-    anyhow!(t!("Atlas Drive hesabının eklenip eklenmediği doğrulanamadı. Tekrar denemeden önce hesapları kontrol edin."))
+    anyhow!(t!("Freezer Drive hesabının eklenip eklenmediği doğrulanamadı. Tekrar denemeden önce hesapları kontrol edin."))
 }
 
 fn run(generation: u64, setup: Setup, tracker: &Tracker, questions: mpsc::UnboundedSender<(Question, sync::Sender<String>)>) -> Result<bool> {
-    let disconnected = || anyhow!(t!("Atlas Drive yanıt vermedi"));
+    let disconnected = || anyhow!(t!("Freezer Drive yanıt vermedi"));
     current(generation).map_err(|_| disconnected())?;
     ensure!(program().is_some(), "{}", CloudError::NotInstalled.message());
     let client = connect().map_err(|_| disconnected())?;
@@ -230,7 +230,7 @@ fn run(generation: u64, setup: Setup, tracker: &Tracker, questions: mpsc::Unboun
     lock.try_lock().map_err(|_| anyhow!(busy()))?;
     let names = client.list_remotes(None).map_err(|_| disconnected())?;
     let fits = if setup.is_again() {
-        names.contains(&setup.name).then_some(()).ok_or(t!("Atlas Drive hesapları değişti. Hesapları yenileyip tekrar deneyin."))
+        names.contains(&setup.name).then_some(()).ok_or(t!("Freezer Drive hesapları değişti. Hesapları yenileyip tekrar deneyin."))
     } else {
         check_name(&setup.name, &names)
     };
@@ -270,7 +270,7 @@ fn run(generation: u64, setup: Setup, tracker: &Tracker, questions: mpsc::Unboun
     drop(questions);
     let _ = client.post(Request::Forget, CONTROL);
     if matches!(result, Ok(false)) && let Some(retitle) = &tracker.retitle {
-        retitle(t!("Yeniden denemeden önce Atlas Drive hesaplarını kontrol edin.").into());
+        retitle(t!("Yeniden denemeden önce Freezer Drive hesaplarını kontrol edin.").into());
     }
     let names = client.list_remotes(None);
     let present = names.as_ref().is_ok_and(|names| names.contains(&setup.name));
@@ -297,14 +297,14 @@ fn configure(
             None => Request::Create(setup),
             Some((state, result)) => Request::Continue(setup, state, result),
         };
-        let note = if browser { t!("Atlas Drive için tarayıcıda oturum açın.") } else { t!("Atlas Drive hesabı ayarlanıyor…") };
+        let note = if browser { t!("Freezer Drive için tarayıcıda oturum açın.") } else { t!("Freezer Drive hesabı ayarlanıyor…") };
         (tracker.on_progress)(0, 0, Some(note.into()));
         let Some(output) = submit(request, tracker, &mut call, &now, &mut wait)? else { return Ok(false) };
         let Some((state, question)) = next(&output)? else { return Ok(true) };
         if tracker.cancel.load(Ordering::Relaxed) { return Ok(false); }
         let consent = question.name == "config_is_local";
         let password = question.password;
-        (tracker.on_progress)(0, 0, Some(t!("Atlas Drive yanıtınızı bekliyor…").into()));
+        (tracker.on_progress)(0, 0, Some(t!("Freezer Drive yanıtınızı bekliyor…").into()));
         let Some(mut value) = ask(question) else { return Ok(false) };
         // WHY: rclone hides the passwords given as parameters (`obscure`), never one that answers a question: MEASURED with 1.76.1,
         // the answer went into its file as typed, and every connection then failed with "base64 decode failed when revealing password
@@ -345,7 +345,7 @@ fn submit(
                 return Ok(Some(reply["output"].take()));
             }
             Some(transfer::State::Finished(false)) if matches!(stopping, Some((_, true))) => return Ok(None),
-            Some(transfer::State::Finished(false)) => bail!("{}", t!("Atlas Drive oturumu açılamadı. Yeniden denemeden önce hesapları kontrol edin.")),
+            Some(transfer::State::Finished(false)) => bail!("{}", t!("Freezer Drive oturumu açılamadı. Yeniden denemeden önce hesapları kontrol edin.")),
             Some(transfer::State::Running) => failures = 0,
             None => failures += 1,
         }
@@ -484,7 +484,7 @@ impl Setup {
 
 fn choose(generation: u64, list: Vec<(String, String)>, window: &mut Window, cx: &mut App) {
     let question = Question {
-        name: t!("Sağlayıcı").into(), help: t!("Atlas Drive ile kullanacağınız sağlayıcıyı seçin.").into(),
+        name: t!("Sağlayıcı").into(), help: t!("Freezer Drive ile kullanacağınız sağlayıcıyı seçin.").into(),
         default: list[0].0.clone(), examples: list, required: true, exclusive: true, ..Default::default()
     };
     field::ask(question, false, move |backend, window, cx| {
@@ -500,7 +500,7 @@ fn choose(generation: u64, list: Vec<(String, String)>, window: &mut Window, cx:
                     let name = text.unwrap_or_default();
                     {
                         let state = MANAGER.lock();
-                        let Accounts::Ready(names) = &state.accounts else { return Err(t!("Atlas Drive hesapları okunamadı").into()) };
+                        let Accounts::Ready(names) = &state.accounts else { return Err(t!("Freezer Drive hesapları okunamadı").into()) };
                         check_name(&name, names)?;
                     }
                     if backend == "drive" {
@@ -530,7 +530,7 @@ fn google(generation: u64, name: String, window: &mut Window, cx: &mut App) {
                 google_access(generation, name, client_id, String::new(), w, cx);
                 return;
             }
-            prompt::show_secret(t!("Atlas Drive ile Google Drive"), Some(t!("Aynı istemcinin gizli anahtarını girin. Google iznini tarayıcıda onaylayın.").into()),
+            prompt::show_secret(t!("Freezer Drive ile Google Drive"), Some(t!("Aynı istemcinin gizli anahtarını girin. Google iznini tarayıcıda onaylayın.").into()),
                 t!("İstemci gizli anahtarı").into(), vec![
                     Button::new(t!("Devam"), Kind::Primary, move |text, w, cx| {
                         let secret = text.filter(|s| !s.trim().is_empty()).ok_or(t!("Bu alan zorunludur."))?;
@@ -551,7 +551,7 @@ fn google_access(generation: u64, name: String, id: String, secret: String, wind
         label: t!("İzin").into(), options: vec![t!("Salt okunur").into(), t!("Tam erişim").into()],
         selected: access.clone(),
     };
-    prompt::show_with(t!("Atlas Drive ile Google Drive"), None, None, vec![choice], vec![
+    prompt::show_with(t!("Freezer Drive ile Google Drive"), None, None, vec![choice], vec![
         Button::new(t!("Devam"), Kind::Primary, move |_, w, cx| {
             start(generation, Setup::google(&name, access.get() == 0, &id, &secret), w, cx)
         }),

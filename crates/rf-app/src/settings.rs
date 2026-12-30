@@ -946,7 +946,7 @@ mod tests {
         assert_eq!(partial.theme, ThemePref::Dark);
         // a settings file written before icon themes takes the pack Atlas ships, once (see `migrate`)
         assert_eq!(partial.icon_theme, super::IconThemePref::Freedesktop);
-        assert_eq!(partial.icon_theme_pack, "Atlas");
+        assert_eq!(partial.icon_theme_pack, "Freezer");
         let legacy: Settings = toml::from_str("icon_theme = \"xp\"").unwrap();
         assert_eq!(legacy.icon_theme, super::IconThemePref::Legacy);
         assert!(partial.restore_session);

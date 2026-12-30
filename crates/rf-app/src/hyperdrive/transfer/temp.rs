@@ -146,14 +146,14 @@ pub(crate) fn download(
             (tracker.on_progress)(count, i as u32, None);
         })? || stopped() { return Ok(None); }
         let local = session.inspect(&job.dst)?;
-        ensure!(verified(local, info.size), "{}", t!("Atlas Drive indirilen dosyayı doğrulayamadı."));
+        ensure!(verified(local, info.size), "{}", t!("Freezer Drive indirilen dosyayı doğrulayamadı."));
         copies.bytes = copies.bytes.saturating_add(local.and_then(|m| m.size).unwrap_or(0));
         copies.paths.push(job.dst.address());
         (tracker.on_progress)(count, i as u32 + 1, None);
     }
     if stopped() { return Ok(None); }
     if !copies.mark() {
-        let Some(other) = copies.relocate(&tracker.cancel).map_err(|_| anyhow!(t!("Windows İnternet bölgesi işareti iki geçici klasöre de yazılamadı. Atlas Drive dosyayı paylaşmadı.")))? else { return Ok(None) };
+        let Some(other) = copies.relocate(&tracker.cancel).map_err(|_| anyhow!(t!("Windows İnternet bölgesi işareti iki geçici klasöre de yazılamadı. Freezer Drive dosyayı paylaşmadı.")))? else { return Ok(None) };
         copies = other;
     }
     current(generation).map_err(message)?;

@@ -449,11 +449,11 @@ fn lookup(key: &str) -> Option<&'static str> {
 /// reads "atlas". The license and the copyright notices keep the original name: MIT asks for them, and nobody reads them in the
 /// interface.
 pub const PRODUCT: &str = "atlas";
-/// [`PRODUCT`] as a title ("Atlas"), for the window title and the About page.
-pub const PRODUCT_TITLE: &str = "Atlas";
+/// [`PRODUCT`] as a title ("Freezer"), for the window title and the About page.
+pub const PRODUCT_TITLE: &str = "Freezer";
 /// The name the texts, the tables and the strings of the old project carry.
 const WRITTEN_NAME: &str = "atlas";
-const WRITTEN_TITLE: &str = "Atlas";
+const WRITTEN_TITLE: &str = "Freezer";
 
 /// `s` with [`PRODUCT`] in place of the name it was written with (and `s` itself when it names neither). Every distinct text is
 /// replaced once and kept: the interface asks for the same few hundred strings on every frame.
