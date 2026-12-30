@@ -70,6 +70,13 @@ jobs:
           if (Test-Path "THIRD-PARTY-NOTICES.md") { Copy-Item "THIRD-PARTY-NOTICES.md" "releases/THIRD-PARTY-NOTICES.md" }
           "version=$version" | Out-File -FilePath "releases/version.txt" -Encoding utf8
 
+          # the names a person sees when they download: the installer's id stays Atlas (an update feed is keyed by it, and a
+          # different id would end the updates of every copy already installed), but the files carry the program's own name.
+          # (the .nupkg files are not renamed: RELEASES names them, and an update looks for the name it finds there)
+          foreach ($pair in @(@("Atlas-win.msi","Freezer-win.msi"), @("Atlas-win-Setup.exe","Freezer-win-Setup.exe"), @("Atlas-win-Portable.zip","Freezer-win-Portable.zip"))) {
+            if (Test-Path "releases/$($pair[0])") { Move-Item -Force "releases/$($pair[0])" "releases/$($pair[1])" }
+          }
+
           Get-ChildItem releases | Format-Table Name, Length
           # Cloudflare's free static host takes 25 MiB a file: the package has to fit, or the feed has no home
           $big = Get-ChildItem releases | Where-Object { $_.Length -gt 25MB }
@@ -91,4 +98,4 @@ jobs:
           $version = (Get-Content "releases/version.txt") -replace '^version=', '' -replace '\s', ''
           Write-Host "publishing $tag (version $version)"
           $files = Get-ChildItem releases | Where-Object { $_.Name -ne "version.txt" } | ForEach-Object { $_.FullName }
-          gh release create $tag @files --repo "${{ github.repository }}" --title "Atlas $version" --notes-file RELEASE-NOTES.md
+          gh release create $tag @files --repo "${{ github.repository }}" --title "Freezer $version" --notes-file RELEASE-NOTES.md

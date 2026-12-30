@@ -26,7 +26,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
-          Expand-Archive dist/Atlas-win-Portable.zip -DestinationPath app -Force
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
           Get-ChildItem app | Select-Object Name, Length | Format-Table
 
       - name: Make demo files and put them in Windows' recent items
@@ -431,7 +431,7 @@ jobs:
             Write-Host "$name $($b.Width)x$($b.Height)"
           }
           Get-Process atlas -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          $msi = (Resolve-Path "dist\Atlas-win.msi").Path
+          $msi = (Resolve-Path "dist\Freezer-win.msi").Path
           Write-Host "installing $msi"
           Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
           Start-Sleep -Seconds 8
@@ -459,7 +459,7 @@ jobs:
           ShotScreen "70-desktop-installed"
           # the icon of the .msi and of Setup.exe themselves, as the shell draws them
           Add-Type -AssemblyName System.Drawing
-          foreach ($pair in @(@("dist\Atlas-win.msi","72-msi-icon"), @("dist\Atlas-win-Setup.exe","73-setup-icon"), @("app\current\Freezer.exe","74-exe-icon"))) {
+          foreach ($pair in @(@("dist\Freezer-win.msi","72-msi-icon"), @("dist\Freezer-win-Setup.exe","73-setup-icon"), @("app\current\Freezer.exe","74-exe-icon"))) {
             $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $pair[0]).Path)
             if ($icon) {
               $bmp = $icon.ToBitmap()
