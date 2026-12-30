@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="60" viewBox="0 0 300 60" role="img" aria-label="Download the portable zip">
-  <rect x="0.5" y="0.5" width="299" height="59" rx="10" fill="#1b1b1b" stroke="#3a3a3a"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="78" viewBox="0 0 300 78" role="img" aria-label="Download the portable zip">
+  <rect x="0.5" y="0.5" width="299" height="77" rx="12" fill="#1b1b1b" stroke="#3a3a3a"/>
   <g fill="none" stroke="#f2f3f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M34 18 v13"/>
-    <path d="M28 25 l6 6 6-6"/>
-    <path d="M26 40 h16"/>
+    <path d="M34 24 v14"/>
+    <path d="M28 32 l6 6 6-6"/>
+    <path d="M26 48 h16"/>
   </g>
-  <text x="58" y="27" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f2f3f3">Download the portable zip</text>
-  <text x="58" y="45" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9aa09d">No install · unpack and run</text>
+  <text x="58" y="32" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f2f3f3">Download the portable zip</text>
+  <text x="58" y="49" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#c9cecb">No install · unpack and run</text>
+  <text x="58" y="65" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b918e">Portable · 48 MB · 0.9.9</text>
 </svg>
