@@ -20,7 +20,7 @@ fn resources() {
     );
     let path = out.join("launcher.rc");
     std::fs::write(&path, rc).expect("write launcher.rc");
-    embed_resource::compile_for(&path, ["atlas-launcher", "atlas-open"], embed_resource::NONE)
+    embed_resource::compile_for(&path, ["Freezer-launcher", "Freezer-open"], embed_resource::NONE)
         .manifest_optional()
         .expect("embed the launcher's resources");
     // directlook.exe: DirectLook's own icon and name, so Task Manager's startup list and the tray keep telling it from atlas
