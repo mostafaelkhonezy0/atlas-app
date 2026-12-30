@@ -454,22 +454,12 @@ jobs:
           }
           "@
           function Quiet {
-            # (nothing but the program in the picture: the runner's own security prompt stood over a page once, and a photograph
-            # with another window in it is no evidence of anything. Never fatal: a picture with a window in it is worse than none,
-            # but a step that dies takes every picture with it.)
+            # (the runner's own security prompt stood over a page once, and a photograph with another window in it is no evidence
+            # of anything: the prompt is closed before every shot. Nothing else is touched - minimising the program's own window
+            # took the page's picture away altogether.)
             try {
               Get-Process -Name SecurityHealthUI,SecurityHealthHost,SecHealthUI,SecurityHealthSystray,WindowsSecurity -ErrorAction SilentlyContinue |
                 Stop-Process -Force -ErrorAction SilentlyContinue
-            } catch { }
-            try {
-              foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
-                try {
-                  if ($p.Id -eq $PID) { continue }
-                  if ("$($p.ProcessName)" -like "*Freezer*") { continue }
-                  if ($p.MainWindowHandle -eq 0) { continue }
-                  [SW]::ShowWindow([IntPtr]$p.MainWindowHandle, 6) | Out-Null
-                } catch { }
-              }
             } catch { }
           }
           function ShotScreen($name, $hwnd) {
