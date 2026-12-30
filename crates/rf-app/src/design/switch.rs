@@ -36,6 +36,8 @@ pub const SW_STALE: Duration = Duration::from_secs(2);
 
 /// The off track: Mohamed's own grey, in both themes.
 pub const SW_OFF: u32 = 0x343635;
+/// The track of a switch that is on: the app's own dark, the same in both themes.
+pub const SW_ON: u32 = 0x2C2E33;
 
 /// `cubic-bezier(.4, 0, .2, 1)`, the program's one curve, as y for a given x in 0..=1. Solved the way a browser does it: x is
 /// searched for the parameter that produces the time, then y is read at that parameter.
@@ -87,7 +89,10 @@ pub fn track_colour(on: bool, disabled: bool, p: &Palette) -> Hsla {
     // The original drawing, back as it was (2026-12-30): the accent when on, Mohamed's grey when off. The ink and the border it
     // took for a while turned the switch inside out in the dark theme — a pale track with a dark knob where the drawing has a dark
     // track with a light one — and left the knob the colour of the window, so on a dark window it was not there at all.
-    let mut c = if on { p.accent } else { rgb(SW_OFF).into() };
+    // Mohamed, 2026-12-30: dark when on (never the accent: the identity has one blue and it is the mark's), a light track when
+    // off, and the knob white in both. A fixed dark, not the theme's ink: in the dark theme the ink is near-white and the white
+    // knob would vanish into it.
+    let mut c = if on { rgb(SW_ON).into() } else { p.border };
     if disabled {
         c.a *= 0.5;
     }
