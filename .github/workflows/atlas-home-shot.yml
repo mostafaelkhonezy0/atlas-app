@@ -100,6 +100,80 @@ jobs:
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
 
+      - name: The shared folder's page
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class S {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            public delegate bool EnumProc(IntPtr h, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
+            public static List<IntPtr> Of(uint pid) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, l) => {
+                uint p; GetWindowThreadProcessId(h, out p);
+                if (p == pid && IsWindowVisible(h)) found.Add(h);
+                return true;
+              }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [S]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [S]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          # a folder and a code, so the page has something to show: the folder is the one the shot makes below
+          New-Item -ItemType Directory -Force "C:\share" | Out-Null
+          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`nshare_root = `"C:\\share`"`nshare_code = `"7K4Q92XM3BZ8`"") -Encoding utf8
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=files/share" -PassThru
+          Start-Sleep -Seconds 20
+          $p.Refresh()
+          Write-Host "settings pid=$($p.Id) hwnd=$($p.MainWindowHandle) exited=$($p.HasExited)"
+          # the settings window is the one with a window: the short-lived process that hands the request over has none
+          $wins = [S]::Of([uint32]$p.Id)
+          Write-Host "windows: $($wins.Count)"
+          $hw = $p.MainWindowHandle
+          if ($hw -eq [IntPtr]::Zero -and $wins.Count -gt 0) { $hw = $wins[0] }
+          if ($hw -ne [IntPtr]::Zero) {
+            [S]::ShowWindow($hw, 3) | Out-Null
+            [S]::SetForegroundWindow($hw) | Out-Null
+            Start-Sleep -Seconds 4
+            Shot $hw "30-share-page"
+          } else {
+            Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table
+          }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
       - name: Keep the pictures
         uses: actions/upload-artifact@v4
         with:
