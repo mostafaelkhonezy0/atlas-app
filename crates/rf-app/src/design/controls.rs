@@ -13,13 +13,13 @@ use rf_ui::{Icon, IconName as L};
 use crate::theme::Palette;
 
 /// The box both controls draw: 24 x 24, radius 8, a 2 px border (Freezer's own size).
-pub const BOX: f32 = 24.0;
-pub const BOX_RADIUS: f32 = 8.0;
+pub const BOX: f32 = 20.0;
+pub const BOX_RADIUS: f32 = 7.0;
 pub const BOX_BORDER: f32 = 2.0;
 /// The tick inside the filled box.
-pub const TICK: f32 = 14.0;
+pub const TICK: f32 = 12.0;
 /// The square inside a partly chosen box: 7 x 7, radius 2.
-pub const INNER: f32 = 7.0;
+pub const INNER: f32 = 6.0;
 pub const INNER_RADIUS: f32 = 2.0;
 
 /// The box before its state: the shared geometry, the accent fill when it is filled, and the muted ink border when it is not.
