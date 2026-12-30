@@ -13367,7 +13367,9 @@ impl FolderView {
             let folders: Vec<(String, std::path::PathBuf, L)> = places
                 .user_folders
                 .iter()
-                .map(|(known, pin)| (pin.title.clone(), pin.path.clone(), crate::places::known_icon(*known)))
+                // (the name the sidebar shows for the same folder: `pin_title` is what translates it, so the tile and the row
+                // never disagree - the Arabic page had Turkish names under the tiles)
+                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known)))
                 .collect();
             let drives: Vec<(String, std::path::PathBuf, L)> = crate::places::sorted_by_letter(&places.drives)
                 .into_iter()
