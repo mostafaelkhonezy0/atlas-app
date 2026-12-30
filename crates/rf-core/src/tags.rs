@@ -43,6 +43,10 @@ impl Default for TagStore {
             ("Mavi", 0x0A84FF),
             ("Mor", 0xBF5AF2),
             ("Gri", 0x8E8E93),
+            // The turquoise of Mohamed's tag drawing (2026-12-30). Last, not in the drawing's place between green and blue:
+            // a tag's colour is stored as the definition's id, so an entry inserted before another would move every id after it
+            // and repaint the tags people already have.
+            ("Turkuaz", 0x40C8E0),
         ];
         Self {
             defs: defaults

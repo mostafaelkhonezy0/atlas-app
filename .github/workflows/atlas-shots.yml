@@ -144,6 +144,9 @@ jobs:
           }
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          # Two folders given a colour and a picture with "Customise folder", so the shots show the feature at work.
+          New-Item -ItemType Directory -Force C:\rfcfg | Out-Null
+          Set-Content C:\rfcfg\settings.toml "folder_looks = [['C:\demo\Photos', 'red', 'star'], ['C:\demo\Projects', 'green', 'code']]" -Encoding UTF8
           $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\demo" -PassThru
           Start-Sleep -Seconds 30
           $p.Refresh()
