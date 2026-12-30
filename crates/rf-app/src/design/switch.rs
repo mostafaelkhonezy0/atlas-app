@@ -1,6 +1,6 @@
-//! The switch, to Mohamed's controls file (2026-12-30): the track is 72 by 40 with a 10 px radius, the knob 32 by 32 with a 7 px
-//! radius, 4 px in from every edge, so it travels 36 px. The knob carries three vertical lines 2 px wide, 3 px apart and 14 px
-//! tall, and it stretches to 37 px while held (growing towards the middle so it never leaves the track).
+//! The switch: Freezer's own size (56 by 30, the knob 28 by 20, 5 px from the top and 4 px from the leading edge, so it travels
+//! 24 px) with the controls file's shape and motion (2026-12-30): the three vertical lines on the knob, and the knob stretching
+//! while it is held - the file's own proportion (about 1.16), not its size.
 //!
 //! The motion is the program's one curve: `--motion`, 0.3 s `cubic-bezier(.4, 0, .2, 1)`, on the knob's travel and on the track's
 //! colour. Nothing overshoots and nothing bounces (Mohamed, 2026-12-28: the overshoot is out of the whole program). No shadow:
@@ -25,22 +25,22 @@ fn knob_line() -> Hsla {
 }
 
 /// The track, exactly as the reference file has it.
-pub const SW_H: f32 = 40.0;
-pub const SW_W: f32 = 72.0;
-/// The knob: 32 x 32, 4 px in from every edge, so it travels 36 px.
-pub const SW_KNOB_W: f32 = 32.0;
-pub const SW_KNOB_H: f32 = 32.0;
+pub const SW_H: f32 = 30.0;
+pub const SW_W: f32 = 56.0;
+/// The knob: 28 x 20, 5 px from the top and 4 px from the leading edge, so it travels 24 px.
+pub const SW_KNOB_W: f32 = 28.0;
+pub const SW_KNOB_H: f32 = 20.0;
 pub const SW_INSET_X: f32 = 4.0;
-pub const SW_INSET_Y: f32 = 4.0;
-/// The knob while it is held: it stretches 5 px, towards the middle of the track.
-pub const SW_KNOB_HELD: f32 = 37.0;
+pub const SW_INSET_Y: f32 = 5.0;
+/// The knob while it is held: the file's own proportion (37 of 32), so 32 of 28 here.
+pub const SW_KNOB_HELD: f32 = 32.0;
 /// The track's and the knob's radii (Mohamed's controls file: no circles, no capsules).
 pub const SW_RADIUS: f32 = 10.0;
 pub const SW_KNOB_RADIUS: f32 = 7.0;
-/// The three lines on the knob: 2 px wide, 3 px apart, 14 px tall.
+/// The three lines on the knob, scaled to our knob: 2 px wide, 2 px apart, 10 px tall.
 pub const SW_LINE_W: f32 = 2.0;
-pub const SW_LINE_H: f32 = 14.0;
-pub const SW_LINE_GAP: f32 = 3.0;
+pub const SW_LINE_H: f32 = 10.0;
+pub const SW_LINE_GAP: f32 = 2.0;
 /// From one end to the other.
 pub const SW_TRAVEL: f32 = SW_W - SW_KNOB_W - SW_INSET_X;
 /// The track's colour and the knob's travel: the program's one motion.
