@@ -9,6 +9,7 @@
 //! the folder lives and in how a file's change is noticed, and neither of those is here.
 
 pub mod ids;
+pub mod engine;
 pub mod seal;
 pub mod index;
 pub mod plan;
