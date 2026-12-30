@@ -124,7 +124,7 @@ mod tests {
     fn a_file_sent_up_comes_down_whole_on_another_device() {
         let (folder, id) = (key().folder_id(), key().id_of("notes.txt"));
         let here = Folder::new();
-        here.write_at("notes.txt", b"hello").unwrap();
+        here.write_at(id.as_str(), b"hello").unwrap();
         let server = Memory::default();
 
         let plan = Plan { actions: vec![Action::Send { id: id.clone() }] };
@@ -142,7 +142,7 @@ mod tests {
     fn the_server_only_ever_holds_sealed_bytes() {
         let (folder, id) = (key().folder_id(), key().id_of("secret.txt"));
         let here = Folder::new();
-        here.write_at("secret.txt", b"top secret").unwrap();
+        here.write_at(id.as_str(), b"top secret").unwrap();
         let server = Memory::default();
         let plan = Plan { actions: vec![Action::Send { id: id.clone() }] };
         run(&plan, &key(), &folder, &here, &server, "a", 1).unwrap();
