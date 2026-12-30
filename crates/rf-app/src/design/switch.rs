@@ -1,5 +1,6 @@
-//! The switch, to the reference file: the track is 56 by 30, the knob 28 by 20, 5 px from the top and 4 px from the leading edge,
-//! so it travels 24 px.
+//! The switch, to Mohamed's controls file (2026-12-30): the track is 72 by 40 with a 10 px radius, the knob 32 by 32 with a 7 px
+//! radius, 4 px in from every edge, so it travels 36 px. The knob carries three vertical lines 2 px wide, 3 px apart and 14 px
+//! tall, and it stretches to 37 px while held (growing towards the middle so it never leaves the track).
 //!
 //! The motion is the program's one curve: `--motion`, 0.3 s `cubic-bezier(.4, 0, .2, 1)`, on the knob's travel and on the track's
 //! colour. Nothing overshoots and nothing bounces (Mohamed, 2026-12-28: the overshoot is out of the whole program). No shadow:
@@ -18,18 +19,32 @@ fn white() -> Hsla {
     hsla(0., 0., 1., 1.)
 }
 
+/// The three lines on the knob: a neutral grey, read against the white knob in both themes.
+fn knob_line() -> Hsla {
+    rgb(0x8C8C8C).into()
+}
+
 /// The track, exactly as the reference file has it.
-pub const SW_H: f32 = 30.0;
-pub const SW_W: f32 = 56.0;
-/// The knob: 28 x 20, 5 px from the top and 4 px from the leading edge, so it travels 24 px.
-pub const SW_KNOB_W: f32 = 28.0;
-pub const SW_KNOB_H: f32 = 20.0;
+pub const SW_H: f32 = 40.0;
+pub const SW_W: f32 = 72.0;
+/// The knob: 32 x 32, 4 px in from every edge, so it travels 36 px.
+pub const SW_KNOB_W: f32 = 32.0;
+pub const SW_KNOB_H: f32 = 32.0;
 pub const SW_INSET_X: f32 = 4.0;
-pub const SW_INSET_Y: f32 = 5.0;
+pub const SW_INSET_Y: f32 = 4.0;
+/// The knob while it is held: it stretches 5 px, towards the middle of the track.
+pub const SW_KNOB_HELD: f32 = 37.0;
+/// The track's and the knob's radii (Mohamed's controls file: no circles, no capsules).
+pub const SW_RADIUS: f32 = 10.0;
+pub const SW_KNOB_RADIUS: f32 = 7.0;
+/// The three lines on the knob: 2 px wide, 3 px apart, 14 px tall.
+pub const SW_LINE_W: f32 = 2.0;
+pub const SW_LINE_H: f32 = 14.0;
+pub const SW_LINE_GAP: f32 = 3.0;
 /// From one end to the other.
 pub const SW_TRAVEL: f32 = SW_W - SW_KNOB_W - SW_INSET_X;
 /// The track's colour and the knob's travel: the program's one motion.
-pub const SW_SLIDE: Duration = Duration::from_millis(300);
+pub const SW_SLIDE: Duration = Duration::from_millis(350);
 /// A switch that was not built for this long was off the screen: it starts where it is instead of sliding to a value that changed
 /// while it was away.
 pub const SW_STALE: Duration = Duration::from_secs(2);
@@ -166,6 +181,16 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
     };
     let group: SharedString = format!("atlas-switch-{id}").into();
     let rest = knob_rect(value);
+    // Held, the knob stretches towards the middle: rightwards from the off end, leftwards from the on end, so it stays inside the
+    // track's rounded edge either way.
+    let (held_x, held_w) = if value >= 0.5 {
+        (SW_W - SW_INSET_X - SW_KNOB_HELD, SW_KNOB_HELD)
+    } else {
+        (SW_INSET_X, SW_KNOB_HELD)
+    };
+    let line = || {
+        div().w(px(SW_LINE_W)).h(px(SW_LINE_H)).rounded(px(1.0)).bg(knob_line())
+    };
     let knob = div()
         .id(ElementId::from((id.clone(), "knob")))
         .absolute()
@@ -173,8 +198,17 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .top(px(rest.y))
         .w(px(rest.w))
         .h(px(rest.h))
-        .rounded_full()
-        .bg(white());
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(px(SW_LINE_GAP))
+        .rounded(px(SW_KNOB_RADIUS))
+        .bg(white())
+        .on_mouse_down(MouseButton::Left, |_, _, _| {})
+        .active(move |s| s.left(px(held_x)).w(px(held_w)))
+        .child(line())
+        .child(line())
+        .child(line());
     let mut track = div()
         .id(id)
         .group(group)
@@ -183,7 +217,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .flex_shrink_0()
         .w(px(SW_W))
         .h(px(SW_H))
-        .rounded_full()
+        .rounded(px(SW_RADIUS))
         .bg(track_colour(on, disabled, p))
         .child(
             canvas(
