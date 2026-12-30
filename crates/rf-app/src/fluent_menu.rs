@@ -277,7 +277,11 @@ fn pending_expired(since: Option<Instant>, now: Instant) -> bool {
 
 /// The menu's width: narrower with compact menus, whose text is smaller. Like the rows it follows Settings › Appearance › "Text size".
 fn menu_w() -> f32 {
-    sized(if crate::settings::compact_menus() { 280. } else { 300. })
+    // A right-to-left language says the same thing in more letters, and the row text was cut at the end (Arabic, 2026-12-30).
+    // The width stays fixed - the menu's placement maths is built on a known width - it is only wider in those languages.
+    let base = if crate::settings::compact_menus() { 280. } else { 300. };
+    let wide = matches!(crate::i18n::active().code(), "ar" | "he-IL" | "fa-IR");
+    sized(if wide { base * 1.28 } else { base })
 }
 /// The quick bar's button row height: lower with compact menus.
 fn quick_row_h() -> f32 {
