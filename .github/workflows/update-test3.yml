@@ -1,0 +1,192 @@
+name: Atlas update test 3
+
+# The whole path walked on one machine, with nobody clicking anything: 0.1.1 installed from a package this job packs, a feed of its
+# own holding 0.1.2, and the app started against that feed (RUSTYFILES_UPDATE_FEED). The app's own 30-second background check finds
+# 0.1.2 and downloads it; the next start applies it (Velopack's auto apply at start) and the Updates page is photographed on the new
+# version, with the shortcut and its icon read before and after.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a finished Atlas release run (artifact atlas-release)"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Download the built app
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name | Format-Table
+
+      - name: Pack 0.1.1 and 0.1.2, and serve 0.1.2 on this machine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          dotnet tool install --global vpk
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          $dir = (Resolve-Path "app\current").Path
+          foreach ($v in @("0.1.1", "0.1.2")) {
+            vpk pack --packId Atlas --packVersion $v --packDir $dir --mainExe Freezer.exe --packTitle "Freezer" --packAuthors "Freezer" --outputDir ("pkg-" + $v) --channel win --msi --instLocation PerUser --msiVersion "$v.0"
+          }
+          Write-Host "--- 0.1.2 package ---"
+          Get-ChildItem "pkg-0.1.2" | Select-Object Name, Length | Format-Table
+          Start-Process -FilePath "python" -ArgumentList "-m","http.server","8080","--directory","pkg-0.1.2" -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          Write-Host "--- the feed ---"
+          (Invoke-WebRequest -Uri "http://127.0.0.1:8080/releases.win.json" -UseBasicParsing).Content
+
+      - name: Install 0.1.1 and let the app find 0.1.2 by itself
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class U {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [U]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [U]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          # a settings folder that has been used once, so the first start does not ask about the default file manager
+          $cfg = Join-Path $env:APPDATA "Freezer"
+          New-Item -ItemType Directory -Force $cfg | Out-Null
+          Set-Content (Join-Path $cfg "settings.toml") ("theme = `"dark`"`nlanguage = `"en`"`nfirst_start_ms = 1767000000000`n") -Encoding utf8
+          Start-Process -FilePath "pkg-0.1.1\Atlas-win-Setup.exe" -ArgumentList "--silent" -Wait
+          $root = Join-Path $env:LOCALAPPDATA "Atlas"
+          $exe = Join-Path $root "current\Freezer.exe"
+          Write-Host "installed: $exe exists=$(Test-Path $exe)"
+          Write-Host "version before: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $dt = Join-Path ([Environment]::GetFolderPath("Desktop")) "Freezer.lnk"
+          Write-Host "desktop shortcut before: $dt exists=$(Test-Path $dt)"
+          $sh = New-Object -ComObject WScript.Shell
+          if (Test-Path $dt) { $s = $sh.CreateShortcut($dt); Write-Host "shortcut before target: $($s.TargetPath) icon: $($s.IconLocation)" }
+          $env:RUSTYFILES_UPDATE_FEED = "http://127.0.0.1:8080/"
+          $p = Start-Process -FilePath $exe -PassThru
+          # the background check runs 30 s after the window is up, then downloads
+          Start-Sleep -Seconds 85
+          Write-Host "--- what the app downloaded ---"
+          Get-ChildItem $root -Recurse -Include *.nupkg,releases.*.json -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table -AutoSize
+          $p.Refresh()
+          $hw = $p.MainWindowHandle
+          Write-Host "session 1 pid=$($p.Id) hwnd=$hw title=$($p.MainWindowTitle)"
+          if ($hw -ne [IntPtr]::Zero) { [U]::ShowWindow($hw, 3) | Out-Null; [U]::SetForegroundWindow($hw) | Out-Null; Start-Sleep -Seconds 3; Shot $hw "01-found" }
+          $p.CloseMainWindow() | Out-Null
+          Start-Sleep -Seconds 6
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          Write-Host "version after the download: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
+      - name: Start it again and photograph the page after the update
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class V {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [V]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [V]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $root = Join-Path $env:LOCALAPPDATA "Atlas"
+          $exe = Join-Path $root "current\Freezer.exe"
+          $env:RUSTYFILES_UPDATE_FEED = "http://127.0.0.1:8080/"
+          $p = Start-Process -FilePath $exe -ArgumentList "--settings=system/updates" -PassThru
+          # Velopack applies the waiting update as this start begins, then starts the new version with the same argument
+          Start-Sleep -Seconds 50
+          Write-Host "--- the processes ---"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Select-Object Id, MainWindowTitle, Path | Format-Table -AutoSize
+          $w = Get-Process Freezer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+          if ($w) { [V]::ShowWindow($w.MainWindowHandle, 3) | Out-Null; [V]::SetForegroundWindow($w.MainWindowHandle) | Out-Null; Start-Sleep -Seconds 4; Shot $w.MainWindowHandle "02-after-update" } else { Write-Host "no window" }
+          Write-Host "version now: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          Write-Host "--- the install folder ---"
+          Get-ChildItem $root | Select-Object Name | Format-Table -AutoSize
+          $sh = New-Object -ComObject WScript.Shell
+          $sm = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
+          $dt = Join-Path ([Environment]::GetFolderPath("Desktop")) "Freezer.lnk"
+          foreach ($l in (@($dt) + @(Get-ChildItem $sm -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Object FullName))) {
+            if (Test-Path $l) {
+              $s = $sh.CreateShortcut($l)
+              $icon = ($s.IconLocation -split ",")[0]
+              Write-Host "lnk $l -> target=$($s.TargetPath) icon=$($s.IconLocation) iconExists=$(Test-Path $icon)"
+            } else { Write-Host "lnk $l MISSING" }
+          }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Print the pictures
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots -Filter *.png) {
+            $img = [System.Drawing.Image]::FromFile($f.FullName)
+            $bmp = New-Object System.Drawing.Bitmap($img.Width, $img.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.DrawImage($img, 0, 0, $img.Width, $img.Height)
+            $g.Dispose(); $img.Dispose()
+            $ms = New-Object System.IO.MemoryStream
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
+            $pr = New-Object System.Drawing.Imaging.EncoderParameters(1)
+            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 70L)
+            $bmp.Save($ms, $codec, $pr)
+            $bmp.Dispose()
+            $b = [Convert]::ToBase64String($ms.ToArray())
+            $ms.Dispose()
+            $parts = [Math]::Ceiling($b.Length / 20000)
+            Write-Host "<<<SIZE $($f.BaseName) $($b.Length) $parts>>>"
+            for ($i = 0; $i -lt $parts; $i++) {
+              Write-Host ("<<<SHOT " + $f.BaseName + " " + $i + ">>>" + $b.Substring($i * 20000, [Math]::Min(20000, $b.Length - $i * 20000)) + "<<<END>>>")
+            }
+          }
