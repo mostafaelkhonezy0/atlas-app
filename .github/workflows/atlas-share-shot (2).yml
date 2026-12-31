@@ -81,8 +81,14 @@ jobs:
           # devices section has a machine to show
           New-Item -ItemType Directory -Force "C:\share" | Out-Null
           foreach ($i in 1..3) { Set-Content "C:\share\note$i.txt" ("shared note $i") -Encoding utf8 }
-          $toml = "theme = `"dark`"`nlanguage = `"en`"`nshare_root = `"C:/share`"`nshare_code = `"7K4Q92XM3BZ8`"`nshare_on = true`"`n"
-          [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml, (New-Object System.Text.UTF8Encoding($false)))
+          $toml = @(
+            'theme = "light"',
+            'language = "en"',
+            'share_root = "C:/share"',
+            'share_code = "11111111-22222222-33333333-44444444-55555555-66666666-77777777-88888888"',
+            'share_on = true'
+          ) -join "`n"
+          [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
           Write-Host "wrote: $((Get-Content C:\rfcfg\settings.toml) -join ' | ')"
           # the same file where the app looks when the portable rule wins over the variable
           New-Item -ItemType Directory -Force "$env:APPDATA\Freezer" | Out-Null
@@ -90,8 +96,15 @@ jobs:
           Write-Host "appdata: $((Get-Content "$env:APPDATA\Freezer\settings.toml") -join ' | ')"
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
+          # once with no arguments, the way a person starts it: the settings are read, the loop runs, the folder syncs
+          $first = Start-Process -FilePath "app\current\Freezer.exe" -PassThru
+          Start-Sleep -Seconds 50
+          Write-Host "first run alive=$(-not $first.HasExited)"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          # then the Settings window on the shared folder's page, for the picture
           $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=files/share" -PassThru
-          Start-Sleep -Seconds 55
+          Start-Sleep -Seconds 30
           $p.Refresh()
           $wins = [S]::Of([uint32]$p.Id)
           Write-Host "windows: $($wins.Count) pid=$($p.Id)"
