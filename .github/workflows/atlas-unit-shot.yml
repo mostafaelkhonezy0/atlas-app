@@ -45,6 +45,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
           }
           "@
           function Shot($hwnd, $name) {
@@ -76,9 +77,12 @@ jobs:
           $p.Refresh()
           $hw = $p.MainWindowHandle
           if ($hw -eq [IntPtr]::Zero) { Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table; exit 0 }
-          [W]::ShowWindow($hw, 3) | Out-Null
+          # a window wider than the runner's screen: the Size column only appears when there is room for it
+          [W]::SetWindowPos($hw, [IntPtr]::Zero, 0, 0, 1400, 900, 0x0040) | Out-Null
           [W]::SetForegroundWindow($hw) | Out-Null
-          Start-Sleep -Seconds 4
+          Start-Sleep -Seconds 5
+          try { Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait("^a"); Write-Host "selected all" } catch { Write-Host "keys failed: $_" }
+          Start-Sleep -Seconds 3
           Shot $hw "01-mb-statusbar"
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
