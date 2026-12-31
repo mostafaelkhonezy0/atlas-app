@@ -86,6 +86,7 @@ jobs:
             'language = "en"',
             'share_root = "C:/share"',
             'share_code = "7K4Q92XM3BZ8"',
+ 'share_server = "https://freezer-share.elkhonizy6.workers.dev"',
             'share_on = true'
           ) -join "`n"
           [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
