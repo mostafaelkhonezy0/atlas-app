@@ -60,7 +60,9 @@ impl Plan {
                 Some(r) => {
                     // (a version and the file as it was at the last agreement: no clock is compared, since two machines' disagree)
                     let local_changed = match l.synced {
-                        Some(a) => a.size != l.size || a.written != l.written,
+                        // (a file whose size and date still read as the agreement's may still have been written again inside one
+                        // timestamp tick: the fingerprints settle it whenever both sides have one)
+                        Some(a) => a.size != l.size || a.written != l.written || (a.hash != 0 && l.hash != 0 && a.hash != l.hash),
                         None => true,
                     };
                     let remote_changed = match l.synced {
@@ -113,7 +115,7 @@ mod tests {
     }
 
     fn agreed(version: u64) -> Agreed {
-        Agreed { version, size: 5, written: 10 }
+        Agreed { version, size: 5, written: 10, hash: 0 }
     }
 
     fn remote(id: &str, version: u64, written: i64) -> Entry {
@@ -123,7 +125,7 @@ mod tests {
     #[test]
     fn a_file_only_here_goes_up() {
         let mut local = BTreeMap::new();
-        local.insert(id("aa"), Local { id: id("aa"), size: 5, written: 10, synced: None });
+        local.insert(id("aa"), Local { id: id("aa"), size: 5, written: 10, hash: 0, synced: None });
         let plan = Plan::make(&local, &Index::default(), &BTreeMap::new(), 0, "me");
         assert_eq!(plan.actions, vec![Action::Send { id: id("aa") }]);
     }
@@ -139,7 +141,7 @@ mod tests {
     #[test]
     fn both_sides_moving_is_a_conflict() {
         let mut local = BTreeMap::new();
-        local.insert(id("cc"), Local { id: id("cc"), size: 5, written: 11, synced: Some(agreed(1)) });
+        local.insert(id("cc"), Local { id: id("cc"), size: 5, written: 11, hash: 0, synced: Some(agreed(1)) });
         let mut index = Index::default();
         index.insert(remote("cc", 2, 20));
         let plan = Plan::make(&local, &index, &BTreeMap::new(), 0, "me");
@@ -149,7 +151,7 @@ mod tests {
     #[test]
     fn a_file_the_server_no_longer_has_is_removed_here() {
         let mut local = BTreeMap::new();
-        local.insert(id("gg"), Local { id: id("gg"), size: 5, written: 5, synced: Some(agreed(1)) });
+        local.insert(id("gg"), Local { id: id("gg"), size: 5, written: 5, hash: 0, synced: Some(agreed(1)) });
         let plan = Plan::make(&local, &Index::default(), &BTreeMap::new(), 0, "me");
         assert_eq!(plan.actions, vec![Action::RemoveHere { id: id("gg") }]);
     }
@@ -172,7 +174,7 @@ mod tests {
     #[test]
     fn an_untouched_file_follows_the_server() {
         let mut local = BTreeMap::new();
-        local.insert(id("dd"), Local { id: id("dd"), size: 5, written: 10, synced: Some(agreed(1)) });
+        local.insert(id("dd"), Local { id: id("dd"), size: 5, written: 10, hash: 0, synced: Some(agreed(1)) });
         let mut index = Index::default();
         index.insert(remote("dd", 2, 20));
         let plan = Plan::make(&local, &index, &BTreeMap::new(), 0, "me");
