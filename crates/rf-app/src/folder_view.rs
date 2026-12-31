@@ -13370,16 +13370,31 @@ impl FolderView {
         // (the free of the total under each name, as Explorer's This PC has it; the unit is Settings -> Files' Size column unit,
         // so the page and the list never disagree)
         let step = cx.global::<crate::settings::Settings>().size_column_unit.step();
-        let drives: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = {
+        // (the drive's picture is the sidebar row's own: the icon theme pack's art for its letter, or the plain drive of its kind.
+        // The page drew the bare glyph while the sidebar drew the designed picture, so the same drive wore two faces - Mohamed,
+        // 2026-12-31: "the drives are not with the icon we designed that is in the sidebar")
+        let pack = crate::settings::icon_theme_pack();
+        let raw: Vec<(String, std::path::PathBuf, L, char, rf_win::DriveKind, Option<(u64, u64)>)> = {
             let places = self.places.read(cx);
             crate::places::sorted_by_letter(&places.drives)
                 .into_iter()
                 .map(|d| {
                     let space = (d.total > 0).then_some((d.free, d.total));
-                    (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d), space)
+                    (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d), d.letter, d.kind, space)
                 })
                 .collect()
         };
+        let drives: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>, Option<std::sync::Arc<gpui::RenderImage>>)> = raw
+            .into_iter()
+            .map(|(name, root, icon, letter, kind, space)| {
+                let names = crate::places::drive_icon_names_for(kind, letter);
+                let picture = match self.images.update(cx, |c, cx| c.pack_picture_for_names(&pack, names, 64, cx)) {
+                    crate::image_cache::PackPicture::Ready(im) => Some(im),
+                    _ => None,
+                };
+                (name, root, icon, space, picture)
+            })
+            .collect();
         v_flex()
             .id("this-pc")
             .size_full()
@@ -13396,13 +13411,13 @@ impl FolderView {
     fn pc_tiles(
         &mut self,
         p: &Palette,
-        items: &[(String, std::path::PathBuf, L, Option<(u64, u64)>)],
+        items: &[(String, std::path::PathBuf, L, Option<(u64, u64)>, Option<std::sync::Arc<gpui::RenderImage>>)],
         tile: f32,
         step: Option<usize>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let mut row = h_flex().flex_wrap().gap_4();
-        for (i, (name, path, icon, space)) in items.iter().enumerate() {
+        for (i, (name, path, icon, space, picture)) in items.iter().enumerate() {
             let target = path.clone();
             let open = cx.listener(move |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 this.navigate(Location::Path(target.clone()), cx);
@@ -13417,7 +13432,10 @@ impl FolderView {
                     .rounded(theme::RADIUS_SM)
                     .cursor_pointer()
                     .hover(|s| s.bg(p.hover))
-                    .child(Icon::new(*icon).size(px(64.)).text_color(p.text_secondary))
+                    .child(match picture {
+                        Some(im) => gpui::img(im.clone()).size(px(64.)).into_any_element(),
+                        None => Icon::new(*icon).size(px(64.)).text_color(p.text_secondary).into_any_element(),
+                    })
                     // ("Temporary Storage (D:)" was cut to "Temporary Stora...": the name wraps instead, as Explorer's does)
                     .child(
                         div()
@@ -13483,7 +13501,7 @@ impl FolderView {
                 }
             }
             // (nothing left for a second row: the folders are the pins' row, above the files opened last)
-            let own: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = Vec::new();
+            let own: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>, Option<std::sync::Arc<gpui::RenderImage>>)> = Vec::new();
             (own, pins, recent)
         };
         let heading = |text: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text);
