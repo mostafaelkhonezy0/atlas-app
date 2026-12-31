@@ -1,0 +1,40 @@
+name: Sync loop
+
+# The folder's tests, run again and again: a test that only sometimes falls over is a race in the engine, and one green run says
+# nothing about it. Dispatch it after touching crates/rf-sync.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "How many times to run the tests"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the tests once
+        run: cargo test -p rf-sync --test two_folders --no-run
+
+      - name: Run them again and again
+        run: |
+          rounds="${{ inputs.rounds }}"
+          fail=0
+          for i in $(seq 1 "$rounds"); do
+            if ! cargo test -p rf-sync --test two_folders --quiet > "/tmp/round-$i.log" 2>&1; then
+              echo "::error::round $i failed"
+              cat "/tmp/round-$i.log"
+              fail=1
+            fi
+          done
+          echo "rounds run: $rounds"
+          exit $fail
