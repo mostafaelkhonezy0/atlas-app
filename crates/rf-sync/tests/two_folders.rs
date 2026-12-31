@@ -87,17 +87,19 @@ fn sync(
     let dir = Dir::open(root, key);
     let folder_id = key.folder_id();
     let remote = server.index(&folder_id).unwrap();
-    let locals = tree::locals(key, &dir.files, agreed);
+    let locals = tree::locals(root, key, &dir.files, agreed);
     let gone: BTreeMap<OpaqueId, Agreed> =
         agreed.iter().filter(|(id, _)| !locals.contains_key(*id)).map(|(id, a)| (id.clone(), *a)).collect();
     let plan = Plan::make(&locals, &remote, &gone, now, device);
     let out = engine::run(&plan, key, &folder_id, &dir, server, device, now).unwrap();
     let remote = server.index(&folder_id).unwrap();
+    let before = agreed.clone();
     agreed.clear();
     for f in &Dir::open(root, key).files {
         let id = f.id(key);
         if let Some(entry) = remote.get(&id) {
-            agreed.insert(id, Agreed { version: entry.version, size: f.size, written: f.written });
+            let hash = tree::hash_for(root, f, before.get(&id).copied());
+            agreed.insert(id, Agreed { version: entry.version, size: f.size, written: f.written, hash });
         }
     }
     out
