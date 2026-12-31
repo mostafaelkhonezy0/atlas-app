@@ -13363,7 +13363,7 @@ impl FolderView {
     /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
         // A drive's tile is wider than a folder's: the name and "24.8 GB free of 150 GB" under it, on one line each.
-        const DRIVE_TILE: f32 = 168.0;
+        const DRIVE_TILE: f32 = 200.0;
         // The page is the drives, and only the drives (Mohamed, 2026-12-31, his last word): the letters and whatever is plugged in
         // beside them - a disc, a phone, a stick - each with the picture the sidebar gives it. The folders and the files opened last
         // are Quick access's page.
