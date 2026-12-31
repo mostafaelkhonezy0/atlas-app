@@ -16,10 +16,12 @@ pub const REPO: &str = "https://github.com/mostafaelkhonezy0/atlas";
 
 /// Where Atlas's own update files are published. The app asks this address for `releases.<channel>.json`, and then for each
 /// package the feed names, so an update never waits on a release page anywhere else.
-pub const UPDATE_BASE: &str = "https://atlas-feed.pages.dev/";
+// (the feed is the repository's own `feed` branch: the release workflow writes releases/ there, and a plain raw URL serves it -
+// no account of its own, no extra token. The old address, atlas-feed.pages.dev, still holds 0.1.1.)
+pub const UPDATE_BASE: &str = "https://raw.githubusercontent.com/mostafaelkhonezy0/freezer-app/feed/";
 
 /// The same host, the folder the Nightly channel's packages are kept in.
-const NIGHTLY_BASE: &str = "https://atlas-feed.pages.dev/nightly/";
+const NIGHTLY_BASE: &str = "https://raw.githubusercontent.com/mostafaelkhonezy0/freezer-app/feed/nightly/";
 /// Where the nightly builds are published. A repository of their own: an installed copy reads only the ten newest releases of
 /// [`REPO`], so a build a day there would push the stable release out of that list (and be announced everywhere a release is).
 #[allow(dead_code)]
