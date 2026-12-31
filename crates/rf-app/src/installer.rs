@@ -430,12 +430,27 @@ pub fn is_beta(version: &str) -> bool {
     version.split('+').next().unwrap_or("").contains('-')
 }
 
+/// The address the update check reads: the program's own feed, or the one a test names (`RUSTYFILES_UPDATE_FEED`), so the whole
+/// path - find, download, replace, restart - can be walked on a machine with a feed of its own. Nothing else reads it.
+fn feed() -> &'static str {
+    // (kept for the life of the process: the source takes the address once)
+    static FEED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    FEED.get_or_init(|| {
+        std::env::var("RUSTYFILES_UPDATE_FEED")
+            .ok()
+            .map(|f| f.trim().to_string())
+            .filter(|f| !f.is_empty())
+            .unwrap_or_else(|| UPDATE_BASE.to_string())
+    })
+    .as_str()
+}
+
 fn manager() -> Option<UpdateManager> {
     // a beta or nightly copy follows at least its own channel (`UpdateChannel::effective`); pre-releases are asked for
     // whenever the channel is not Stable, and the feed is then narrowed to the channel's own releases
     let channel = update_channel().effective(env!("CARGO_PKG_VERSION"));
     let nightly = (channel == crate::settings::UpdateChannel::Nightly).then(|| HttpSource::new(NIGHTLY_BASE));
-    UpdateManager::new(ChannelSource { inner: HttpSource::new(UPDATE_BASE), nightly, channel }, None, None).ok()
+    UpdateManager::new(ChannelSource { inner: HttpSource::new(feed()), nightly, channel }, None, None).ok()
 }
 
 /// This build's version (Velopack's when installed, else the crate's). Read once.
