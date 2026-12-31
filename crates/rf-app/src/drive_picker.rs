@@ -30,7 +30,7 @@ pub(super) struct PickerRow {
 }
 
 /// The rows for `drives` and `devices`, the pane being on `cur`: the drives by letter, then the devices. Pure.
-pub(super) fn drive_picker_rows(drives: &[Drive], devices: &[ShellChild], cur: &Location) -> Vec<PickerRow> {
+pub(super) fn drive_picker_rows(drives: &[Drive], devices: &[ShellChild], cur: &Location, step: Option<usize>) -> Vec<PickerRow> {
     let drives = crate::places::sorted_by_letter(drives);
     let on_path = |root: &std::path::Path| match cur {
         Location::Path(p) | Location::Search { root: p, .. } => {
@@ -45,7 +45,7 @@ pub(super) fn drive_picker_rows(drives: &[Drive], devices: &[ShellChild], cur: &
             let letter = d.letter.to_ascii_uppercase();
             PickerRow {
                 label: crate::places::drive_name_letter_first(d),
-                hint: (d.total > 0).then(|| super::drive_space_text(d.total, d.free, true)),
+                hint: (d.total > 0).then(|| super::drive_space_text(d.total, d.free, true, step)),
                 mnemonic: letter.to_lowercase().next(),
                 target: Location::Path(d.root.clone()),
                 icon: crate::places::drive_icon(d),
@@ -114,7 +114,7 @@ impl Workspace {
             let places = self.places.read(cx);
             (places.drives.clone(), places.devices.clone())
         };
-        let rows = drive_picker_rows(&drives, &devices, &cur);
+        let rows = drive_picker_rows(&drives, &devices, &cur, crate::settings::size_step(cx));
         log::debug!("drive picker: {} rows for the {} pane", rows.len(), if right { "right" } else { "left" });
         if rows.is_empty() {
             return;
@@ -205,7 +205,7 @@ mod tests {
             modified_ms: None,
             created_ms: None,
         };
-        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &Location::Path(PathBuf::from(r"k:\Hermes\cache")));
+        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &Location::Path(PathBuf::from(r"k:\Hermes\cache")), None);
         let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(labels, ["C:  Система", "E:  USB Sürücü", "K:  Проекты", "Galaxy A52s"], "by letter, a drive with no label by its kind");
         assert_eq!(rows.iter().map(|r| r.mnemonic).collect::<Vec<_>>(), [Some('c'), Some('e'), Some('k'), None], "the letter picks it");
@@ -215,9 +215,9 @@ mod tests {
         assert_eq!(rows[3].target, Location::Shell { parsing: phone.parsing.clone(), name: "Galaxy A52s".into() });
         // inside the phone, its row is the current one
         let inside = Location::Shell { parsing: format!(r"{}\SID-{{10001,,1}}\{{0009}}", phone.parsing), name: "DCIM".into() };
-        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &inside);
+        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &inside, None);
         assert_eq!(rows.iter().map(|r| r.current).collect::<Vec<_>>(), [false, false, false, true]);
-        assert!(drive_picker_rows(&[], &[], &Location::Home).is_empty());
+        assert!(drive_picker_rows(&[], &[], &Location::Home, None).is_empty());
     }
 
     #[test]
@@ -235,7 +235,7 @@ mod tests {
     fn the_drives_are_by_letter_with_the_letter_first_and_the_phones_last() {
         let drives = [drive('L', "Видео разное", DriveKind::Fixed), drive('k', "DOC PROJECTS", DriveKind::Fixed), drive('C', "SYSTEMA", DriveKind::Fixed), drive('A', "", DriveKind::Removable)];
         let phone = ShellChild { name: "Phone".into(), parsing: "::{x}-usb".into(), is_folder: true, fs_path: None, size: None, modified_ms: None, created_ms: None };
-        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &Location::Home);
+        let rows = drive_picker_rows(&drives, std::slice::from_ref(&phone), &Location::Home, None);
         let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(labels, ["A:  USB Sürücü", "C:  SYSTEMA", "K:  DOC PROJECTS", "L:  Видео разное", "Phone"]);
     }
