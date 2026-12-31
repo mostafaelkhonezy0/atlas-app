@@ -13362,8 +13362,8 @@ impl FolderView {
     /// Home: This PC - the user's own folders and the drives, the way Explorer's "This PC" shows them. The files opened last and the
     /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
-        // A drive's tile is wider than a folder's: "Temporary Storage (D:)" was cut to "Temporary S..." at 112 px.
-        const DRIVE_TILE: f32 = 140.0;
+        // A drive's tile is wider than a folder's: the name and "24.8 GB free of 150 GB" under it, on one line each.
+        const DRIVE_TILE: f32 = 168.0;
         // The page is the drives, and only the drives (Mohamed, 2026-12-31, his last word): the letters and whatever is plugged in
         // beside them - a disc, a phone, a stick - each with the picture the sidebar gives it. The folders and the files opened last
         // are Quick access's page.
@@ -13459,15 +13459,18 @@ impl FolderView {
             let named: Vec<(String, &std::path::Path)> =
                 places.pinned.iter().map(|f| (crate::places::pin_title(f, &s.pinned_names), f.path.as_path())).collect();
             let labels = crate::places::pin_labels(&named);
-            let pins: Vec<(String, std::path::PathBuf, L)> =
+            let mut pins: Vec<(String, std::path::PathBuf, L)> =
                 places.pinned.iter().zip(labels).map(|(f, name)| (name, f.path.clone(), f.icon)).collect();
-            // the folders that used to stand on Home (Mohamed, 2026-12-31: the drives alone stay there), in the sidebar's own
-            // names and pictures
-            let own: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = places
-                .user_folders
-                .iter()
-                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known), None))
-                .collect();
+            // The six folders every person has, in the same row and the same folder art (Mohamed, 2026-12-31: a folder wears the
+            // folder's own icon, never the drive's and never a drawn glyph; and the same folder stood twice on the page, once as a
+            // glyph and once as a folder). A folder already pinned is not added a second time.
+            for pin in places.user_folders.iter().map(|(_, pin)| pin) {
+                if !pins.iter().any(|(_, p, _)| p == &pin.path) {
+                    pins.push((crate::places::pin_title(pin, &[]), pin.path.clone(), L::Folder));
+                }
+            }
+            // (nothing left for a second row: the folders are the pins' row, above the files opened last)
+            let own: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = Vec::new();
             (own, pins, recent)
         };
         let heading = |text: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text);
