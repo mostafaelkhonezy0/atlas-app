@@ -19,12 +19,14 @@ use crate::theme::Palette;
 struct State {
     busy: bool,
     note: Option<(String, bool)>,
+    /// The machines the folder has seen, as the last run found them.
+    devices: Vec<crate::share_folder::DeviceRow>,
 }
 impl Global for State {}
 
 fn state(cx: &mut App) -> &mut State {
     if !cx.has_global::<State>() {
-        cx.set_global(State { busy: false, note: None });
+        cx.set_global(State { busy: false, note: None, devices: Vec::new() });
     }
     cx.global_mut::<State>()
 }
@@ -74,12 +76,19 @@ fn run_once(cx: &mut App) {
     cx.refresh_windows();
     let s = cx.global::<Settings>().clone();
     cx.spawn(async move |cx| {
-        let r = cx.background_spawn(async move { crate::share_folder::sync_now(&s).map_err(|e| format!("{e:#}")) }).await;
+        let (r, devices) = cx
+            .background_spawn(async move {
+                let out = crate::share_folder::sync_now(&s).map_err(|e| format!("{e:#}"));
+                let devices = crate::share_folder::devices(&s).unwrap_or_default();
+                (out, devices)
+            })
+            .await;
         RUNNING.store(false, Ordering::SeqCst);
         cx.update(|cx| {
             let st = cx.global_mut::<State>();
             st.busy = false;
             st.note = Some(said(r));
+            st.devices = devices;
             cx.refresh_windows();
         });
     })
@@ -104,12 +113,19 @@ fn ensure_loop(cx: &mut App) {
                     cx.refresh_windows();
                 });
                 let s2 = s.clone();
-                let r = cx.background_spawn(async move { crate::share_folder::sync_now(&s2).map_err(|e| format!("{e:#}")) }).await;
+                let (r, devices) = cx
+                    .background_spawn(async move {
+                        let out = crate::share_folder::sync_now(&s2).map_err(|e| format!("{e:#}"));
+                        let devices = crate::share_folder::devices(&s2).unwrap_or_default();
+                        (out, devices)
+                    })
+                    .await;
                 RUNNING.store(false, Ordering::SeqCst);
                 cx.update(|cx| {
                     let st = cx.global_mut::<State>();
                     st.busy = false;
                     st.note = Some(said(r));
+                    st.devices = devices;
                     cx.refresh_windows();
                 });
             }
@@ -118,6 +134,15 @@ fn ensure_loop(cx: &mut App) {
         LOOP.store(false, Ordering::SeqCst);
     })
     .detach();
+}
+
+/// A moment as the hour and the minute it happened, in this machine's own time.
+fn clock(ms: i64) -> String {
+    use chrono::TimeZone as _;
+    match chrono::Local.timestamp_millis_opt(ms).single() {
+        Some(t) => t.format("%H:%M").to_string(),
+        None => String::new(),
+    }
 }
 
 /// Asks the system for the folder to share (the same picker the organizer uses) and keeps it in the settings.
@@ -265,6 +290,19 @@ pub(crate) fn page(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         .on_click(|_, _, cx| run_once(cx))
         .into_any_element();
     out.push(crate::design::surface::settings_row(p, t!("Elle eşitle").to_string(), line, vec![run]));
+
+    // 5b. the machines this folder has seen, from the server's own index: how much each holds and when it last wrote
+    let devices = if cx.has_global::<State>() { cx.global::<State>().devices.clone() } else { Vec::new() };
+    out.push(heading(p, t!("Cihazlar")));
+    if devices.is_empty() {
+        out.push(footnote(p, t!("Henüz eşitlenmedi")));
+    } else {
+        for d in &devices {
+            let title = if d.mine { crate::pair::device_name() } else { d.id.chars().take(8).collect::<String>() };
+            let line = format!("{} {} · {}", d.files, t!("dosya"), clock(d.last_written));
+            out.push(crate::design::surface::settings_row(p, title, line, Vec::new()));
+        }
+    }
 
     // 6. adding a device: the picture a phone reads, the same code by hand, and the machines on this network
     // the picture a phone reads and the code beside it stand on this page as part of it: pairing is the shared folder's own
