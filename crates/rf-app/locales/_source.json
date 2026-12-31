@@ -27590,5 +27590,11 @@
   "key": "Henüz seçilmedi",
   "tr": "Henüz seçilmedi",
   "en": "Not chosen yet"
+ },
+ {
+  "id": "f95ec4f3",
+  "key": "{} boş / {}",
+  "tr": "{} boş / {}",
+  "en": "{} free of {}"
  }
 ]
