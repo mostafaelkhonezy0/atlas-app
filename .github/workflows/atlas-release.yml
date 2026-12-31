@@ -96,8 +96,9 @@ jobs:
       # (UPDATE_BASE in crates/rf-app/src/installer.rs). A branch of the repository's own: raw.githubusercontent serves it,
       # so no account, no extra token, and the address cannot go away with a free plan.
       - name: Write the update feed
-        # a tag is what people get: a manual run's package stays in the run's artifact and never reaches the feed
-        if: startsWith(github.ref, 'refs/tags/v')
+        # a tag is what people get, and a run started by hand from the Actions page (that is how a version is put on the feed
+        # before its tag exists); a push to main never publishes
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
