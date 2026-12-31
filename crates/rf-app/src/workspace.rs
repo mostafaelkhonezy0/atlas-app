@@ -11841,7 +11841,7 @@ impl Workspace {
         for (i, d) in drives.into_iter().enumerate() {
             let loc = Location::Path(d.root.clone());
             let active = cur == loc;
-            let bar = space.lines(&d, p);
+            let bar = space.lines(&d, p, crate::settings::size_step(cx));
             let row = self.sidebar_item(
                 ("sb-drive", i).into(),
                 places::drive_icon(&d),
@@ -17259,7 +17259,7 @@ impl DriveSpace {
     }
 
     /// The bar (it can be switched off, discussion 830) and the numbers (issue 167) of this drive, or nothing.
-    fn lines(self, d: &rf_win::drives::Drive, p: &Palette) -> Option<AnyElement> {
+    fn lines(self, d: &rf_win::drives::Drive, p: &Palette, step: Option<usize>) -> Option<AnyElement> {
         let (bar, text) = self.shown(d);
         let frac = d.used_fraction();
         let cloud = crate::places::is_google_drive_mount(d);
@@ -17267,14 +17267,14 @@ impl DriveSpace {
             if d.no_media {
                 let status = if cfg!(target_os = "linux") { t!("Bağlanmamış") } else { t!("Sürücüde medya yok") };
                 if self.numbers && d.total > 0 {
-                    format!("{} · {}", rf_core::format::size_in_step(d.total, crate::settings::size_step(cx)), status)
+                    format!("{} · {}", rf_core::format::size_in_step(d.total, step), status)
                 } else {
                     status.to_string()
                 }
             } else if cloud {
                 t!("Bulut kotası için Google One’a bakın").to_string()
             } else {
-                drive_space_text(d.total, d.free, self.free, crate::settings::size_step(cx))
+                drive_space_text(d.total, d.free, self.free, step)
             }
         };
         (bar || text).then(|| {
