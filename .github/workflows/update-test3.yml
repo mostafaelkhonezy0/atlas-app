@@ -153,7 +153,12 @@ jobs:
           if ($w) { [V]::ShowWindow($w.MainWindowHandle, 3) | Out-Null; [V]::SetForegroundWindow($w.MainWindowHandle) | Out-Null; Start-Sleep -Seconds 4; Shot $w.MainWindowHandle "02-after-update" } else { Write-Host "no window" }
           Write-Host "version now: $((Get-Item $exe).VersionInfo.ProductVersion)"
           Write-Host "--- the install folder ---"
-          Get-ChildItem $root | Select-Object Name | Format-Table -AutoSize
+          Get-ChildItem $root | Select-Object Name, Mode | Format-Table -AutoSize
+          # which version folder `current` opens: the one thing that says the package on disk was replaced
+          $cur = Get-Item (Join-Path $root "current") -Force
+          Write-Host "current -> $($cur.Target) linktype=$($cur.LinkType)"
+          Write-Host "--- the packages kept ---"
+          Get-ChildItem (Join-Path $root "packages") -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table -AutoSize
           $sh = New-Object -ComObject WScript.Shell
           $sm = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
           $dt = Join-Path ([Environment]::GetFolderPath("Desktop")) "Freezer.lnk"
