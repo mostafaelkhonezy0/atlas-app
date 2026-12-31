@@ -13367,11 +13367,17 @@ impl FolderView {
         // The page is the drives, and only the drives (Mohamed, 2026-12-31, his last word): the letters and whatever is plugged in
         // beside them - a disc, a phone, a stick - each with the picture the sidebar gives it. The folders and the files opened last
         // are Quick access's page.
-        let drives: Vec<(String, std::path::PathBuf, L)> = {
+        // (the free of the total under each name, as Explorer's This PC has it; the unit is Settings -> Files' Size column unit,
+        // so the page and the list never disagree)
+        let step = cx.global::<crate::settings::Settings>().size_column_unit.step();
+        let drives: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = {
             let places = self.places.read(cx);
             crate::places::sorted_by_letter(&places.drives)
                 .into_iter()
-                .map(|d| (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d)))
+                .map(|d| {
+                    let space = (d.total > 0).then_some((d.free, d.total));
+                    (crate::places::drive_name(d), d.root.clone(), crate::places::drive_icon(d), space)
+                })
                 .collect()
         };
         v_flex()
@@ -13381,15 +13387,22 @@ impl FolderView {
             .p_6()
             .gap_3()
             .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Bu bilgisayar")))
-            .child(self.pc_tiles(p, &drives, DRIVE_TILE, cx))
+            .child(self.pc_tiles(p, &drives, DRIVE_TILE, step, cx))
             .into_any_element()
     }
 
     /// A row of tiles for the Home page: the same 112 px tile and 64 px symbol the Quick access page uses, so the two pages read
     /// as one program.
-    fn pc_tiles(&mut self, p: &Palette, items: &[(String, std::path::PathBuf, L)], tile: f32, cx: &mut Context<Self>) -> AnyElement {
+    fn pc_tiles(
+        &mut self,
+        p: &Palette,
+        items: &[(String, std::path::PathBuf, L, Option<(u64, u64)>)],
+        tile: f32,
+        step: Option<usize>,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let mut row = h_flex().flex_wrap().gap_4();
-        for (i, (name, path, icon)) in items.iter().enumerate() {
+        for (i, (name, path, icon, space)) in items.iter().enumerate() {
             let target = path.clone();
             let open = cx.listener(move |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 this.navigate(Location::Path(target.clone()), cx);
@@ -13405,16 +13418,22 @@ impl FolderView {
                     .cursor_pointer()
                     .hover(|s| s.bg(p.hover))
                     .child(Icon::new(*icon).size(px(64.)).text_color(p.text_secondary))
+                    // ("Temporary Storage (D:)" was cut to "Temporary Stora...": the name wraps instead, as Explorer's does)
                     .child(
                         div()
                             .w_full()
                             .text_sm()
+                            .text_center()
                             .text_color(p.text)
-                            .overflow_hidden()
-                            .text_ellipsis()
-                            .whitespace_nowrap()
                             .child(name.clone()),
                     )
+                    .when_some(*space, |d, (free, total)| {
+                        d.child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(format!(
+                            "{} free of {}",
+                            format::size_in_step(free, step),
+                            format::size_in_step(total, step)
+                        )))
+                    })
                     .on_click(open),
             );
         }
@@ -13444,10 +13463,10 @@ impl FolderView {
                 places.pinned.iter().zip(labels).map(|(f, name)| (name, f.path.clone(), f.icon)).collect();
             // the folders that used to stand on Home (Mohamed, 2026-12-31: the drives alone stay there), in the sidebar's own
             // names and pictures
-            let own: Vec<(String, std::path::PathBuf, L)> = places
+            let own: Vec<(String, std::path::PathBuf, L, Option<(u64, u64)>)> = places
                 .user_folders
                 .iter()
-                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known)))
+                .map(|(known, pin)| (crate::places::pin_title(pin, &[]), pin.path.clone(), crate::places::known_icon(*known), None))
                 .collect();
             (own, pins, recent)
         };
@@ -13460,7 +13479,7 @@ impl FolderView {
             .gap_3()
             .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Hızlı Erişim")))
             .child(heading(t!("Klasörler")))
-            .child(self.pc_tiles(p, &own, 112.0, cx));
+            .child(self.pc_tiles(p, &own, 112.0, None, cx));
         if pins.is_empty() {
             page = page.child(div().text_sm().text_color(p.text_secondary).child(t!("Henüz sabitlenmiş klasör yok: bir klasöre sağ tıklayıp Kenar çubuğuna sabitle'yi seçin.")));
         }
