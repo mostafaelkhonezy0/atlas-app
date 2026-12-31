@@ -58,10 +58,6 @@ pub fn device_name() -> String {
     "Freezer".to_string()
 }
 
-pub fn is_open() -> bool {
-    OPEN.load(Ordering::SeqCst)
-}
-
 /// Opens the panel without a click, for the page that carries it: the shared folder's own page shows the picture a phone reads
 /// and the code beside it as part of itself (Mohamed, 2026-12-31: "the QR and the code are on the computer, in the shared folder
 /// itself, not in Settings"), so the machines around it are looked for the first time that page is drawn.
@@ -70,30 +66,6 @@ pub fn ensure_open(_cx: &mut App) {
         listen();
         scan();
     }
-}
-
-/// Opens the panel and looks for the machines around it.
-pub fn open(cx: &mut App) {
-    OPEN.store(true, Ordering::SeqCst);
-    listen();
-    scan();
-    // the answers arrive on their own thread: the panel is redrawn for a few seconds so they appear as they come
-    cx.spawn(async move |cx| {
-        for _ in 0..12 {
-            cx.background_executor().timer(Duration::from_millis(900)).await;
-            if !is_open() {
-                break;
-            }
-            cx.update(|cx| cx.refresh_windows());
-        }
-    })
-    .detach();
-    cx.refresh_windows();
-}
-
-pub fn close(cx: &mut App) {
-    OPEN.store(false, Ordering::SeqCst);
-    cx.refresh_windows();
 }
 
 /// Answers another machine's look with this device's name. The code is never in the answer.
@@ -239,14 +211,12 @@ pub fn panel(p: &Palette, s: &Settings, _cx: &mut App) -> AnyElement {
             t!("Kod anahtarı taşır: kodu yalnızca kendi cihazınıza verin. Ağda yalnızca cihazın adı görünür, kod görünmez.").to_string(),
         ));
     }
-    let close = crate::design::button::text("pair-close", t!("Kapat"), false, true, p)
-        .on_click(|_, _, cx| close(cx))
-        .into_any_element();
+    // no Close button: the panel is part of the shared folder's page now, not a box that can be put away
     let head = crate::design::surface::settings_row(
         p,
         t!("Cihaz ekle").to_string(),
         t!("İkinci makine aynı kodla aynı klasöre bağlanır.").to_string(),
-        vec![close],
+        Vec::new(),
     );
     v_flex().w_full().gap(space::XS).child(head).child(v_flex().px(px(12.)).pb(px(12.)).child(body)).into_any_element()
 }
