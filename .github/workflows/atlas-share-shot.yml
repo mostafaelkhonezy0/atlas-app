@@ -81,7 +81,8 @@ jobs:
           # devices section has a machine to show
           New-Item -ItemType Directory -Force "C:\share" | Out-Null
           foreach ($i in 1..3) { Set-Content "C:\share\note$i.txt" ("shared note $i") -Encoding utf8 }
-          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`nshare_root = `"C:\\share`"`nshare_code = `"7K4Q92XM3BZ8`"`nshare_on = true`"") -Encoding utf8
+          $toml = "theme = `"dark`"`nlanguage = `"en`"`nshare_root = `"C:/share`"`nshare_code = `"7K4Q92XM3BZ8`"`nshare_on = true`"`n"
+          [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml, (New-Object System.Text.UTF8Encoding($false)))
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
           $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=files/share" -PassThru
