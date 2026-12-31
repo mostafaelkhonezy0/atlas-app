@@ -19,7 +19,7 @@ use rf_sync::transport::Transport;
 use crate::settings::Settings;
 
 /// The address the shared folder talks to when the person has not named one.
-pub const DEFAULT_SERVER: &str = "https://freezer-share.workers.dev";
+pub const DEFAULT_SERVER: &str = "https://freezer-share.elkhonizy6.workers.dev";
 
 /// The folder as `rf-sync` sees it: a path per opaque id, and the bytes there.
 pub struct Folder {
