@@ -79,16 +79,55 @@ fn written_ms(meta: &std::fs::Metadata) -> i64 {
 
 /// The folder as the plan wants it: one [`Local`] per file, keyed by its opaque id, with the server version this device last agreed
 /// on taken from `agreed` (the ids it saw at the last successful run).
-pub fn locals(key: &FolderKey, files: &[Found], agreed: &BTreeMap<OpaqueId, Agreed>) -> BTreeMap<OpaqueId, Local> {
+pub fn locals(root: &Path, key: &FolderKey, files: &[Found], agreed: &BTreeMap<OpaqueId, Agreed>) -> BTreeMap<OpaqueId, Local> {
     let mut out = BTreeMap::new();
     for f in files {
         let id = f.id(key);
-        out.insert(
-            id.clone(),
-            Local { id: id.clone(), size: f.size, written: f.written, synced: agreed.get(&id).copied() },
-        );
+        let synced = agreed.get(&id).copied();
+        let hash = hash_for(root, f, synced);
+        out.insert(id.clone(), Local { id: id.clone(), size: f.size, written: f.written, hash, synced });
     }
     out
+}
+
+/// A file's content as one number. Two writes of the same length inside one timestamp tick leave a size and a date that read as
+/// nothing happened, so a file whose date is fresh is read and fingerprinted instead of being trusted.
+pub fn fingerprint(bytes: &[u8]) -> u64 {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::new();
+    h.update(bytes);
+    let d = h.finalize();
+    u64::from_be_bytes([d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]])
+}
+
+/// How recent a write has to be for its date to be doubted: a save and the sync that follows it are seconds apart, and a file
+/// written minutes ago has a date that a second write would have moved.
+const AMBIGUOUS_MS: i64 = 10 * 60 * 1000;
+/// Above this, a file is not read on a guess: the size and the date stand (a video does not change under the same length).
+const FINGERPRINT_LIMIT: u64 = 32 * 1024 * 1024;
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// The fingerprint to keep for a file: read now when its date is fresh (or when the agreement has none yet and the size and date
+/// still match), otherwise the one the agreement already holds.
+pub fn hash_for(root: &Path, f: &Found, before: Option<Agreed>) -> u64 {
+    let kept = before.map(|a| a.hash).unwrap_or(0);
+    if f.size > FINGERPRINT_LIMIT {
+        return kept;
+    }
+    let fresh = now_ms().saturating_sub(f.written) < AMBIGUOUS_MS;
+    let unknown = before.is_some_and(|a| a.hash == 0 && a.size == f.size && a.written == f.written);
+    if fresh || unknown {
+        if let Ok(bytes) = std::fs::read(root.join(&f.path)) {
+            return fingerprint(&bytes);
+        }
+    }
+    kept
 }
 
 /// The file's path inside the folder, from its id: the reverse of [`Found::id`] for the files this device has.
