@@ -68,11 +68,11 @@ jobs:
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
-          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`nsize_column_unit = `"mb`"`n") -Encoding utf8
+          Set-Content "C:\rfcfg\settings.toml" ("theme = `"dark`"`nlanguage = `"en`"`nsize_column_unit = `"mb`"`nsidebar_drive_space = true`nsidebar_drive_free = true`n") -Encoding utf8
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
           $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList $dir -PassThru
-          Start-Sleep -Seconds 18
+          Start-Sleep -Seconds 32
           $p.Refresh()
           $hw = $p.MainWindowHandle
           if ($hw -eq [IntPtr]::Zero) { Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table; exit 0 }
