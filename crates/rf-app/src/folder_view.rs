@@ -13427,8 +13427,20 @@ impl FolderView {
                             .text_color(p.text)
                             .child(name.clone()),
                     )
+                    // Explorer's own order: the picture, the name, how full the drive is, then the numbers. The filled part is the
+                    // identity colour and the rest the neutral grey (Mohamed, 2026-12-31: no blue), and both come from the same
+                    // free and total the line under it prints.
                     .when_some(*space, |d, (free, total)| {
-                        d.child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(format!(
+                        let used = if total == 0 { 0.0 } else { (total.saturating_sub(free)) as f32 / total as f32 };
+                        d.child(
+                            div()
+                                .w_full()
+                                .h(px(4.))
+                                .rounded_full()
+                                .bg(p.pressed)
+                                .child(div().h_full().rounded_full().bg(p.text).w(relative(used.clamp(0.0, 1.0)))),
+                        )
+                        .child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(format!(
                             "{} free of {}",
                             format::size_in_step(free, step),
                             format::size_in_step(total, step)
@@ -13833,7 +13845,8 @@ impl FolderView {
             };
             let cloud_mount = crate::places::is_google_drive_mount(&d);
             let frac = d.used_fraction();
-            let bar_color = if frac > 0.9 { p.danger } else { p.accent };
+            // (the identity colour, not the accent: Mohamed, 2026-12-31 - a drive's bar carries no blue anywhere)
+            let bar_color = p.text;
             let menu_root = root.clone();
             drive_roots[slot].push((root.clone(), true));
             drive_names[slot].push(crate::places::drive_name(&d));
