@@ -228,6 +228,42 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
     Ok(out)
 }
 
+/// One machine the folder has seen, as the server's own index tells it: how many files it last wrote there, and when.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DeviceRow {
+    pub id: String,
+    /// This machine, so the page can say which row is the one in front of the person.
+    pub mine: bool,
+    pub files: usize,
+    /// The last moment this machine wrote a file, in milliseconds since the epoch.
+    pub last_written: i64,
+}
+
+/// The machines that have written to this folder: the index groups every file by the device that put it there. A read of the server
+/// only; it changes nothing.
+pub fn devices(settings: &Settings) -> Result<Vec<DeviceRow>> {
+    let key = FolderKey::from_share_code(&settings.share_code).ok_or_else(|| anyhow!("no share code yet"))?;
+    let net = Net::new();
+    let server = if settings.share_server.trim().is_empty() { DEFAULT_SERVER.to_string() } else { settings.share_server.clone() };
+    let transport = Cloudflare { base: server, http: &net };
+    let index = transport.index(&key.folder_id())?;
+    let mine = device_id();
+    let mut rows: BTreeMap<String, DeviceRow> = BTreeMap::new();
+    for entry in &index.entries {
+        let row = rows.entry(entry.device.clone()).or_insert_with(|| DeviceRow {
+            id: entry.device.clone(),
+            mine: entry.device == mine,
+            files: 0,
+            last_written: 0,
+        });
+        row.files += 1;
+        row.last_written = row.last_written.max(entry.written);
+    }
+    let mut out: Vec<DeviceRow> = rows.into_values().collect();
+    out.sort_by(|a, b| b.last_written.cmp(&a.last_written));
+    Ok(out)
+}
+
 /// Copies files and folders into the shared folder - the right-click row "copy to the shared folder". A plain copy: the sync run
 /// picks up whatever stands in the folder, so nothing else is needed. Answers how many items it copied.
 pub fn copy_into_share(settings: &Settings, paths: &[PathBuf]) -> Result<usize> {
