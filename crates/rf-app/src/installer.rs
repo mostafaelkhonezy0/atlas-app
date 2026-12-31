@@ -879,7 +879,10 @@ const DAY_MS: i64 = 24 * 3600 * 1000;
 /// The "buy me a coffee" strip: after two weeks and 40 starts, then again some weeks after each
 /// answer, until turned off. Never on the same day as the star strip.
 pub fn donate_due(s: &crate::settings::Settings) -> bool {
-    donate_due_at(s, chrono::Utc::now().timestamp_millis())
+    // GONE (Mohamed, 2026-12-31): the strip asked for money on the author of the original program's behalf, with his name on it.
+    // The program is his, the note is not: no start ever brings it back, and the texts it showed are not reachable any more.
+    let _ = s;
+    false
 }
 
 fn donate_due_at(s: &crate::settings::Settings, now: i64) -> bool {
