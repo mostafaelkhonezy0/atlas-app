@@ -62,6 +62,16 @@ pub fn is_open() -> bool {
     OPEN.load(Ordering::SeqCst)
 }
 
+/// Opens the panel without a click, for the page that carries it: the shared folder's own page shows the picture a phone reads
+/// and the code beside it as part of itself (Mohamed, 2026-12-31: "the QR and the code are on the computer, in the shared folder
+/// itself, not in Settings"), so the machines around it are looked for the first time that page is drawn.
+pub fn ensure_open(_cx: &mut App) {
+    if !OPEN.swap(true, Ordering::SeqCst) {
+        listen();
+        scan();
+    }
+}
+
 /// Opens the panel and looks for the machines around it.
 pub fn open(cx: &mut App) {
     OPEN.store(true, Ordering::SeqCst);

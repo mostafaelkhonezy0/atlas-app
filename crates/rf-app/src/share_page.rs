@@ -267,19 +267,10 @@ pub(crate) fn page(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     out.push(crate::design::surface::settings_row(p, t!("Elle eşitle").to_string(), line, vec![run]));
 
     // 6. adding a device: the picture a phone reads, the same code by hand, and the machines on this network
-    if crate::pair::is_open() {
-        out.push(crate::pair::panel(p, s, cx));
-    } else {
-        let add = crate::design::button::text("share-add-device", t!("Cihaz ekle"), false, !code.is_empty(), p)
-            .on_click(|_, _, cx| crate::pair::open(cx))
-            .into_any_element();
-        out.push(crate::design::surface::settings_row(
-            p,
-            t!("Cihaz ekle").to_string(),
-            t!("İkinci makine aynı kodla aynı klasöre bağlanır: QR, kod ya da ağdaki cihaz").to_string(),
-            vec![add],
-        ));
-    }
+    // the picture a phone reads and the code beside it stand on this page as part of it: pairing is the shared folder's own
+    // business, not a Settings page's (Mohamed, 2026-12-31)
+    crate::pair::ensure_open(cx);
+    out.push(crate::pair::panel(p, s, cx));
 
     // what the server is allowed to know, in one line: it is the promise the whole design keeps
     out.push(
