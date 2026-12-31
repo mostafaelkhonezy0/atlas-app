@@ -49,7 +49,6 @@ mod brand;
 mod ui_font;
 mod settings_bundle;
 mod settings_transfer;
-mod donate;
 mod ferry;
 mod addon_look;
 mod addons;
@@ -2307,7 +2306,6 @@ pub fn main() {
             }
             None => {
                 installer::count_start(cx);
-                donate::refresh();
                 start_mark("opening the window");
                 let start = if win_e {
                     workspace::win_e_folder(workspace::WIN_E_ARG, cx.global::<settings::Settings>()).or(start)
