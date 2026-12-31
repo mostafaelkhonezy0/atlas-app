@@ -60,6 +60,9 @@ pub struct Local {
     pub written: i64,
     /// What this device and the server last agreed on for the file, if they ever did.
     pub synced: Option<Agreed>,
+    /// The file's content as one number, when the scan had to read it (0 when a size and a date were enough): the only way to see a
+    /// write that kept both.
+    pub hash: u64,
 }
 
 /// What a device and the server agreed on for one file at the last successful run: the version the server held, and the file as it
@@ -70,6 +73,9 @@ pub struct Agreed {
     pub version: u64,
     pub size: u64,
     pub written: i64,
+    /// The file's content as one number at the agreement, 0 for an agreement made before fingerprints were kept.
+    #[serde(default)]
+    pub hash: u64,
 }
 
 #[cfg(test)]
