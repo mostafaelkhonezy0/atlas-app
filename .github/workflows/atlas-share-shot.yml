@@ -24,6 +24,10 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
           REPO: ${{ github.repository }}
         run: |
+          if (-not $env:RUN_ID) {
+            $env:RUN_ID = gh run list -R $env:REPO --workflow atlas-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+            Write-Host "no run id given, using $env:RUN_ID"
+          }
           gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
           Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
           Get-ChildItem app | Select-Object Name | Format-Table
@@ -86,7 +90,7 @@ jobs:
             'language = "en"',
             'share_root = "C:/share"',
             'share_code = "7K4Q92XM3BZ8"',
- 'share_server = "https://freezer-share.elkhonizy6.workers.dev"',
+            'share_server = "https://freezer-share.elkhonizy6.workers.dev"',
             'share_on = true'
           ) -join "`n"
           [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
