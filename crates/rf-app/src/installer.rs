@@ -871,9 +871,6 @@ pub fn star_due(s: &crate::settings::Settings) -> bool {
     !s.star_asked && s.first_start_ms > 0 && s.starts >= 30 && now - s.first_start_ms >= 7 * 24 * 3600 * 1000
 }
 
-/// Where a coffee is bought (the README's button).
-pub const DONATE: &str = "https://www.buymeacoffee.com/ozerguzel";
-
 const DAY_MS: i64 = 24 * 3600 * 1000;
 
 /// The "buy me a coffee" strip: after two weeks and 40 starts, then again some weeks after each
