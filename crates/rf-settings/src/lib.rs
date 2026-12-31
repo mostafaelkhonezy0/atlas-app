@@ -199,13 +199,13 @@ pub enum LayoutDirection {
 
 impl LayoutDirection {
     /// Whether the windows are laid out right to left with this choice and the interface language `lang`.
-    /// "Auto" follows the language: Arabic, Hebrew and Persian read from the right, so their windows are mirrored and the sidebar,
-    /// the columns and the buttons stand where a reader of those languages expects them (Mohamed, 2026-12-31: the Arabic interface
-    /// came out in Arabic words in an English order). "Ltr" and "Rtl" are the reader's own choice and win over the language.
-    pub fn is_rtl(self, lang: Lang) -> bool {
+    /// Atlas: a language changes the words, never the order. "Auto" is left to right whatever the language is, so the sidebar, the
+    /// columns and the buttons stand where they do in English; a reader who wants the mirrored layout picks it here.
+    /// (Mohamed, 2026-12-31: the language changes the words only - Arabic stays in the same direction as English; the side is the
+    /// reader's own choice in Settings and is never tied to the language.)
+    pub fn is_rtl(self, _lang: Lang) -> bool {
         match self {
-            Self::Auto => lang.is_rtl(),
-            Self::Ltr => false,
+            Self::Auto | Self::Ltr => false,
             Self::Rtl => true,
         }
     }
