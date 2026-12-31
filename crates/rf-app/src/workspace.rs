@@ -11841,7 +11841,8 @@ impl Workspace {
         for (i, d) in drives.into_iter().enumerate() {
             let loc = Location::Path(d.root.clone());
             let active = cur == loc;
-            let bar = space.lines(&d, p, crate::settings::size_step(cx));
+            // a drive's capacity keeps the readable unit (the Size column's unit would print 153,483 MB in a sidebar with no room for it)
+            let bar = space.lines(&d, p, None);
             let row = self.sidebar_item(
                 ("sb-drive", i).into(),
                 places::drive_icon(&d),
