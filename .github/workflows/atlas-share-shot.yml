@@ -89,7 +89,7 @@ jobs:
             'theme = "light"',
             'language = "en"',
             'share_root = "C:/share"',
-            'share_code = "7K4Q92XM3BZ8"',
+            'share_code = "d214872858c24086b0f620cdb40a3cea873593b62e0ae1a971557a9594356491"',
             'share_server = "https://freezer-share.elkhonizy6.workers.dev"',
             'share_on = true'
           ) -join "`n"
