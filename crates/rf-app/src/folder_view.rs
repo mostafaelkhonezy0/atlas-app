@@ -13440,11 +13440,12 @@ impl FolderView {
                                 .bg(p.pressed)
                                 .child(div().h_full().rounded_full().bg(p.text).w(relative(used.clamp(0.0, 1.0)))),
                         )
-                        .child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(format!(
-                            "{} free of {}",
-                            format::size_in_step(free, step),
-                            format::size_in_step(total, step)
-                        )))
+                        .child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(
+                            // ("{} free of {}", in the program's own language)
+                            crate::t!("{} boş / {}")
+                                .replacen("{}", &format::size_in_step(free, step), 1)
+                                .replacen("{}", &format::size_in_step(total, step), 1),
+                        ))
                     })
                     .on_click(open),
             );

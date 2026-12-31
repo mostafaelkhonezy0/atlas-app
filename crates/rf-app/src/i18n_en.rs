@@ -2261,6 +2261,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Bu dosya yöneticisinin arkasında tek bir kişi ve epey kahve var. Bir fincanı da senden olursa çok sevinirim.", "Behind this file manager there's one person and a lot of coffee. I'd be really glad if one cup came from you."),
     ("Kullandığın için teşekkür ederim. Projeyi sürdürmeme yardım etmek istersen, küçük bir bağış bile çok şey ifade eder.", "Thank you for using it. If you'd like to help me keep going, even a small donation means a lot."),
     ("Kahve ısmarla", "Buy me a coffee"),
+    ("{} boş / {}", "{} free of {}"),
     ("Geliştiriciye bir kahve ısmarla", "Buy a coffee for the developer"),
     ("Freezer'ı tek başıma geliştiriyorum; her destek, devam etmeme yardım eder.", "I build Freezer on my own; every bit of support helps me keep going."),
     ("Geliştirmeye devam edebilmem için bir kahveyle destek olur musun?", "Would you support me with a coffee so I can keep building it?"),
