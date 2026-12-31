@@ -1080,7 +1080,7 @@ impl SidebarTree {
             .flatten();
         let eject_hover = p.pressed;
         let row_h = row_height(ix, self.row_h, &self.taller);
-        let space = root.and_then(|_| self.drive_at(info.path, cx)).and_then(|d| DriveSpace::of(cx.global::<crate::settings::Settings>()).lines(d, p, crate::settings::size_step(cx)));
+        let space = root.and_then(|_| self.drive_at(info.path, cx)).and_then(|d| DriveSpace::of(cx.global::<crate::settings::Settings>()).lines(d, p, None));
         h_flex()
             .id(("tree-row", id as usize))
             // (a folder the screen reader reads by its name, its level and whether its branch is open)
