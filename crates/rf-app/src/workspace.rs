@@ -10281,9 +10281,9 @@ impl Workspace {
             // (the bin is still being read: the count is what has been read so far)
             format!("{} · {}", t!("Yükleniyor…"), crate::i18n::items(st.count))
         } else if st.shown == st.count {
-            format!("{} · {}", crate::i18n::items(st.count), rf_core::format::size(st.total))
+            format!("{} · {}", crate::i18n::items(st.count), crate::settings::size_text(cx, st.total))
         } else {
-            format!("{} / {} · {}", st.shown, crate::i18n::items(st.count), rf_core::format::size(st.total))
+            format!("{} / {} · {}", st.shown, crate::i18n::items(st.count), crate::settings::size_text(cx, st.total))
         };
         let bar_border = self.bar_border(p, windows_theme);
         // under the bookmarks bar its line is the bar's top edge (two lines made the top a pixel thicker)
@@ -17267,14 +17267,14 @@ impl DriveSpace {
             if d.no_media {
                 let status = if cfg!(target_os = "linux") { t!("Bağlanmamış") } else { t!("Sürücüde medya yok") };
                 if self.numbers && d.total > 0 {
-                    format!("{} · {}", rf_core::format::size(d.total), status)
+                    format!("{} · {}", rf_core::format::size_in_step(d.total, crate::settings::size_step(cx)), status)
                 } else {
                     status.to_string()
                 }
             } else if cloud {
                 t!("Bulut kotası için Google One’a bakın").to_string()
             } else {
-                drive_space_text(d.total, d.free, self.free)
+                drive_space_text(d.total, d.free, self.free, crate::settings::size_step(cx))
             }
         };
         (bar || text).then(|| {
@@ -17301,12 +17301,21 @@ impl DriveSpace {
 }
 
 /// A drive's used and total space as the sidebar says it under the drive's bar: "238 GB / 500 GB".
-fn drive_space_text(total: u64, free: u64, free_of_total: bool) -> String {
+fn drive_space_text(total: u64, free: u64, free_of_total: bool, step: Option<usize>) -> String {
     if free_of_total {
         // (worded as Home's drive cards word it)
-        return format!("{} {} / {}", rf_core::format::size(free), t!("boş"), rf_core::format::size(total));
+        return format!(
+            "{} {} / {}",
+            rf_core::format::size_in_step(free, step),
+            t!("boş"),
+            rf_core::format::size_in_step(total, step)
+        );
     }
-    format!("{} / {}", rf_core::format::size(total.saturating_sub(free)), rf_core::format::size(total))
+    format!(
+        "{} / {}",
+        rf_core::format::size_in_step(total.saturating_sub(free), step),
+        rf_core::format::size_in_step(total, step)
+    )
 }
 
 #[cfg(test)]

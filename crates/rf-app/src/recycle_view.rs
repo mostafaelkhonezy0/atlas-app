@@ -1352,9 +1352,9 @@ impl Render for RecycleView {
                         // (the bin is still being read: what it says is what has been read so far)
                         format!("{} · {}", t!("Yükleniyor…"), crate::i18n::items(self.items.len()))
                     } else if filtered {
-                        format!("{} / {} · {}", matching, crate::i18n::items(self.items.len()), format::size(total))
+                        format!("{} / {} · {}", matching, crate::i18n::items(self.items.len()), crate::settings::size_text(cx, total))
                     } else {
-                        format!("{} · {}", crate::i18n::items(self.items.len()), format::size(total))
+                        format!("{} · {}", crate::i18n::items(self.items.len()), crate::settings::size_text(cx, total))
                     }))
                     .children(self.display_status().as_ref().map(|(s, problem)| {
                         div().text_xs().text_color(if *problem { p.danger } else { p.text_secondary }).child(s.clone())
@@ -1472,7 +1472,7 @@ impl Render for RecycleView {
                                         .flex()
                                         .justify_end()
                                         .text_color(p.text_secondary)
-                                        .child(format::size(it.size)),
+                                        .child(crate::settings::size_text(cx, it.size)),
                                 )
                                 .on_mouse_down(
                                     MouseButton::Right,

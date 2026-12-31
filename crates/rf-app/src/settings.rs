@@ -354,6 +354,20 @@ pub fn hide_names(s: &Settings) -> Vec<String> {
 }
 
 /// Mutates the global settings, applies side effects, saves in the background and refreshes windows.
+/// The unit a size is printed in: Settings -> Files -> "Size column unit" (Auto, bytes, KB, MB, GB).
+///
+/// One place for it, because a size shows in more than the list: the status bar, the recycle bin, the transfer view and the drive
+/// rows print the same bytes, and a setting that changed one of them and not the rest was a setting that did nothing (Mohamed,
+/// 2026-12-31: "if there is a setting for the shape of the numbers, changing it has to change the new pages too").
+pub fn size_step(cx: &App) -> Option<usize> {
+    cx.global::<Settings>().size_column_unit.step()
+}
+
+/// A size as this program prints it, in the unit the settings chose.
+pub fn size_text(cx: &App, bytes: u64) -> String {
+    rf_core::format::size_in_step(bytes, size_step(cx))
+}
+
 pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     let old = cx.global::<Settings>().clone();
     cx.update_global::<Settings, _>(|s, _| f(s));
