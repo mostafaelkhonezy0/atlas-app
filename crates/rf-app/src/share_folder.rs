@@ -203,7 +203,7 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
     let folder_id = key.folder_id();
     let agreed = load_agreement(&folder_id);
     let remote = transport.index(&folder_id)?;
-    let locals = tree::locals(&key, &folder.files, &agreed);
+    let locals = tree::locals(root, &key, &folder.files, &agreed);
     // (what this device had at the last agreement and no longer has: its own deletions, which the server follows)
     let gone: BTreeMap<OpaqueId, Agreed> =
         agreed.iter().filter(|(id, _)| !locals.contains_key(*id)).map(|(id, a)| (id.clone(), *a)).collect();
@@ -218,7 +218,8 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
             for f in &files {
                 let id = f.id(&key);
                 if let Some(entry) = remote.get(&id) {
-                    now_agreed.insert(id, Agreed { version: entry.version, size: f.size, written: f.written });
+                    let hash = tree::hash_for(root, f, agreed.get(&id).copied());
+                    now_agreed.insert(id, Agreed { version: entry.version, size: f.size, written: f.written, hash });
                 }
             }
         }
