@@ -400,7 +400,6 @@ pub mod installer {
     use gpui::*;
     pub const APP_ID: &str = "com.atlas.linux";
     pub const REPO: &str = "https://github.com/gelenmedya/rustyfiles";
-    pub const DONATE: &str = "https://www.buymeacoffee.com/ozerguzel";
     pub const IMPORTANT_MARK: &str = "<!-- atlas: important -->";
     pub fn window_app_id() -> &'static str { APP_ID }
 
