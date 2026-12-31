@@ -13363,7 +13363,7 @@ impl FolderView {
     /// pins are Quick access's page now (Mohamed, 2026-12-31: the two were one page and he wants them apart).
     fn render_this_pc(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
         // A drive's tile is wider than a folder's: the name and "24.8 GB free of 150 GB" under it, on one line each.
-        const DRIVE_TILE: f32 = 220.0;
+        const DRIVE_TILE: f32 = 240.0;
         // The page is the drives, and only the drives (Mohamed, 2026-12-31, his last word): the letters and whatever is plugged in
         // beside them - a disc, a phone, a stick - each with the picture the sidebar gives it. The folders and the files opened last
         // are Quick access's page.
@@ -13422,49 +13422,48 @@ impl FolderView {
             let open = cx.listener(move |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| {
                 this.navigate(Location::Path(target.clone()), cx);
             });
+            // Explorer's own shape (Mohamed, 2026-12-31, from a picture of Windows' "Devices and drives"): the picture on one
+            // side and, beside it, the name, the fill bar and "X free of Y" - not the picture over a stack. In Arabic the row is
+            // mirrored with the rest of the window. The bar's filled part is the identity colour and the rest the neutral grey
+            // (no blue), both from the same free and total the line prints.
             row = row.child(
-                v_flex()
+                h_flex()
                     .id(("pc-tile", i))
                     .w(px(tile))
                     .p_2()
-                    .gap_1()
+                    .gap_2()
                     .items_center()
                     .rounded(theme::RADIUS_SM)
                     .cursor_pointer()
                     .hover(|s| s.bg(p.hover))
                     .child(match picture {
-                        Some(im) => gpui::img(im.clone()).size(px(64.)).into_any_element(),
-                        None => Icon::new(*icon).size(px(64.)).text_color(p.text_secondary).into_any_element(),
+                        Some(im) => gpui::img(im.clone()).size(px(48.)).into_any_element(),
+                        None => Icon::new(*icon).size(px(48.)).text_color(p.text_secondary).into_any_element(),
                     })
-                    // ("Temporary Storage (D:)" was cut to "Temporary Stora...": the name wraps instead, as Explorer's does)
                     .child(
-                        div()
-                            .w_full()
-                            .text_sm()
-                            .text_center()
-                            .text_color(p.text)
-                            .child(name.clone()),
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .gap_1()
+                            .child(div().w_full().text_sm().text_color(p.text).whitespace_nowrap().text_ellipsis().child(name.clone()))
+                            .when_some(*space, |d, (free, total)| {
+                                let used = if total == 0 { 0.0 } else { (total.saturating_sub(free)) as f32 / total as f32 };
+                                d.child(
+                                    div()
+                                        .w_full()
+                                        .h(px(4.))
+                                        .rounded_full()
+                                        .bg(p.pressed)
+                                        .child(div().h_full().rounded_full().bg(p.text).w(relative(used.clamp(0.0, 1.0)))),
+                                )
+                                .child(div().w_full().text_xs().text_color(p.text_secondary).child(
+                                    // ("{} free of {}", in the program's own language)
+                                    crate::t!("{} boş / {}")
+                                        .replacen("{}", &format::size_in_step(free, step), 1)
+                                        .replacen("{}", &format::size_in_step(total, step), 1),
+                                ))
+                            }),
                     )
-                    // Explorer's own order: the picture, the name, how full the drive is, then the numbers. The filled part is the
-                    // identity colour and the rest the neutral grey (Mohamed, 2026-12-31: no blue), and both come from the same
-                    // free and total the line under it prints.
-                    .when_some(*space, |d, (free, total)| {
-                        let used = if total == 0 { 0.0 } else { (total.saturating_sub(free)) as f32 / total as f32 };
-                        d.child(
-                            div()
-                                .w_full()
-                                .h(px(4.))
-                                .rounded_full()
-                                .bg(p.pressed)
-                                .child(div().h_full().rounded_full().bg(p.text).w(relative(used.clamp(0.0, 1.0)))),
-                        )
-                        .child(div().w_full().text_xs().text_center().text_color(p.text_secondary).child(
-                            // ("{} free of {}", in the program's own language)
-                            crate::t!("{} boş / {}")
-                                .replacen("{}", &format::size_in_step(free, step), 1)
-                                .replacen("{}", &format::size_in_step(total, step), 1),
-                        ))
-                    })
                     .on_click(open),
             );
         }
