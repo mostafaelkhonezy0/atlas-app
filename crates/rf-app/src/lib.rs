@@ -173,6 +173,7 @@ mod notices;
 mod settings_view;
 mod share;
 mod share_folder;
+mod share_verbs;
 mod pair;
 mod qr;
 mod share_page;
@@ -1585,6 +1586,12 @@ pub fn main() {
         look::app::main();
         return;
     }
+    // `--share-to <path>...`: the Explorer row "Share to Freezer" copies what was clicked into the shared folder, in a process
+    // that ends at once, so a right-click never waits for the window (see share_verbs)
+    if share_verbs::is_arg(std::env::args().nth(1).as_deref()) {
+        let rest: Vec<String> = std::env::args().skip(2).collect();
+        std::process::exit(share_verbs::run(&rest));
+    }
     // `--delete-shared-desktop <path>...`: the elevated copy that deletes items of the Public Desktop after Windows' administrator
     // prompt, and nothing else: before the wait for an older copy and every other start-up step (see rf_win::desktop::shared_delete)
     if std::env::args().nth(1).as_deref() == Some(rf_win::desktop::shared_delete::ARG) {
@@ -1599,6 +1606,12 @@ pub fn main() {
             rf_win::taskbar_autohide::release(&dir);
         }
         return;
+    }
+    // The Explorer row, put in the menu the first time this copy starts: a plain start only, never one of the helper switches above
+    if std::env::args().nth(1).is_none_or(|a| !a.starts_with("--")) {
+        if let Ok(exe) = std::env::current_exe() {
+            share_verbs::install(&exe);
+        }
     }
     start_mark("main");
     shell::timing::mark("main");
