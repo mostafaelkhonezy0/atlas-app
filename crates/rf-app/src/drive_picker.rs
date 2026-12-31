@@ -114,7 +114,7 @@ impl Workspace {
             let places = self.places.read(cx);
             (places.drives.clone(), places.devices.clone())
         };
-        let rows = drive_picker_rows(&drives, &devices, &cur, crate::settings::size_step(cx));
+        let rows = drive_picker_rows(&drives, &devices, &cur, None);
         log::debug!("drive picker: {} rows for the {} pane", rows.len(), if right { "right" } else { "left" });
         if rows.is_empty() {
             return;
