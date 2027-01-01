@@ -27596,5 +27596,47 @@
   "key": "{} boş / {}",
   "tr": "{} boş / {}",
   "en": "{} free of {}"
+ },
+ {
+  "id": "90cde71d",
+  "key": "Aynı klasörü iki makinede eşitleme, uçtan uca şifreli",
+  "tr": "Aynı klasörü iki makinede eşitleme, uçtan uca şifreli",
+  "en": "One folder on two machines, end-to-end encrypted"
+ },
+ {
+  "id": "f70040d7",
+  "key": "Aynı kod, aynı klasör: kodu diğer makinede aynı yere yazın, iki taraf kendiliğinden buluşur.",
+  "tr": "Aynı kod, aynı klasör: kodu diğer makinede aynı yere yazın, iki taraf kendiliğinden buluşur.",
+  "en": "The same code makes the same folder: type it on the other machine and the two find each other."
+ },
+ {
+  "id": "dab7ad3e",
+  "key": "Dosyalar yola çıkmadan bu cihazda şifrelenir; sunucu yalnızca şifreli kutuları ve anlamsız kimlikleri görür, dosya adlarını görmez. Anahtar paylaşım kodundadır, sunucuda durmaz.",
+  "tr": "Dosyalar yola çıkmadan bu cihazda şifrelenir; sunucu yalnızca şifreli kutuları ve anlamsız kimlikleri görür, dosya adlarını görmez. Anahtar paylaşım kodundadır, sunucuda durmaz.",
+  "en": "Files are sealed on this machine before they travel: the server sees only sealed boxes and meaningless ids, never a file name. The key is the share code and never sits on the server."
+ },
+ {
+  "id": "717eec76",
+  "key": "Kod değişince bu klasör yeni bir paylaşım olur: eski kodla bağlanmış cihazlar bu klasörü görmez. Yeni bir kod oluşturulsun mu?",
+  "tr": "Kod değişince bu klasör yeni bir paylaşım olur: eski kodla bağlanmış cihazlar bu klasörü görmez. Yeni bir kod oluşturulsun mu?",
+  "en": "A new code makes this a new folder: machines joined with the old code will not see it. Make a new code?"
+ },
+ {
+  "id": "7b15b4bc",
+  "key": "Kod yok: “Yeni kod” ile bu klasör için bir kod oluşturun",
+  "tr": "Kod yok: “Yeni kod” ile bu klasör için bir kod oluşturun",
+  "en": "No code yet: use “New code” to make one for this folder"
+ },
+ {
+  "id": "c7951435",
+  "key": "{up} dosya gönderildi, {down} alındı, {gone} silindi, {clash} çakışma",
+  "tr": "{up} dosya gönderildi, {down} alındı, {gone} silindi, {clash} çakışma",
+  "en": "{up} files sent, {down} taken, {gone} deleted, {clash} conflicts"
+ },
+ {
+  "id": "010c44e0",
+  "key": "İki makinenin buluştuğu adres. Boş bırakılırsa Freezer'ın kendi adresi kullanılır.",
+  "tr": "İki makinenin buluştuğu adres. Boş bırakılırsa Freezer'ın kendi adresi kullanılır.",
+  "en": "Where the two machines meet. Left empty, Freezer's own address is used."
  }
 ]
