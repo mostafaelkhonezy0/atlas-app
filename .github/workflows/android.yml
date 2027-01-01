@@ -56,34 +56,19 @@ jobs:
           find android -name "*.apk" -printf "%p %s\n" 2>/dev/null | head -5
           ls -la android/app/build/outputs/apk/debug 2>/dev/null | head -5
 
-      - name: Clear an empty phone release so the next step makes it with the APK
+      # The phone's half of the one release: the same tag the Windows build fills, the same fixed name, replaced each time.
+      - name: Put the phone's APK in the one release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          TAG: freezer-android-0.1.3
         run: |
-          set +e
-          api="https://api.github.com/repos/$REPO"
-          auth="Authorization: Bearer $GH_TOKEN"
-          rel=$(curl -sS -H "$auth" "$api/releases/tags/$TAG")
-          id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
-          count=$(echo "$rel" | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('assets',[])))")
-          echo "existing id [$id] assets [$count]"
-          if [ -n "$id" ] && [ "$count" = "0" ]; then
-            curl -sS -X DELETE -H "$auth" "$api/releases/$id"
-            echo "deleted the empty release"
-          fi
-
-      - name: Put the phone's APK on the release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: freezer-android-0.1.3
-          name: Freezer for Android 0.1.3
-          body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files. The desktop's own font (IBM Plex Sans and Plex Sans Arabic) and its own icons, the app's pages (shared folder, devices, settings) in English and Arabic."
-          prerelease: true
-          files: android/app/build/outputs/apk/**/*.apk
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+          set -e
+          cd android/app/build/outputs/apk/debug
+          cp app-debug.apk Freezer.apk
+          ls -l Freezer.apk
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Freezer" --notes "The newest build of Freezer: the Windows installer, the MSI, the portable zip, and the Android app. Each build replaces the files here, so these links always give the newest one." --latest=false
+          gh release upload latest Freezer.apk --clobber
+          gh release view latest --json assets --jq '.assets[].name'
 
       - name: Let the emulator have hardware acceleration
         run: |

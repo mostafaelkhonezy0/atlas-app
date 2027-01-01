@@ -95,6 +95,30 @@ jobs:
           # Cloudflare's free static host takes 25 MiB a file: the package has to fit, or the feed has no home
           $big = Get-ChildItem releases | Where-Object { $_.Length -gt 25MB }
           if ($big) { Write-Host "OVER 25 MiB: $($big.Name -join ', ')" } else { Write-Host "every file fits in 25 MiB" }
+      # The one place a person downloads from: a fixed tag, updated by every successful build, with the same four names in it
+      # (Freezer-Setup.exe, Freezer.msi, Freezer-windows.zip and Freezer.apk, the last one put there by the Android workflow).
+      # The old files are replaced, so the download links never change.
+      - name: Keep the one release up to date
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "latest"
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "Freezer" --notes "The newest build of Freezer: the Windows installer, the MSI, the portable zip, and the Android app. Each build replaces the files here, so these links always give the newest one." --latest=false
+          }
+          $version = (Get-Content "releases/version.txt") -replace '^version=', '' -replace '\s', ''
+          Write-Host "version $version"
+          Copy-Item "releases/Freezer-win-Setup.exe" "releases/Freezer-Setup.exe" -Force
+          Copy-Item "releases/Freezer-win.msi" "releases/Freezer.msi" -Force
+          Copy-Item "releases/Freezer-win-Portable.zip" "releases/Freezer-windows.zip" -Force
+          foreach ($f in @("Freezer-Setup.exe", "Freezer.msi", "Freezer-windows.zip")) {
+            gh release upload $tag "releases/$f" --clobber
+            Write-Host "uploaded $f"
+          }
+          gh release view $tag --json assets --jq '.assets[].name'
+
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-release
