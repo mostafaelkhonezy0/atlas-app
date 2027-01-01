@@ -11,8 +11,8 @@ android {
         applicationId = "app.freezer"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.1.3"
+        versionCode = 4
+        versionName = "0.1.4"
     }
 
     buildTypes {
@@ -49,4 +49,6 @@ dependencies {
     // the Atlas icon set is SVG, drawn as it is on the desktop
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("io.coil-kt:coil-svg:2.6.0")
+    // reading the desktop page's QR: the phone's camera, the code from the picture (no typing)
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }
