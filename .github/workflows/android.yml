@@ -25,6 +25,12 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      # The seal the phone writes with is checked against the bytes the desktop's own crate produces: without this a build
+      # could ship and fail to read a single name.
+      - name: The seal, against the desktop's own bytes
+        working-directory: android
+        run: gradle :app:testDebugUnitTest --no-daemon
+
       - name: Build the debug APK
         id: build
         working-directory: android
