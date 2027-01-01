@@ -109,12 +109,17 @@ jobs:
           Write-Host "B started pid=$($b.Id)"
           $s1 = Wait-File "C:\shareB\hello.txt" 90
           Write-Host "STEP1 arrive: $s1 s (B saw the file); content=[$((Get-Content 'C:\shareB\hello.txt' -Raw).Trim())]"
+          if ($s1 -lt 0) { Write-Host "::error title=Sync::STEP1 failed: the file A made never reached B" }
           # 2. an edit on B comes back to A
           $t1 = Get-Date
           Set-Content "C:\shareB\hello.txt" "hello from machine B, edited" -Encoding utf8
           Write-Host "STEP2 edited on B at $($t1.ToString('HH:mm:ss'))"
           $s2 = Wait-Text "C:\shareA\hello.txt" "hello from machine B, edited" 90
-          Write-Host "STEP2 arrive: $s2 s (A has the new bytes)"
+          $hashB = (Get-FileHash "C:\shareB\hello.txt" -Algorithm SHA256).Hash
+          $hashA = if (Test-Path "C:\shareA\hello.txt") { (Get-FileHash "C:\shareA\hello.txt" -Algorithm SHA256).Hash } else { "missing" }
+          Write-Host "STEP2 arrive: $s2 s (A has the new bytes); sha256 B=$hashB A=$hashA"
+          if ($s2 -lt 0) { Write-Host "::error title=Sync::STEP2 failed: the edit on B never reached A" }
+          if ($hashA -ne $hashB) { Write-Host "::error title=Sync::STEP2 bytes differ: A and B do not hold the same file" }
           # 3. a delete on A reaches B
           $t2 = Get-Date
           Remove-Item "C:\shareA\hello.txt" -Force
@@ -122,6 +127,8 @@ jobs:
           $s3 = Wait-Gone "C:\shareB\hello.txt" 90
           Write-Host "STEP3 arrive: $s3 s (B lost the file)"
           Write-Host "SUMMARY step1=$s1 step2=$s2 step3=$s3"
+          if ($s3 -lt 0) { Write-Host "::error title=Sync::STEP3 failed: the file deleted on A is still on B" }
+          if ($s1 -lt 0 -or $s2 -lt 0 -or $s3 -lt 0 -or $hashA -ne $hashB) { exit 1 }
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
 
