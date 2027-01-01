@@ -108,10 +108,12 @@ jobs:
             sleep 3
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no again"
             sleep 8
-            # the emulator's own launcher sometimes throws "isn't responding" over the app: a back press puts it away,
-            # so the picture is the app and not a system box
+            # the emulator's own launcher sometimes throws "isn't responding" over the app: a back press puts that box away,
+            # and the app is started again right after it so the picture is the app and not the launcher
             adb shell input keyevent 4 || true
-            sleep 3
+            sleep 2
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
+            sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
             # the Connect button on the files page opens the pairing window: the code, the scan, the switch, the devices
             adb shell input tap 147 470 || true
@@ -123,9 +125,7 @@ jobs:
             adb shell am force-stop app.freezer || true
             sleep 3
             adb shell am start -W -n app.freezer/.MainActivity || echo "arabic start said no"
-            sleep 10
-            adb shell input keyevent 4 || true
-            sleep 3
+            sleep 12
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
