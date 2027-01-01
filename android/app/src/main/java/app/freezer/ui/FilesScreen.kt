@@ -198,7 +198,7 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, onBack: () -> Uni
             Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX, vertical = Atlas.gSM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AtlasIcon("folder.svg", 16.dp, tint = null)
+            FolderMark(view.look, 16.dp)
             Box(Modifier.width(Atlas.gLG))
             Line(stringResource(R.string.crumb_root), Atlas.tBody, Atlas.text, FontWeight.Medium)
             Box(Modifier.width(Atlas.gXS))
