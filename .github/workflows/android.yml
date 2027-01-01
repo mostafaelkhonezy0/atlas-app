@@ -123,6 +123,59 @@ jobs:
                   },
               )
               print(name, urllib.request.urlopen(request).status)
+          # the folder's own appearance: a picture of the user's own and its colour, sealed like every other entry, so a phone
+          # draws exactly what the desktop shows
+          import base64, zlib
+
+          def png(width, height, pixels):
+              raw = b"".join(b"\x00" + bytes(v for px in row for v in px) for row in pixels)
+
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+              head = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+
+          size = 96
+          rows = []
+          for y_ in range(size):
+              row = []
+              for x_ in range(size):
+                  # a violet rounded square with a white ring: nothing the app draws itself, so the picture proves itself
+                  edge = 8
+                  inside = edge <= x_ < size - edge and edge <= y_ < size - edge
+                  corner = min(abs(x_ - edge), abs(x_ - (size - 1 - edge))) + min(abs(y_ - edge), abs(y_ - (size - 1 - edge)))
+                  rounded = inside and not (corner < 16 and (x_ - edge < 16 or size - 1 - edge - x_ < 16) and (y_ - edge < 16 or size - 1 - edge - y_ < 16) and (min(x_ - edge, size - 1 - edge - x_) ** 2 + min(y_ - edge, size - 1 - edge - y_) ** 2) > 256)
+                  d = ((x_ - 48) ** 2 + (y_ - 48) ** 2) ** 0.5
+                  if rounded and 24 <= d <= 32:
+                      row.append((255, 255, 255, 255))
+                  elif rounded:
+                      row.append((0x7A, 0x5A, 0xF8, 255))
+                  else:
+                      row.append((0, 0, 0, 0))
+              rows.append(row)
+          icon_png = png(size, size, rows)
+          look = {"icon": "folder.svg", "color": "#7A5AF8", "image": base64.b64encode(icon_png).decode()}
+          look_bytes = __import__("json").dumps(look).encode()
+          look_id = id_of(".freezer-appearance")
+          look_sealed = nb.crypto_aead_xchacha20poly1305_ietf_encrypt(
+              look_bytes, look_id.encode(), nonce(look_id, 1), seal_key
+          )
+          look_path = nb.crypto_aead_xchacha20poly1305_ietf_encrypt(
+              b".freezer-appearance", look_id.encode(), path_nonce(look_id), path_key
+          )
+          request = urllib.request.Request(
+              f"{base}/f/{folder}/blob/{look_id}",
+              data=look_sealed,
+              method="PUT",
+              headers={
+                  "content-type": "application/octet-stream",
+                  "x-device": "windows-pc",
+                  "x-written": str(int(time.time() * 1000)),
+                  "x-path": look_path.hex(),
+              },
+          )
+          print("appearance", urllib.request.urlopen(request).status, len(look_bytes))
           open("share-code.txt", "w").write(secret.hex())
           PYEOF
           cat share-code.txt
