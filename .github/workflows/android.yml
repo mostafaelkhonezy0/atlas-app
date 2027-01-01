@@ -112,6 +112,9 @@ jobs:
             # and the app is started again right after it so the picture is the app and not the launcher
             adb shell input keyevent 4 || true
             sleep 2
+            # the box has a Wait button: press it where it sits, then put the app in front again
+            adb shell input tap 323 1356 || true
+            sleep 2
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
