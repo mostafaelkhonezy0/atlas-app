@@ -131,6 +131,20 @@ jobs:
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
             ls -la android-main.png android-connect.png android-ar.png || true
 
+      # the pictures also go somewhere a reader can fetch them without a token: a release of their own, replaced each run
+      - name: Put the pictures where they can be read
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          gh release view phone-shots >/dev/null 2>&1 || gh release create phone-shots --title "Phone screens" --notes "The phone's own screens from the Android build: the files page, the pairing window, and the same in Arabic. Each run replaces them." --latest=false
+          for f in android-main.png android-connect.png android-ar.png; do
+            if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
+          done
+          gh release view phone-shots --json assets --jq '.assets[].name'
+
       - uses: actions/upload-artifact@v4
         with:
           name: android-screens
