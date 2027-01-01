@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -100,6 +102,9 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
     var needle by remember { mutableStateOf("") }
     val device = remember { deviceId(context) }
     val server = Store.server(context)
+    val cdUpload = stringResource(R.string.cd_upload)
+    val cdSearch = stringResource(R.string.cd_search)
+    val cdSettings = stringResource(R.string.cd_settings)
 
     fun refresh() {
         val key = FolderKey.fromCode(code) ?: return
@@ -156,6 +161,7 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
             if (code.isNotEmpty()) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.text)
+                        .semantics { contentDescription = cdUpload }
                         .clickable { pick.launch(arrayOf("*/*")) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -164,14 +170,18 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
                 Box(Modifier.width(Atlas.gXS))
             }
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { searching = !searching },
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium))
+                    .semantics { contentDescription = cdSearch }
+                    .clickable { searching = !searching },
                 contentAlignment = Alignment.Center,
             ) {
                 AtlasIcon("search.svg", 18.dp)
             }
             Box(Modifier.width(Atlas.gXS))
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { onSettings() },
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium))
+                    .semantics { contentDescription = cdSettings }
+                    .clickable { onSettings() },
                 contentAlignment = Alignment.Center,
             ) {
                 AtlasIcon("ellipsis.svg", 18.dp)
