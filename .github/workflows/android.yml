@@ -122,6 +122,12 @@ jobs:
             adb shell input tap 147 470 || true
             sleep 6
             adb exec-out screencap -p > android-connect.png || echo "no connect window"
+            # the code typed into the window: the picture under it is drawn from the code, so this shows the QR itself
+            adb shell input tap 458 1120 || true
+            sleep 2
+            adb shell input text 0707070707070707070707070707070707070707070707070707070707070707 || true
+            sleep 4
+            adb exec-out screencap -p > android-connect-code.png || echo "no code picture"
             adb shell input keyevent 4 || true
             sleep 2
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
@@ -132,7 +138,7 @@ jobs:
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
-            ls -la android-main.png android-connect.png android-ar.png || true
+            ls -la android-main.png android-connect.png android-connect-code.png android-ar.png || true
 
       # the pictures also go somewhere a reader can fetch them without a token: a release of their own, replaced each run
       - name: Put the pictures where they can be read
@@ -143,7 +149,7 @@ jobs:
         run: |
           set +e
           gh release view phone-shots >/dev/null 2>&1 || gh release create phone-shots --title "Phone screens" --notes "The phone's own screens from the Android build: the files page, the pairing window, and the same in Arabic. Each run replaces them." --latest=false
-          for f in android-main.png android-connect.png android-ar.png; do
+          for f in android-main.png android-connect.png android-connect-code.png android-ar.png; do
             if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
           done
           gh release view phone-shots --json assets --jq '.assets[].name'
@@ -173,6 +179,15 @@ jobs:
                 base64 -w0 android-ar.png
                 echo
                 echo "SHOT3END"
+                echo '```'
+              fi
+              if [ -f android-connect-code.png ]; then
+                echo '### The pairing window with a code: the QR drawn'
+                echo '```'
+                echo "SHOT4START"
+                base64 -w0 android-connect-code.png
+                echo
+                echo "SHOT4END"
                 echo '```'
               fi
               if [ -f android-connect.png ]; then
