@@ -69,6 +69,8 @@
     <string name="cd_upload">Upload a file</string>
     <string name="cd_search">Search the folder</string>
     <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="home_folder_line">%1$d files · %2$s · %3$s</string>
     <string name="devices_hint">The machines that wrote to this folder</string>
     <string name="devices_none">No machine has written to this folder yet</string>
     <string name="devices_need_code">Join the folder first: type its code on the shared folder page</string>
