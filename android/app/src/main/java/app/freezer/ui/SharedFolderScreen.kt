@@ -24,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import app.freezer.R
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -172,6 +175,15 @@ private fun Action(text: String, primary: Boolean, onClick: () -> Unit) {
     }
 }
 
+/// The code inside the picture the desktop shows ("freezer://pair?c=<code>&s=<server>&d=<device>"), or the bare code if
+/// someone printed just that. Empty when the picture holds no code: the page then keeps the code it had.
+fun codeFromScan(text: String): String {
+    val param = Regex("[?&]c=([0-9a-fA-F]{8,64})").find(text)
+    if (param != null) return param.groupValues[1].lowercase()
+    val bare = Regex("[0-9a-fA-F]{64}").find(text)
+    return bare?.value?.lowercase() ?: ""
+}
+
 /// The shared folder on the phone: the desktop's page (Files > Shared folder) in the phone's shape - the folder's code, the
 /// switch, the machines the server has seen, and the files in it.
 @Composable
@@ -191,6 +203,19 @@ fun SharedFolderScreen(showTitle: Boolean = true) {
                 index = answer
                 busy = false
             }
+        }
+    }
+
+    // the camera reads the picture on the desktop page: the code goes in by itself, no typing
+    val scanContext = LocalContext.current
+    val scanPrompt = stringResource(R.string.scan_prompt)
+    val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val found = result.contents?.let { codeFromScan(it) } ?: ""
+        if (found.isNotEmpty()) {
+            code = found
+            joined = true
+            Store.setCode(scanContext, found)
+            reload(found)
         }
     }
 
@@ -249,6 +274,20 @@ fun SharedFolderScreen(showTitle: Boolean = true) {
                         Store.setCode(context, code)
                         reload(code)
                     }
+                }
+                Box(Modifier.height(Atlas.gSM))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Action(stringResource(R.string.action_scan), false) {
+                        scan.launch(
+                            ScanOptions()
+                                .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                                .setPrompt(scanPrompt)
+                                .setBeepEnabled(false)
+                                .setOrientationLocked(false),
+                        )
+                    }
+                    Box(Modifier.width(Atlas.gLG))
+                    Line(stringResource(R.string.scan_hint), Atlas.tSmall, Atlas.tertiary, maxLines = 2)
                 }
                 Box(Modifier.height(Atlas.gLG))
                 Line(
