@@ -110,7 +110,7 @@ jobs:
           } else {
             Write-Host "explorer window or item not found"
           }
-          [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
+          # the right click above opened the menu already; sending +{F10} here would close it again
           Start-Sleep -Seconds 3
           FullShot "60-share-to-freezer"
           [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
