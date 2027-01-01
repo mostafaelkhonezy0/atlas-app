@@ -4568,6 +4568,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Elle eşitle", "Sync by hand"),
     ("Şimdi eşitle", "Sync now"),
     ("Eşitleniyor…", "Syncing…"),
+    ("Telefonda Freezer", "Freezer on the phone"),
+    ("Aynı klasör telefonda da açılır: Android uygulaması", "The same folder opens on the phone: the Android app"),
     ("Aynı klasörü iki makinede eşitleme, uçtan uca şifreli", "One folder on two machines, end-to-end encrypted"),
     ("Aynı kod, aynı klasör: kodu diğer makinede aynı yere yazın, iki taraf kendiliğinden buluşur.", "The same code makes the same folder: type it on the other machine and the two find each other."),
     ("Dosyalar yola çıkmadan bu cihazda şifrelenir; sunucu yalnızca şifreli kutuları ve anlamsız kimlikleri görür, dosya adlarını görmez. Anahtar paylaşım kodundadır, sunucuda durmaz.", "Files are sealed on this machine before they travel: the server sees only sealed boxes and meaningless ids, never a file name. The key is the share code and never sits on the server."),

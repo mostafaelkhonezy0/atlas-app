@@ -15,6 +15,10 @@ use crate::settings::{self, Settings};
 use crate::t;
 use crate::theme::Palette;
 
+/// Where the phone's app is always downloaded from: the one release every build keeps up to date, under a fixed name, so the
+/// button on this page never points at a build that has gone.
+pub(crate) const APK_URL: &str = "https://github.com/mostafaelkhonezy0/freezer-app/releases/download/latest/Freezer.apk";
+
 /// What the page knows between two draws: a run going on, and what the last one said (a word and whether it is a problem).
 struct State {
     busy: bool,
@@ -296,6 +300,18 @@ pub(crate) fn page(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         .on_click(|_, _, cx| run_once(cx))
         .into_any_element();
     out.push(crate::design::surface::settings_row(p, t!("Elle eşitle").to_string(), line, vec![run]));
+
+    // 5a. the phone: the same folder on Android, from the one release every build keeps up to date (a fixed address, so the
+    // button never points at a build that has gone)
+    let apk = crate::design::button::text("share-apk", "APK", false, true, p)
+        .on_click(|_, _, _| crate::settings_view::open_url(APK_URL))
+        .into_any_element();
+    out.push(crate::design::surface::settings_row(
+        p,
+        t!("Telefonda Freezer").to_string(),
+        t!("Aynı klasör telefonda da açılır: Android uygulaması").to_string(),
+        vec![apk],
+    ));
 
     // 5b. the machines this folder has seen, from the server's own index: how much each holds and when it last wrote
     let devices = if cx.has_global::<State>() { cx.global::<State>().devices.clone() } else { Vec::new() };
