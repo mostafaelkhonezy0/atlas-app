@@ -25,6 +25,14 @@ on:
         description: "After the menu opens: where to click to open Customise folder (-1 skips)"
         required: false
         default: "-1"
+      hover_x:
+        description: "After that: where to rest the pointer for the next level (Colour or Image), -1 skips"
+        required: false
+        default: "-1"
+      hover_y:
+        description: "After that: where to rest the pointer for the next level, -1 skips"
+        required: false
+        default: "-1"
 
 permissions:
   actions: read
@@ -58,6 +66,8 @@ jobs:
           MENU_Y: ${{ inputs.menu_y }}
           PICK_X: ${{ inputs.pick_x }}
           PICK_Y: ${{ inputs.pick_y }}
+          HOVER_X: ${{ inputs.hover_x }}
+          HOVER_Y: ${{ inputs.hover_y }}
         run: |
           $ErrorActionPreference = "Continue"
           New-Item -ItemType Directory -Force shots | Out-Null
@@ -166,6 +176,15 @@ jobs:
               [S]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
               Start-Sleep -Seconds 3
               Screen "52-look-submenu"
+              $hover = Num $env:HOVER_X -1
+              if ($hover -ge 0) {
+                $hx = $r.Left + $hover
+                $hy = $r.Top + (Num $env:HOVER_Y 0)
+                Write-Host "resting the pointer at $hx,$hy"
+                [S]::SetCursorPos($hx, $hy) | Out-Null
+                Start-Sleep -Seconds 2
+                Screen "53-look-second"
+              }
             }
           } else {
             Write-Host "no window: the program did not draw one"
