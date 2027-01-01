@@ -64,15 +64,14 @@ PY
 }
 
 dump
+# the app opens on its front page: the shared folder's row is the way in
+tap_text "Shared folder"
+sleep 3
+dump
 tap_text "Connect"
 sleep 3
 dump
 tap_class "android.widget.EditText"
-sleep 1
-# the field may hold what was there before: empty it, so the code in it is the one typed here
-adb shell input keyevent 123
-i=0
-while [ $i -lt 70 ]; do adb shell input keyevent 67; i=$((i+1)); done
 sleep 1
 adb shell input text "$CODE"
 sleep 2
@@ -83,9 +82,14 @@ dump
 # the window says what it matched; then it closes and the list is what is left
 adb exec-out screencap -p > android-window.png
 tap_text "Close"
-sleep 4
+sleep 3
 dump
 adb exec-out screencap -p > android-list.png
+# and back to the front page, which now says what the folder holds
+tap_text "Back"
+sleep 4
+dump
+adb exec-out screencap -p > android-home.png
 # every line of text on the screen, so the run's own log carries what the list says
 python3 - <<'PY'
 import re
