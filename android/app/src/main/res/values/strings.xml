@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Freezer</string>
+
+    <!-- the shared folder page: the desktop's page (Files > Shared folder) in the phone's shape -->
+    <string name="shared_title">Shared folder</string>
+    <string name="shared_subtitle">One folder on two machines, end-to-end encrypted</string>
+    <string name="block_code">Code</string>
+    <string name="code_hint">64-character share code</string>
+    <string name="action_join">Join</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="status_checking">Looking at the server…</string>
+    <string name="status_joined">Matched · %1$d files · %2$d devices</string>
+    <string name="status_hint">Type the code the desktop shows</string>
+    <string name="err_code_length">The code must be 64 characters</string>
+    <string name="err_server">The server could not be reached</string>
+    <string name="block_sync">Sync</string>
+    <string name="sync_on">On: changes go and come on their own</string>
+    <string name="sync_off">Off</string>
+    <string name="block_devices">Devices</string>
+    <string name="device_row">%1$d files · %2$s</string>
+    <string name="block_files">Files</string>
+    <string name="files_empty">No files in this folder yet</string>
+    <string name="file_row">%1$s · %2$s · %3$s</string>
+    <string name="action_share_file">Share a file</string>
 </resources>
