@@ -182,6 +182,12 @@ jobs:
             adb exec-out screencap -p > android-main.png || echo "no screen"
             # pair the way a person does, with the button's own bounds read off the screen: no guessed coordinates
             sh scripts/phone-join.sh 0909090909090909090909090909090909090909090909090909090909090909
+            # the front page, with the folder the join just stored: a cold start always lands there
+            adb shell am force-stop app.freezer || true
+            sleep 2
+            adb shell am start -W -n app.freezer/.MainActivity || true
+            sleep 9
+            adb exec-out screencap -p > android-home.png
             cp android-window.png android-connect.png 2>/dev/null || true
             ls -l android-list.png android-window.png 2>/dev/null || true
             # the first file's row opens what can be done with it: copy, rename, delete
