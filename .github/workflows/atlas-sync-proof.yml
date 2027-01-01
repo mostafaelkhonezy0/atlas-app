@@ -95,8 +95,8 @@ jobs:
           # --- machine A comes up, alone
           $env:RUSTYFILES_CONFIG_DIR = "C:\cfgA"
           $env:RUSTYFILES_LOOK_INSTANCE = "A"
-          $a = Start-Process -FilePath $exe -PassThru
-          Write-Host "A started pid=$($a.Id)"
+          $a = Start-Process -FilePath $exe -PassThru -RedirectStandardOutput "C:\outA.txt" -RedirectStandardError "C:\errA.txt"
+          Write-Host "A started pid=$($a.Id) exited=$($a.HasExited)"
           Start-Sleep -Seconds 35
           # 1. a new file on A
           $t0 = Get-Date
@@ -105,8 +105,8 @@ jobs:
           # machine B comes up now
           $env:RUSTYFILES_CONFIG_DIR = "C:\cfgB"
           $env:RUSTYFILES_LOOK_INSTANCE = "B"
-          $b = Start-Process -FilePath $exe -PassThru
-          Write-Host "B started pid=$($b.Id)"
+          $b = Start-Process -FilePath $exe -PassThru -RedirectStandardOutput "C:\outB.txt" -RedirectStandardError "C:\errB.txt"
+          Write-Host "B started pid=$($b.Id) exited=$($b.HasExited)"
           $s1 = Wait-File "C:\shareB\hello.txt" 90
           Write-Host "STEP1 arrive: $s1 s (B saw the file); content=[$((Get-Content 'C:\shareB\hello.txt' -Raw).Trim())]"
           if ($s1 -lt 0) { Write-Host "::error title=Sync::STEP1 failed: the file A made never reached B" }
@@ -128,6 +128,12 @@ jobs:
           Write-Host "STEP3 arrive: $s3 s (B lost the file)"
           Write-Host "SUMMARY step1=$s1 step2=$s2 step3=$s3"
           if ($s3 -lt 0) { Write-Host "::error title=Sync::STEP3 failed: the file deleted on A is still on B" }
+          # what the two copies themselves said: a panic or a refused server answer shows here, not in the file times
+          foreach ($f in @("C:\errA.txt", "C:\outA.txt", "C:\errB.txt", "C:\outB.txt")) {
+            Write-Host "--- $f"
+            if (Test-Path $f) { Get-Content $f -Tail 25 } else { Write-Host "(missing)" }
+          }
+          Write-Host "A alive: $(-not $a.HasExited)  B alive: $(-not $b.HasExited)"
           if ($s1 -lt 0 -or $s2 -lt 0 -or $s3 -lt 0 -or $hashA -ne $hashB) { exit 1 }
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
