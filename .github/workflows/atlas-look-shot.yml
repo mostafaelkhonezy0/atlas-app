@@ -1,7 +1,8 @@
 name: Atlas look shot
 
 # The folder's own look, as a person chooses it: right-click a folder, Customise folder, and the colours and pictures of the design
-# file are there. One real run of the program, and the menu is photographed.
+# file are there. One real run of the program, and the screen is photographed (a menu is its own window, so the whole screen is
+# copied, not the app's window alone).
 on:
   workflow_dispatch:
     inputs:
@@ -11,11 +12,11 @@ on:
       menu_x:
         description: "Where to right-click inside the window (client pixels)"
         required: false
-        default: "180"
+        default: "320"
       menu_y:
         description: "Where to right-click inside the window (client pixels)"
         required: false
-        default: "120"
+        default: "140"
       pick_x:
         description: "After the menu opens: where to click to open Customise folder (-1 skips)"
         required: false
@@ -34,6 +35,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
       - name: Download the built artifact
         shell: pwsh
         env:
@@ -51,10 +53,16 @@ jobs:
 
       - name: Right-click a folder and photograph the menu
         shell: pwsh
+        env:
+          MENU_X: ${{ inputs.menu_x }}
+          MENU_Y: ${{ inputs.menu_y }}
+          PICK_X: ${{ inputs.pick_x }}
+          PICK_Y: ${{ inputs.pick_y }}
         run: |
           $ErrorActionPreference = "Continue"
           New-Item -ItemType Directory -Force shots | Out-Null
           Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
           Add-Type @"
           using System;
           using System.Collections.Generic;
@@ -71,6 +79,7 @@ jobs:
             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
             [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
             [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
+            [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
             public delegate bool EnumProc(IntPtr h, IntPtr l);
             [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
             public static List<IntPtr> Of(uint pid) {
@@ -84,26 +93,28 @@ jobs:
             }
           }
           "@
-          function Shot($hwnd, $name) {
-            $r = New-Object RECT
-            [S]::GetWindowRect($hwnd, [ref]$r) | Out-Null
-            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
-            if ($w -le 0 -or $hh -le 0) { return }
-            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+          # the whole screen, because a context menu is a window of its own and the app's window does not contain it
+          function Screen($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
             $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $dc = $g.GetHdc()
-            $ok = [S]::PrintWindow($hwnd, $dc, 2)
-            $g.ReleaseHdc($dc); $g.Dispose()
+            $g.CopyFromScreen($b.X, $b.Y, 0, 0, $bmp.Size)
+            $g.Dispose()
             $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
             $bmp.Dispose()
-            Write-Host "$name ok=$ok ${w}x${hh}"
+            Write-Host "$name $($b.Width)x$($b.Height)"
+          }
+          function Num($v, $fallback) {
+            $n = 0
+            if ([int]::TryParse([string]$v, [ref]$n)) { return $n }
+            return $fallback
           }
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
-          # three folders, so there is something to right-click, and one of them already given a colour and a picture
           New-Item -ItemType Directory -Force "C:\looks" | Out-Null
           foreach ($i in 1..3) { New-Item -ItemType Directory -Force "C:\looks\folder$i" | Out-Null }
+          # one folder already given a colour and a picture, so the tile in the picture is the design's own composition
           $toml = @(
             'theme = "light"',
             'language = "en"',
@@ -112,13 +123,16 @@ jobs:
           [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
           New-Item -ItemType Directory -Force "$env:APPDATA\Freezer" | Out-Null
           Copy-Item "C:\rfcfg\settings.toml" "$env:APPDATA\Freezer\settings.toml" -Force
+          Write-Host "settings: $((Get-Content C:\rfcfg\settings.toml) -join ' | ')"
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
-          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\looks" -PassThru
+          $exe = (Resolve-Path "app\current\Freezer.exe").Path
+          Write-Host "exe: $exe exists=$(Test-Path $exe)"
+          $p = Start-Process -FilePath $exe -ArgumentList "C:\looks" -PassThru -RedirectStandardOutput "C:\out.txt" -RedirectStandardError "C:\err.txt"
           Start-Sleep -Seconds 30
           $p.Refresh()
           $wins = [S]::Of([uint32]$p.Id)
-          Write-Host "windows: $($wins.Count) pid=$($p.Id)"
+          Write-Host "windows: $($wins.Count) pid=$($p.Id) exited=$($p.HasExited)"
           $hw = $p.MainWindowHandle
           if ($hw -eq [IntPtr]::Zero -and $wins.Count -gt 0) { $hw = $wins[0] }
           if ($hw -ne [IntPtr]::Zero) {
@@ -126,41 +140,47 @@ jobs:
             [S]::SetForegroundWindow($hw) | Out-Null
             [S]::SetWindowPos($hw, [IntPtr]::Zero, 0, 0, 1100, 800, 0x0040) | Out-Null
             Start-Sleep -Seconds 4
-            Shot $hw "50-looks-folder"
+            Screen "50-looks-folder"
             $r = New-Object RECT
             [S]::GetWindowRect($hw, [ref]$r) | Out-Null
-            $mx = $r.Left + [int]$env:MENU_X
-            $my = $r.Top + [int]$env:MENU_Y
+            Write-Host "window rect: $($r.Left),$($r.Top) - $($r.Right),$($r.Bottom)"
+            $mx = $r.Left + (Num $env:MENU_X 320)
+            $my = $r.Top + (Num $env:MENU_Y 140)
+            Write-Host "right-clicking at $mx,$my"
             [S]::SetCursorPos($mx, $my) | Out-Null
-            Start-Sleep -Milliseconds 400
-            # right button down and up: 0x0008 / 0x0010
+            Start-Sleep -Milliseconds 500
             [S]::mouse_event(0x0008, 0, 0, 0, [IntPtr]::Zero)
-            Start-Sleep -Milliseconds 120
+            Start-Sleep -Milliseconds 150
             [S]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
             Start-Sleep -Seconds 3
-            Shot $hw "51-look-menu"
-            # the submenu, when a place to click was given
-            if ([int]$env:PICK_X -ge 0) {
-              [S]::SetCursorPos($r.Left + [int]$env:PICK_X, $r.Top + [int]$env:PICK_Y) | Out-Null
-              Start-Sleep -Milliseconds 500
+            Screen "51-look-menu"
+            $pick = Num $env:PICK_X -1
+            if ($pick -ge 0) {
+              $px = $r.Left + $pick
+              $py = $r.Top + (Num $env:PICK_Y 0)
+              Write-Host "clicking at $px,$py"
+              [S]::SetCursorPos($px, $py) | Out-Null
+              Start-Sleep -Milliseconds 600
               [S]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
-              Start-Sleep -Milliseconds 100
+              Start-Sleep -Milliseconds 120
               [S]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
               Start-Sleep -Seconds 3
-              Shot $hw "52-look-submenu"
+              Screen "52-look-submenu"
             }
           } else {
+            Write-Host "no window: the program did not draw one"
             Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table
+          }
+          foreach ($f in @("C:\err.txt", "C:\out.txt")) {
+            Write-Host "--- $f"
+            if (Test-Path $f) { Get-Content $f -Tail 20 }
           }
           Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length | Format-Table
-        env:
-          MENU_X: ${{ inputs.menu_x }}
-          MENU_Y: ${{ inputs.menu_y }}
-          PICK_X: ${{ inputs.pick_x }}
-          PICK_Y: ${{ inputs.pick_y }}
+          exit 0
 
       - name: Print the pictures
+        if: always()
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
@@ -173,7 +193,7 @@ jobs:
             $ms = New-Object System.IO.MemoryStream
             $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
             $pr = New-Object System.Drawing.Imaging.EncoderParameters(1)
-            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 82L)
+            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 85L)
             $bmp.Save($ms, $codec, $pr)
             $bmp.Dispose()
             $b = [Convert]::ToBase64String($ms.ToArray())
