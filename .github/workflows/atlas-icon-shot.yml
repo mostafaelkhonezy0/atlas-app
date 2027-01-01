@@ -49,8 +49,10 @@ jobs:
           $env:RUSTYFILES_RENDERER = "cpu"
           $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
           New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
-          Start-Process -FilePath $exe
-          Start-Sleep -Seconds 30
+          $app = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 45
+          Write-Host "app pid=$($app.Id) alive=$(-not $app.HasExited)"
+          if ($app.HasExited) { Start-Process -FilePath $exe; Start-Sleep -Seconds 40 }
           Start-Process explorer.exe -ArgumentList $desktop
           Start-Sleep -Seconds 8
           function Shot($name) {
