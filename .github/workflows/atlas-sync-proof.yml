@@ -12,7 +12,7 @@ on:
     paths:
       - ".github/workflows/atlas-sync-proof.yml"
 
-# (the two copies start with no argument: the shared folder's loop starts with the program itself, see share_page::start_loop)
+# (the two copies start with no argument: the shared folder's loop starts with the program itself; the page reads in English)
 permissions:
   actions: read
   contents: read
