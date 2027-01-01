@@ -7,6 +7,9 @@ on:
       - "android/**"
       - ".github/workflows/android.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -86,6 +89,15 @@ jobs:
           path: android-main.png
 
       # the picture also travels in the log, in 20000-character pieces, so a reader can take it without the artifact
+      - name: Put the phone's APK on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release list -R "$env:REPO" --limit 1 --json tagName --jq '.[0].tagName')
+          echo "release: $tag"
+          gh release upload "$tag" "android/app/build/outputs/apk/debug/app-debug.apk#Freezer-android.apk" -R "$env:REPO" --clobber
+
       - name: Print the picture in the log
         if: always()
         run: |
