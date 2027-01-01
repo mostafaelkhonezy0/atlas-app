@@ -17,9 +17,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -323,10 +328,27 @@ private fun SettingsPage(onConnect: () -> Unit) {
 
 /// The folder's own mark: an icon from the design's own set, drawn in the colour chosen for it, and the design's own blue folder
 /// when nothing was chosen at all. No picture from outside the set is drawn here.
+///
+/// A chosen colour keeps the icon's shading: the icon is drawn as its own shape, and the colour is laid over that shape as a
+/// light-to-dark wash, the way the design's folder carries its own gradient - not one flat fill over the whole glyph.
 @Composable
 fun FolderMark(look: FolderLook?, size: Dp) {
     val icon = look?.icon?.takeIf { it.isNotEmpty() } ?: "folder.svg"
-    AtlasIcon(icon, size, tint = look?.colour?.let { Color(it) })
+    val colour = look?.colour?.let { Color(it) }
+    if (colour == null) {
+        AtlasIcon(icon, size, tint = null)
+        return
+    }
+    val top = colour.copy(alpha = 1f)
+    val bottom = colour.copy(red = colour.red * 0.74f, green = colour.green * 0.74f, blue = colour.blue * 0.74f, alpha = 1f)
+    Box(Modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        AtlasIcon(icon, size, tint = Color.White)
+        Spacer(
+            Modifier.matchParentSize().drawBehind {
+                drawRect(Brush.verticalGradient(listOf(top, bottom)), blendMode = BlendMode.SrcAtop)
+            },
+        )
+    }
 }
 
 /// The app's front page: the shared folder as one place, with its own blue folder and how much is in it, the way the desktop's
