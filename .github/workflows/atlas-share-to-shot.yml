@@ -101,12 +101,18 @@ jobs:
             $r = New-Object W.W2+RECT
             [W.W2]::GetWindowRect($h, [ref]$r) | Out-Null
             Write-Host "explorer window at $($r.Left),$($r.Top)"
-            [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(($r.Left + 300), ($r.Top + 165))
-            Start-Sleep -Milliseconds 500
-            [W.M]::mouse_event(0x0008, 0, 0, 0, [UIntPtr]::Zero)
-            Start-Sleep -Milliseconds 100
-            [W.M]::mouse_event(0x0010, 0, 0, 0, [UIntPtr]::Zero)
-            Start-Sleep -Seconds 2
+            # a plain left click in the empty part of the list puts the keyboard in the file list (a click on the header
+            # row would open the header's menu), then HOME picks the first file and Shift+F10 opens that file's menu
+            [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(($r.Left + 300), ($r.Top + 320))
+            Start-Sleep -Milliseconds 400
+            [W.M]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+            Start-Sleep -Milliseconds 80
+            [W.M]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+            Start-Sleep -Milliseconds 800
+            [System.Windows.Forms.SendKeys]::SendWait("{HOME}")
+            Start-Sleep -Milliseconds 800
+            [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
+            Start-Sleep -Seconds 3
           } else {
             Write-Host "explorer window or item not found"
           }
