@@ -189,12 +189,14 @@ fun FreezerApp() {
     val page = remember { mutableStateOf(Page.Files) }
     var connect by remember { mutableStateOf(false) }
     var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
+    var reload by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().background(Atlas.bg).systemBarsPadding()) {
         when (page.value) {
             Page.Files -> FilesScreen(
                 onConnect = { connect = true },
                 onSettings = { page.value = Page.Settings },
+                refreshKey = reload,
             )
             Page.Settings -> {
                 TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Files }
@@ -208,6 +210,7 @@ fun FreezerApp() {
             onClose = {
                 connect = false
                 paired = Store.code(context).isNotEmpty()
+                reload++  // a code may have just been written: the page behind the window reads the folder again
             },
         )
     }
