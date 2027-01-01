@@ -108,6 +108,7 @@ jobs:
             adb wait-for-device
             sleep 20
             adb shell settings put global window_animation_scale 0
+            adb shell settings put global hide_error_dialogs 1
             adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk || adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
@@ -117,6 +118,9 @@ jobs:
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no again"
             sleep 8
             adb exec-out screencap -p > android-main.png || echo "no screen"
+            adb shell input tap 450 435 || true
+            sleep 5
+            adb exec-out screencap -p > android-shared.png || echo "no second screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
             ls -la android-main.png || true
@@ -139,6 +143,15 @@ jobs:
               echo
               echo "SHOTEND"
               echo '```'
+              if [ -f android-shared.png ]; then
+                echo '### The shared folder page'
+                echo '```'
+                echo "SHOT2START"
+                base64 -w0 android-shared.png
+                echo
+                echo "SHOT2END"
+                echo '```'
+              fi
             } >> "$GITHUB_STEP_SUMMARY"
             echo "summary carries $(wc -c < android-main.png) bytes"
           else
