@@ -76,6 +76,62 @@ jobs:
           gh release upload latest Freezer.apk --clobber
           gh release view latest --json assets --jq '.assets[].name'
 
+      # A real folder on the server with three files in it, so the phone's list has something true to show: the same ids
+      # and the same seal the program uses (crates/rf-sync), written by python here.
+      - name: A folder with three files for the phone to list
+        run: |
+          python3 -m pip install --quiet pynacl
+          python3 - <<'PYEOF'
+          import hashlib, os, struct, time, urllib.request
+          import nacl.bindings as nb
+
+          secret = os.urandom(32)
+          base = "https://freezer-share.elkhonizy6.workers.dev"
+
+          def subkey(purpose):
+              return hashlib.sha256(b"freezer-share-v1" + purpose + secret).digest()
+
+          folder = subkey(b"folder")[:16].hex()
+          seal_key = hashlib.sha256(b"freezer-seal-v1" + secret).digest()
+          path_key = hashlib.sha256(b"freezer-path-v1" + secret).digest()
+
+          def id_of(path):
+              return hashlib.sha256(subkey(b"id") + path.encode()).digest()[:16].hex()
+
+          def nonce(fid, version):
+              return hashlib.sha256(b"freezer-nonce-v1" + fid.encode() + struct.pack("<Q", version)).digest()[:24]
+
+          def path_nonce(fid):
+              return hashlib.sha256(b"freezer-pathnonce-v1" + fid.encode()).digest()[:24]
+
+          files = [("holiday.jpg", 24_000), ("notes.txt", 1_200), ("budget.xlsx", 53_000)]
+          for name, size in files:
+              fid = id_of(name)
+              sealed = nb.crypto_aead_xchacha20poly1305_ietf_encrypt(b"x" * size, fid.encode(), nonce(fid, 1), seal_key)
+              sealed_path = nb.crypto_aead_xchacha20poly1305_ietf_encrypt(name.encode(), fid.encode(), path_nonce(fid), path_key)
+              request = urllib.request.Request(
+                  f"{base}/f/{folder}/blob/{fid}",
+                  data=sealed,
+                  method="PUT",
+                  headers={
+                      "content-type": "application/octet-stream",
+                      "x-device": "windows-pc",
+                      "x-written": str(int(time.time() * 1000)),
+                      "x-path": sealed_path.hex(),
+                  },
+              )
+              print(name, urllib.request.urlopen(request).status)
+          open("share-code.txt", "w").write(secret.hex())
+          PYEOF
+          cat share-code.txt
+
+      # the app reads its settings from shared preferences: they are written before it is started the first time
+      - name: The folder's code in the app's own settings
+        run: |
+          code=$(cat share-code.txt)
+          printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="share_code">%s</string>\n</map>\n' "$code" > app.freezer_preferences.xml
+          cat app.freezer_preferences.xml
+
       - name: Let the emulator have hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -102,6 +158,11 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk || adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
+            # the folder's code goes in before the app is started: the list then has the three files the server holds
+            adb push app.freezer_preferences.xml /data/local/tmp/app.freezer_preferences.xml
+            adb shell run-as app.freezer mkdir -p shared_prefs
+            adb shell "run-as app.freezer sh -c 'cat /data/local/tmp/app.freezer_preferences.xml > shared_prefs/app.freezer_preferences.xml'"
+            adb shell "run-as app.freezer cat shared_prefs/app.freezer_preferences.xml" || echo "no settings"
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
             sleep 25
             adb shell input keyevent 4 || true
@@ -118,16 +179,18 @@ jobs:
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
-            # the Connect button on the files page opens the pairing window: the code, the scan, the switch, the devices
-            adb shell input tap 147 470 || true
-            sleep 6
-            adb exec-out screencap -p > android-connect.png || echo "no connect window"
-            # the code typed into the window: the picture under it is drawn from the code, so this shows the QR itself
-            adb shell input tap 458 1120 || true
-            sleep 2
-            adb shell input text 0707070707070707070707070707070707070707070707070707070707070707 || true
+            # the first file's row opens what can be done with it: copy, rename, delete
+            adb shell input tap 540 615 || true
             sleep 4
-            adb exec-out screencap -p > android-connect-code.png || echo "no code picture"
+            adb exec-out screencap -p > android-actions.png || echo "no actions sheet"
+            adb shell input keyevent 4 || true
+            sleep 2
+            # the pairing window, from the gear and the shared folder row: the code, the QR, the switch
+            adb shell input tap 66 197 || true
+            sleep 4
+            adb shell input tap 540 260 || true
+            sleep 5
+            adb exec-out screencap -p > android-connect.png || echo "no connect window"
             adb shell input keyevent 4 || true
             sleep 2
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
@@ -138,7 +201,7 @@ jobs:
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
-            ls -la android-main.png android-connect.png android-connect-code.png android-ar.png || true
+            ls -la android-main.png android-actions.png android-connect.png android-ar.png || true
 
       # the pictures also go somewhere a reader can fetch them without a token: a release of their own, replaced each run
       - name: Put the pictures where they can be read
@@ -149,7 +212,7 @@ jobs:
         run: |
           set +e
           gh release view phone-shots >/dev/null 2>&1 || gh release create phone-shots --title "Phone screens" --notes "The phone's own screens from the Android build: the files page, the pairing window, and the same in Arabic. Each run replaces them." --latest=false
-          for f in android-main.png android-connect.png android-connect-code.png android-ar.png; do
+          for f in android-main.png android-actions.png android-connect.png android-ar.png; do
             if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
           done
           gh release view phone-shots --json assets --jq '.assets[].name'
@@ -181,11 +244,11 @@ jobs:
                 echo "SHOT3END"
                 echo '```'
               fi
-              if [ -f android-connect-code.png ]; then
-                echo '### The pairing window with a code: the QR drawn'
+              if [ -f android-actions.png ]; then
+                echo '### One file, and what can be done with it'
                 echo '```'
                 echo "SHOT4START"
-                base64 -w0 android-connect-code.png
+                base64 -w0 android-actions.png
                 echo
                 echo "SHOT4END"
                 echo '```'
