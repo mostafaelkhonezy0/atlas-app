@@ -194,8 +194,9 @@ jobs:
             adb shell input keyevent 61 || true
             adb shell input keyevent 66 || true
             sleep 6
-            adb shell input keyevent 4 || true
-            sleep 2
+            # escape puts the keyboard away; back would leave the app altogether
+            adb shell input keyevent 111 || true
+            sleep 3
             adb exec-out screencap -p > android-list.png || echo "no list"
             # the first file's row opens what can be done with it: copy, rename, delete
             adb shell input tap 540 430 || true
