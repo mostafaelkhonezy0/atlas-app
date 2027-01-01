@@ -159,7 +159,7 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
                         .clickable { pick.launch(arrayOf("*/*")) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    AtlasIcon("plus.svg", 18.dp)
+                    AtlasIcon("plus.svg", 18.dp, Atlas.onAccent)
                 }
                 Box(Modifier.width(Atlas.gXS))
             }
