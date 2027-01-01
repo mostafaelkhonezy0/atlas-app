@@ -183,7 +183,7 @@ jobs:
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
             # pair the way a person does: the Connect button, the code typed into the window, Join
-            adb shell input tap 147 470 || true
+            adb shell input tap 147 503 || true
             sleep 5
             adb shell input tap 458 950 || true
             sleep 2
