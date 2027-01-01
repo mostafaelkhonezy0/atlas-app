@@ -192,20 +192,10 @@ fun FreezerApp() {
 
     Column(Modifier.fillMaxSize().background(Atlas.bg).systemBarsPadding()) {
         when (page.value) {
-            Page.Files -> {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = Atlas.gSM, end = Atlas.gSM, top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { page.value = Page.Settings },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AtlasIcon("settings.svg", 18.dp)
-                    }
-                }
-                FilesScreen(onConnect = { connect = true })
-            }
+            Page.Files -> FilesScreen(
+                onConnect = { connect = true },
+                onSettings = { page.value = Page.Settings },
+            )
             Page.Settings -> {
                 TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Files }
                 SettingsPage(onConnect = { connect = true })

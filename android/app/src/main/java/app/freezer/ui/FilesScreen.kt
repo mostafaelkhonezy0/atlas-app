@@ -52,9 +52,41 @@ private fun nameOf(context: Context, uri: Uri): String {
     return name
 }
 
-/// The folder's files, the way a phone's file manager shows them: the name, what it is, and the way to act on it.
+/// One file's row, the shape Mohamed's own file manager has (2026-01-01): the icon in a round tile, the name in bold, the
+/// date and where it came from under it in the muted ink, and the size at the trailing edge - with the desktop's own icons,
+/// font and tokens, never the system's.
 @Composable
-fun FilesScreen(onConnect: () -> Unit) {
+private fun FileRow(file: RemoteFile, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onOpen() }.padding(horizontal = Atlas.rowX, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(RoundedCornerShape(999.dp)).background(Atlas.hover),
+            contentAlignment = Alignment.Center,
+        ) {
+            AtlasIcon("file.svg", 20.dp)
+        }
+        Box(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Line(file.name, Atlas.tBody, Atlas.text, FontWeight.SemiBold)
+            Box(Modifier.height(Atlas.gXS))
+            Line(
+                if (file.device.isEmpty()) when_(file.written)
+                else stringResource(R.string.from_device, shortName(file.device), when_(file.written)),
+                Atlas.tSmall,
+                Atlas.tertiary,
+            )
+        }
+        Box(Modifier.width(Atlas.gLG))
+        Line(humanSize(file.size), Atlas.tSmall, Atlas.tertiary)
+    }
+}
+
+/// The folder's files, the way a phone's file manager shows them: a bar with the way up and the tools, the path under it,
+/// and one row per file.
+@Composable
+fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     val main = remember { Handler(Looper.getMainLooper()) }
     var code by remember { mutableStateOf(Store.code(context)) }
@@ -64,6 +96,8 @@ fun FilesScreen(onConnect: () -> Unit) {
     var acting by remember { mutableStateOf<RemoteFile?>(null) }
     var renaming by remember { mutableStateOf<RemoteFile?>(null) }
     var newName by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    var needle by remember { mutableStateOf("") }
     val device = remember { deviceId(context) }
     val server = Store.server(context)
 
@@ -76,7 +110,6 @@ fun FilesScreen(onConnect: () -> Unit) {
         }
     }
 
-    // the app opens on this page: a folder already paired is read at once
     LaunchedEffect(Unit) {
         code = Store.code(context)
         if (code.isNotEmpty()) refresh()
@@ -108,21 +141,16 @@ fun FilesScreen(onConnect: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().background(Atlas.bg)) {
+        // the bar: the way up, then what can be done from here
         Row(
-            Modifier.fillMaxWidth().padding(start = Atlas.rowX, end = Atlas.rowX, top = 18.dp, bottom = Atlas.gSM),
+            Modifier.fillMaxWidth().padding(start = Atlas.gSM, end = Atlas.gSM, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Line(stringResource(R.string.files_title), Atlas.tTitle, Atlas.text, FontWeight.Bold)
-                Box(Modifier.height(Atlas.gXS))
-                Line(
-                    if (code.isEmpty()) stringResource(R.string.files_not_paired)
-                    else if (view.devices.isEmpty()) stringResource(R.string.shared_subtitle)
-                    else stringResource(R.string.status_joined, view.files.size, view.devices.size),
-                    Atlas.tSmall,
-                    Atlas.tertiary,
-                )
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)), contentAlignment = Alignment.Center) {
+                // (the folder's root has nothing above it yet: the arrow is here for the folders inside it)
+                AtlasIcon("chevron-left.svg", 18.dp)
             }
+            Box(Modifier.weight(1f))
             if (code.isNotEmpty()) {
                 Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.text)
@@ -131,42 +159,82 @@ fun FilesScreen(onConnect: () -> Unit) {
                 ) {
                     AtlasIcon("plus.svg", 18.dp)
                 }
+                Box(Modifier.width(Atlas.gXS))
+            }
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { searching = !searching },
+                contentAlignment = Alignment.Center,
+            ) {
+                AtlasIcon("search.svg", 18.dp)
+            }
+            Box(Modifier.width(Atlas.gXS))
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { onSettings() },
+                contentAlignment = Alignment.Center,
+            ) {
+                AtlasIcon("ellipsis.svg", 18.dp)
             }
         }
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                .padding(horizontal = Atlas.rowX, vertical = Atlas.gLG),
-            verticalArrangement = Arrangement.spacedBy(Atlas.gLG),
+        // the path, the way the phone's own file manager carries it
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX, vertical = Atlas.gSM),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (code.isEmpty()) {
-                Action(stringResource(R.string.action_connect), true) { onConnect() }
-            } else if (busy && view.files.isEmpty()) {
-                Line(stringResource(R.string.status_checking), Atlas.tSmall, Atlas.tertiary)
-            } else if (view.error.isNotEmpty()) {
-                Line(stringResource(R.string.err_server), Atlas.tSmall, Atlas.danger)
-            } else if (view.files.isEmpty()) {
-                Line(stringResource(R.string.files_none), Atlas.tSmall, Atlas.tertiary)
+            AtlasIcon("folder.svg", 16.dp)
+            Box(Modifier.width(Atlas.gLG))
+            Line(stringResource(R.string.crumb_root), Atlas.tBody, Atlas.text, FontWeight.Medium)
+            Box(Modifier.width(Atlas.gXS))
+            Line("›", Atlas.tBody, Atlas.tertiary)
+            Box(Modifier.width(Atlas.gXS))
+            Line(stringResource(R.string.crumb_shared), Atlas.tBody, Atlas.text, FontWeight.Medium)
+        }
+        if (searching) {
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX, vertical = Atlas.gSM)
+                    .clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.hover)
+                    .border(Atlas.hair, Atlas.border, RoundedCornerShape(Atlas.rMedium))
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+            ) {
+                if (needle.isEmpty()) Line(stringResource(R.string.search_hint), Atlas.tBody, Atlas.tertiary)
+                BasicTextField(
+                    value = needle,
+                    onValueChange = { needle = it },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Atlas.text, fontSize = Atlas.tBody, fontFamily = plex()),
+                    cursorBrush = SolidColor(Atlas.text),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-            if (note.isNotEmpty()) Line(stringResource(R.string.err_upload), Atlas.tSmall, Atlas.danger)
-            view.files.forEach { f ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.surface)
-                        .clickable { acting = f }
-                        .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AtlasIcon("drive-harddisk.svg", 18.dp)
-                    Box(Modifier.width(Atlas.gLG))
-                    Column(Modifier.weight(1f)) {
-                        Line(f.name, Atlas.tBody, Atlas.text, FontWeight.Medium)
-                        Box(Modifier.height(Atlas.gXS))
-                        Line(
-                            stringResource(R.string.file_row, humanSize(f.size), when_(f.written), shortName(f.device)),
-                            Atlas.tSmall,
-                            Atlas.tertiary,
-                        )
-                    }
+        }
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+            if (code.isEmpty()) {
+                Box(Modifier.padding(horizontal = Atlas.rowX, vertical = Atlas.gLG)) {
+                    Action(stringResource(R.string.action_connect), true) { onConnect() }
                 }
+            } else if (busy && view.files.isEmpty()) {
+                Box(Modifier.padding(horizontal = Atlas.rowX, vertical = Atlas.gLG)) {
+                    Line(stringResource(R.string.status_checking), Atlas.tSmall, Atlas.tertiary)
+                }
+            } else if (view.error.isNotEmpty()) {
+                Box(Modifier.padding(horizontal = Atlas.rowX, vertical = Atlas.gLG)) {
+                    Line(stringResource(R.string.err_server), Atlas.tSmall, Atlas.danger)
+                }
+            } else if (view.files.isEmpty()) {
+                Box(Modifier.padding(horizontal = Atlas.rowX, vertical = Atlas.gLG)) {
+                    Line(stringResource(R.string.files_none), Atlas.tSmall, Atlas.tertiary)
+                }
+            }
+            if (note.isNotEmpty()) {
+                Box(Modifier.padding(horizontal = Atlas.rowX, vertical = Atlas.gSM)) {
+                    Line(stringResource(R.string.err_upload), Atlas.tSmall, Atlas.danger)
+                }
+            }
+            val shown = if (needle.isEmpty()) view.files else view.files.filter { it.name.contains(needle, ignoreCase = true) }
+            shown.forEach { f ->
+                FileRow(f) { acting = f }
+                Box(
+                    Modifier.fillMaxWidth().padding(start = 70.dp).height(Atlas.hair).background(Atlas.hover),
+                )
             }
         }
     }
