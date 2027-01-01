@@ -8,6 +8,9 @@ on:
       run_id:
         description: "Run id of a finished Atlas release run (artifact atlas-release)"
         required: false
+  push:
+    paths:
+      - ".github/workflows/atlas-share-to-shot.yml"
 
 permissions:
   actions: read
