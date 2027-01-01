@@ -2,6 +2,8 @@ package app.freezer.ui
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,9 +17,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,9 +32,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.freezer.R
+import app.freezer.share.FolderKey
+import app.freezer.share.FolderView
+import app.freezer.share.ShareClient
+import kotlin.concurrent.thread
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
@@ -38,7 +47,7 @@ import coil.request.ImageRequest
 
 /// The phone's pages: the folder's files first (what a file manager is opened for), then the app's own settings - the same order
 /// the desktop's sidebar keeps, and pairing lives inside settings as a page of its own, not on the way in.
-enum class Page { Files, Settings }
+enum class Page { Home, Files, Settings }
 
 /// What the app keeps between runs: the folder's code, the server it talks to, and this phone's own name in the folder.
 object Store {
@@ -117,7 +126,7 @@ fun TopBar(title: String, onBack: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             // (the desktop's own chevron-left, from crates/rf-ui/assets/icons)
-            AtlasIcon("chevron-left.svg", 18.dp)
+            AtlasIcon("chevron-left.svg", 18.dp, mirrorInRtl = true)
         }
         Box(Modifier.width(Atlas.gSM))
         Line(title, Atlas.tTitle, Atlas.text, FontWeight.Bold)
@@ -126,17 +135,21 @@ fun TopBar(title: String, onBack: () -> Unit) {
 
 /// An icon from the desktop's own set (crates/rf-app/assets/icon-themes/Atlas/scalable), drawn as the SVG it is there.
 @Composable
-fun AtlasIcon(name: String, size: Dp, tint: Color? = null) {
+fun AtlasIcon(name: String, size: Dp, tint: Color? = Atlas.text, mirrorInRtl: Boolean = false) {
     val context = LocalContext.current
     val loader = remember(context) {
         ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
     }
+    // the set is drawn in the theme's ink: the files carry the dark theme's near-white, which would vanish on a light page
+    val ink = tint
+    // a chevron points the way the page reads: mirrored, it points the other way in Arabic
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     AsyncImage(
         model = ImageRequest.Builder(context).data("file:///android_asset/icons/$name").build(),
         imageLoader = loader,
         contentDescription = null,
-        colorFilter = tint?.let { ColorFilter.tint(it) },
-        modifier = Modifier.size(size),
+        colorFilter = ink?.let { ColorFilter.tint(it) },
+        modifier = Modifier.size(size).then(if (mirrorInRtl && rtl) Modifier.scale(-1f, 1f) else Modifier),
     )
 }
 
@@ -184,7 +197,7 @@ private fun SettingRow(name: String, value: String, onClick: (() -> Unit)?) {
         Line(value, Atlas.tSmall, Atlas.tertiary)
         if (onClick != null) {
             Box(Modifier.width(Atlas.gLG))
-            AtlasIcon("chevron-right.svg", 16.dp)
+            AtlasIcon("chevron-right.svg", 16.dp, mirrorInRtl = true)
         }
     }
 }
@@ -250,7 +263,7 @@ private fun SettingsPage(onConnect: () -> Unit) {
                     .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AtlasIcon("folder.svg", 18.dp)
+                AtlasIcon("folder.svg", 18.dp, tint = null)
                 Box(Modifier.width(Atlas.gLG))
                 Column(Modifier.weight(1f)) {
                     Line(stringResource(R.string.settings_connect), Atlas.tBody, Atlas.text, FontWeight.Medium)
@@ -261,7 +274,7 @@ private fun SettingsPage(onConnect: () -> Unit) {
                         Atlas.tertiary,
                     )
                 }
-                AtlasIcon("chevron-right.svg", 16.dp)
+                AtlasIcon("chevron-right.svg", 16.dp, mirrorInRtl = true)
             }
             SettingRow(stringResource(R.string.settings_theme), themeValue) { choosing = "theme" }
             SettingRow(stringResource(R.string.settings_language), languageValue) { choosing = "language" }
@@ -305,6 +318,68 @@ private fun SettingsPage(onConnect: () -> Unit) {
     }
 }
 
+
+/// The app's front page: the shared folder as one place, with its own blue folder and how much is in it, the way the desktop's
+/// home lists its places. A tap opens the folder; the gear opens the settings.
+@Composable
+private fun HomePage(onOpenFolder: () -> Unit, onSettings: () -> Unit, refreshKey: Int) {
+    val context = LocalContext.current
+    val server = Store.server(context)
+    var view by remember { mutableStateOf(FolderView(emptyList(), emptyList(), "")) }
+    var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
+    val cdSettings = stringResource(R.string.cd_settings)
+    val when_ = if (view.devices.isEmpty()) "" else when_(view.devices[0].written)
+    val source = if (view.devices.isEmpty()) "" else shortName(view.devices[0].id)
+
+    val main = remember { Handler(Looper.getMainLooper()) }
+    LaunchedEffect(refreshKey) {
+        paired = Store.code(context).isNotEmpty()
+        val key = FolderKey.fromCode(Store.code(context)) ?: return@LaunchedEffect
+        thread {
+            val answer = ShareClient.index(server, key)
+            main.post { view = answer }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Atlas.bg)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Atlas.rowX, end = Atlas.gSM, top = 10.dp, bottom = Atlas.gSM),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Line(stringResource(R.string.app_name), Atlas.tTitle, Atlas.text, FontWeight.Bold)
+            Box(Modifier.weight(1f))
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium))
+                    .semantics { contentDescription = cdSettings }
+                    .clickable { onSettings() },
+                contentAlignment = Alignment.Center,
+            ) {
+                AtlasIcon("ellipsis.svg", 18.dp)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX).clip(RoundedCornerShape(Atlas.rMedium))
+                .background(Atlas.surface).clickable { onOpenFolder() }
+                .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AtlasIcon("folder.svg", 40.dp, tint = null)
+            Box(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Line(stringResource(R.string.settings_connect), Atlas.tBody, Atlas.text, FontWeight.SemiBold)
+                Box(Modifier.height(Atlas.gXS))
+                Line(
+                    if (!paired) stringResource(R.string.settings_connect_none)
+                    else stringResource(R.string.home_folder_line, view.files.size, source, when_),
+                    Atlas.tSmall,
+                    Atlas.tertiary,
+                )
+            }
+            AtlasIcon("chevron-right.svg", 16.dp, mirrorInRtl = true)
+        }
+    }
+}
+
 /// The app: the folder's files, and settings behind the way in at the top.
 @Composable
 fun FreezerApp() {
@@ -325,20 +400,26 @@ fun FreezerApp() {
         WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = light
         WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = light
     }
-    val page = remember { mutableStateOf(Page.Files) }
+    val page = remember { mutableStateOf(Page.Home) }
     var connect by remember { mutableStateOf(false) }
     var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
     var reload by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().background(Atlas.bg).systemBarsPadding()) {
         when (page.value) {
-            Page.Files -> FilesScreen(
-                onConnect = { connect = true },
+            Page.Home -> HomePage(
+                onOpenFolder = { page.value = Page.Files },
                 onSettings = { page.value = Page.Settings },
                 refreshKey = reload,
             )
+            Page.Files -> FilesScreen(
+                onConnect = { connect = true },
+                onSettings = { page.value = Page.Settings },
+                onBack = { page.value = Page.Home },
+                refreshKey = reload,
+            )
             Page.Settings -> {
-                TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Files }
+                TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Home }
                 SettingsPage(onConnect = { connect = true })
             }
         }
