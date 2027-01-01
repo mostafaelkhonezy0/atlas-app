@@ -60,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: freezer-android-0.1.2
+          TAG: freezer-android-0.1.3
         run: |
           set +e
           api="https://api.github.com/repos/$REPO"
@@ -77,9 +77,9 @@ jobs:
       - name: Put the phone's APK on the release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: freezer-android-0.1.2
-          name: Freezer for Android 0.1.2
-          body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files."
+          tag_name: freezer-android-0.1.3
+          name: Freezer for Android 0.1.3
+          body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files. The desktop's own font (IBM Plex Sans and Plex Sans Arabic) and its own icons, the app's pages (shared folder, devices, settings) in English and Arabic."
           prerelease: true
           files: android/app/build/outputs/apk/**/*.apk
         env:
