@@ -25,6 +25,7 @@ on:
       - "Cargo.lock"
       - ".github/workflows/atlas-release.yml"
 
+# (a build carries the shared folder's start-up loop: the folder syncs from the moment the program starts)
 permissions:
   contents: write
 
