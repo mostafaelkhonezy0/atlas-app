@@ -51,13 +51,16 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set +e
-          tag=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$REPO/releases/latest" | python3 -c "import sys,json; print(json.load(sys.stdin).get('tag_name',''))")
-          echo "release: [$tag]"
+          rel=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases/latest")
+          tag=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('tag_name',''))")
+          id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          echo "release [$tag] id [$id]"
+          # a release asset goes to uploads.github.com, not api.github.com
           curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" \
             -H "Content-Type: application/octet-stream" \
             --data-binary @android/app/build/outputs/apk/debug/app-debug.apk \
-            "https://api.github.com/repos/$REPO/releases/tags/$tag/assets?name=Freezer-android.apk" | head -c 400
+            "https://uploads.github.com/repos/$REPO/releases/$id/assets?name=Freezer-android.apk" | head -c 300
           echo
           exit 0
 
