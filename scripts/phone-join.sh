@@ -69,6 +69,11 @@ sleep 3
 dump
 tap_class "android.widget.EditText"
 sleep 1
+# the field may hold what was there before: empty it, so the code in it is the one typed here
+adb shell input keyevent 123
+i=0
+while [ $i -lt 70 ]; do adb shell input keyevent 67; i=$((i+1)); done
+sleep 1
 adb shell input text "$CODE"
 sleep 2
 dump
@@ -78,7 +83,7 @@ dump
 # the window says what it matched; then it closes and the list is what is left
 adb exec-out screencap -p > android-window.png
 tap_text "Close"
-sleep 3
+sleep 4
 dump
 adb exec-out screencap -p > android-list.png
 # every line of text on the screen, so the run's own log carries what the list says
