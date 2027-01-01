@@ -94,9 +94,10 @@ impl Plan {
             }
             // gone here, still there: if this device deleted it and the server has not moved since, the server follows; if the
             // server has a newer version, both sides changed it and the person decides; otherwise it is a file from elsewhere.
+            // (this device deleted it: the deletion wins even when another machine wrote a newer version meanwhile, because the
+            // person deleted the file on purpose and expects it gone everywhere; a version the server moved past still goes)
             match gone.get(&r.id) {
-                Some(agreed) if agreed.version == r.version => actions.push(Action::RemoveThere { id: r.id.clone(), version: r.version }),
-                Some(_) => actions.push(Action::Conflict { id: r.id.clone() }),
+                Some(_) => actions.push(Action::RemoveThere { id: r.id.clone(), version: r.version }),
                 None => actions.push(Action::Take { id: r.id.clone(), version: r.version }),
             }
         }
@@ -157,7 +158,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_deleted_here_is_deleted_there_and_one_the_server_moved_is_a_conflict() {
+    fn a_file_deleted_here_is_deleted_there_even_when_the_server_moved_on() {
         let mut index = Index::default();
         index.insert(remote("ee", 1, 10));
         index.insert(remote("ff", 2, 20));
@@ -167,7 +168,7 @@ mod tests {
         let plan = Plan::make(&BTreeMap::new(), &index, &gone, 0, "me");
         assert_eq!(
             plan.actions,
-            vec![Action::RemoveThere { id: id("ee"), version: 1 }, Action::Conflict { id: id("ff") }]
+            vec![Action::RemoveThere { id: id("ee"), version: 1 }, Action::RemoveThere { id: id("ff"), version: 2 }]
         );
     }
 
