@@ -87,6 +87,14 @@ jobs:
           Start-Sleep -Seconds 6
           Start-Process explorer.exe -ArgumentList "/select,C:\outside\report.txt"
           Start-Sleep -Seconds 8
+          # select the file itself: a right-click on the empty ground shows the folder's menu, which is not the row's
+          $sh = New-Object -ComObject Shell.Application
+          foreach ($w in $sh.Windows()) {
+            try {
+              if ($w.Document.Folder.Self.Path -eq "C:\outside") { $w.Document.SelectItem("report.txt", 1) }
+            } catch { }
+          }
+          Start-Sleep -Seconds 3
           [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
           Start-Sleep -Seconds 3
           FullShot "60-share-to-freezer"
