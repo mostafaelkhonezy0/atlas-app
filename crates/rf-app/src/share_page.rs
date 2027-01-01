@@ -95,6 +95,12 @@ fn run_once(cx: &mut App) {
     .detach();
 }
 
+/// Starts the shared folder's own loop at start-up: a folder that only syncs while its page is on screen is not a synced folder,
+/// so the switch being on is enough (see `ensure_loop`, which keeps one loop for the whole program).
+pub(crate) fn start_loop(cx: &mut App) {
+    ensure_loop(cx);
+}
+
 /// The switch on: reads the folder and the server now and then, until the switch goes off (or the program does).
 fn ensure_loop(cx: &mut App) {
     if !cx.global::<Settings>().share_on || LOOP.swap(true, Ordering::SeqCst) {
