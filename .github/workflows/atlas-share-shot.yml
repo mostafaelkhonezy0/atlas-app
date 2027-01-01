@@ -123,21 +123,8 @@ jobs:
             [S]::SetWindowPos($hw, [IntPtr]::Zero, 0, 0, 1000, 1400, 0x0040) | Out-Null
             Start-Sleep -Seconds 4
             Shot $hw "40-share-devices"
-            # the QR sits under the rows: the wheel over the page is what moves a window this tall
-            Add-Type -AssemblyName System.Windows.Forms
-            Add-Type @"
-            using System;
-            using System.Runtime.InteropServices;
-            public class Wheel { [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int data, IntPtr extra); }
-            "@
-            [S]::SetForegroundWindow($hw) | Out-Null
-            Start-Sleep -Seconds 1
-            [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(700, 500)
-            [Wheel]::mouse_event(0x0008, 0, 0, -900, [IntPtr]::Zero)
-            Start-Sleep -Seconds 2
-            [Wheel]::mouse_event(0x0008, 0, 0, -900, [IntPtr]::Zero)
-            Start-Sleep -Seconds 3
             Shot $hw "41-share-qr"
+
           } else {
             Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table
           }
