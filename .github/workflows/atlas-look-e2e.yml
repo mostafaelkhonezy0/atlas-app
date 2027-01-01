@@ -124,9 +124,13 @@ jobs:
             sleep 2
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
             sleep 6
-            # join the way a person does, typing the code the desktop used
+            # join the way a person does, typing the code the desktop used (twice: the first pass can land on the folder page
+            # before its Connect button is drawn, and the second pass carries on from wherever the first left off)
+            sleep 5
             sh scripts/phone-join.sh "$code"
-            sleep 6
+            sleep 8
+            sh scripts/phone-join.sh "$code"
+            sleep 8
             adb exec-out screencap -p > e2e-joined.png || echo "no screen"
             # the front page, drawn after the join: the folder with the colour and the picture the desktop chose
             adb shell am force-stop app.freezer || true
