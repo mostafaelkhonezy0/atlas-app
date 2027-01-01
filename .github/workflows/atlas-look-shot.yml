@@ -182,7 +182,12 @@ jobs:
                 $hy = $r.Top + (Num $env:HOVER_Y 0)
                 Write-Host "resting the pointer at $hx,$hy"
                 [S]::SetCursorPos($hx, $hy) | Out-Null
-                Start-Sleep -Seconds 2
+                Start-Sleep -Milliseconds 400
+                # a plain jump does not move the pointer as far as the menu is concerned: a real move event opens the next level
+                [S]::mouse_event(0x0001, 2, 0, 0, [IntPtr]::Zero)
+                Start-Sleep -Milliseconds 300
+                [S]::mouse_event(0x0001, 0, 0, 0, [IntPtr]::Zero)
+                Start-Sleep -Seconds 3
                 Screen "53-look-second"
               }
             }
