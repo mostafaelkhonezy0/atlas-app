@@ -240,6 +240,11 @@ pub(crate) fn page(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         .into_any_element();
     out.push(crate::design::surface::settings_row(p, t!("Paylaşım kodu").to_string(), line, vec![copy, fresh]));
 
+    // the picture a phone's camera reads, and the code beside it: straight under the code, where a person looks for it
+    // (Mohamed, 2026-01-01: the desktop shows the QR, the phone scans it)
+    crate::pair::ensure_open(cx);
+    out.push(crate::pair::panel(p, s, cx));
+
     // 3. the server the two machines meet on
     let line = if server.is_empty() {
         format!("{} ({})", crate::share_folder::DEFAULT_SERVER, t!("varsayılan"))
@@ -329,9 +334,6 @@ pub(crate) fn page(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     // 6. adding a device: the picture a phone reads, the same code by hand, and the machines on this network
     // the picture a phone reads and the code beside it stand on this page as part of it: pairing is the shared folder's own
     // business, not a Settings page's (Mohamed, 2026-12-31)
-    crate::pair::ensure_open(cx);
-    out.push(crate::pair::panel(p, s, cx));
-
     // what the server is allowed to know, in one line: it is the promise the whole design keeps
     out.push(
         h_flex()
