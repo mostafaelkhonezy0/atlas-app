@@ -121,6 +121,12 @@ jobs:
             adb shell input tap 450 435 || true
             sleep 5
             adb exec-out screencap -p > android-shared.png || echo "no second screen"
+            adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
+            adb shell am force-stop app.freezer || true
+            sleep 3
+            adb shell am start -W -n app.freezer/.MainActivity || echo "arabic start said no"
+            sleep 10
+            adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
             ls -la android-main.png || true
@@ -143,6 +149,15 @@ jobs:
               echo
               echo "SHOTEND"
               echo '```'
+              if [ -f android-ar.png ]; then
+                echo '### The same screen in Arabic'
+                echo '```'
+                echo "SHOT3START"
+                base64 -w0 android-ar.png
+                echo
+                echo "SHOT3END"
+                echo '```'
+              fi
               if [ -f android-shared.png ]; then
                 echo '### The shared folder page'
                 echo '```'
