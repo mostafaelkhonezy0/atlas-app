@@ -1,0 +1,139 @@
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build the debug APK
+        id: build
+        working-directory: android
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
+
+      - name: Say what went wrong
+        if: steps.build.outcome == 'failure'
+        working-directory: android
+        run: |
+          # the first Kotlin error also goes into an annotation, which the run page shows as plain text
+          first=$(grep -E "^e: " build.log | head -1)
+          echo "first: $first"
+          echo "::error title=Kotlin::$first"
+          grep -E "^e: " build.log | head -8
+          echo "--- what went wrong"
+          grep -A6 "What went wrong" build.log | head -16
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freezer-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Say where the APKs are
+        run: |
+          find android -name "*.apk" -printf "%p %s\n" 2>/dev/null | head -5
+          ls -la android/app/build/outputs/apk/debug 2>/dev/null | head -5
+
+      - name: Clear an empty phone release so the next step makes it with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: freezer-android-0.1.2
+        run: |
+          set +e
+          api="https://api.github.com/repos/$REPO"
+          auth="Authorization: Bearer $GH_TOKEN"
+          rel=$(curl -sS -H "$auth" "$api/releases/tags/$TAG")
+          id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          count=$(echo "$rel" | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('assets',[])))")
+          echo "existing id [$id] assets [$count]"
+          if [ -n "$id" ] && [ "$count" = "0" ]; then
+            curl -sS -X DELETE -H "$auth" "$api/releases/$id"
+            echo "deleted the empty release"
+          fi
+
+      - name: Put the phone's APK on the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: freezer-android-0.1.2
+          name: Freezer for Android 0.1.2
+          body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files."
+          prerelease: true
+          files: android/app/build/outputs/apk/**/*.apk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Let the emulator have hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run it on a phone and take a picture of the screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 1200
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -accel on
+          script: |
+            # (each line here is its own `sh -c`: a multi-line for/do/done loop is a syntax error, so no loops)
+            set +e
+            adb wait-for-device
+            sleep 20
+            adb shell settings put global window_animation_scale 0
+            adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk || adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
+            sleep 15
+            adb exec-out screencap -p > android-main.png || echo "no screen"
+            adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
+            adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
+            ls -la android-main.png || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-screens
+          path: android-main.png
+
+      # the picture also travels in the log, in 20000-character pieces, so a reader can take it without the artifact
+      - name: Print the picture in the log
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import base64, pathlib
+          p = pathlib.Path("android-main.png")
+          if not p.exists():
+              print("no picture was taken")
+              raise SystemExit(0)
+          b = base64.b64encode(p.read_bytes()).decode()
+          print("<<<SIZE android-main %d %d>>>" % (len(b), (len(b) + 19999) // 20000))
+          for i in range(0, len(b), 20000):
+              print("<<<SHOT android-main %d>>>%s<<<END>>>" % (i // 20000, b[i:i + 20000]))
+          PYEOF
