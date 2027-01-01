@@ -61,7 +61,9 @@ fun humanSize(bytes: Long): String {
         v /= 1024.0
         i++
     }
-    return if (i == 0) "${v.toLong()} ${units[i]}" else String.format(Locale.US, "%.1f %s", v, units[i])
+    val body = if (i == 0) "${v.toLong()} ${units[i]}" else String.format(Locale.US, "%.1f %s", v, units[i])
+    // "23.5 KB" reads the same way in Arabic: the number first, the Latin unit after it, isolated from the RTL flow
+    return "\u2066" + body + "\u2069"
 }
 
 fun when_(ms: Long): String =
