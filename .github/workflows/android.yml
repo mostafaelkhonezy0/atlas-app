@@ -166,12 +166,11 @@ jobs:
             adb shell run-as app.freezer mkdir -p shared_prefs
             adb shell "run-as app.freezer sh -c 'cat /data/local/tmp/app.freezer_preferences.xml > shared_prefs/app.freezer_preferences.xml'"
             adb shell "run-as app.freezer cat shared_prefs/app.freezer_preferences.xml" || echo "no settings"
-            code=$(cat share-code.txt 2>/dev/null || echo 0909090909090909090909090909090909090909090909090909090909090909)
-            adb shell am start -W -n app.freezer/.MainActivity -e code "$code" || echo "start said no"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
             sleep 25
             adb shell input keyevent 4 || true
             sleep 3
-            adb shell am start -W -n app.freezer/.MainActivity -e code "$code" || echo "start said no again"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no again"
             sleep 8
             # the emulator's own launcher sometimes throws "isn't responding" over the app: a back press puts that box away,
             # and the app is started again right after it so the picture is the app and not the launcher
@@ -180,15 +179,15 @@ jobs:
             # the box has a Wait button: press it where it sits, then put the app in front again
             adb shell input tap 323 1356 || true
             sleep 2
-            adb shell am start -W -n app.freezer/.MainActivity -e code "$code" || echo "start said no third time"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
             # pair the way a person does: the Connect button, the code typed into the window, Join
             adb shell input tap 147 470 || true
             sleep 5
-            adb shell input tap 458 1000 || true
+            adb shell input tap 458 950 || true
             sleep 2
-            adb shell input text "$code" || true
+            adb shell input text 0909090909090909090909090909090909090909090909090909090909090909 || true
             sleep 2
             adb exec-out screencap -p > android-connect.png || echo "no connect window"
             adb shell input keyevent 61 || true
@@ -209,7 +208,7 @@ jobs:
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
             adb shell am force-stop app.freezer || true
             sleep 3
-            adb shell am start -W -n app.freezer/.MainActivity -e code "$code" || echo "arabic start said no"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "arabic start said no"
             sleep 12
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
