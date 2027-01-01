@@ -1,0 +1,152 @@
+name: Atlas look end to end
+
+# The folder's look, chosen on the desktop, drawn on the phone: the desktop writes its own colour and picture into the shared
+# folder on the real server, and the phone reads the folder back and draws the same thing. No picture of the choice is faked.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Folder code both halves use (64 hex); empty takes the usual test code"
+        required: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $run = gh run list -R $env:REPO --workflow atlas-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+          Write-Host "artifact from run $run"
+          gh run download $run -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name | Format-Table
+
+      - name: The folder, its colour and its picture, on the real server
+        shell: pwsh
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          $code = $env:CODE
+          if (-not $code) { $code = "0909090909090909090909090909090909090909090909090909090909090909" }
+          Write-Host "code: $code"
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force "C:\rfcfg\sync" | Out-Null
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          Set-Content "C:\rfcfg\sync\device" "desktop-look" -NoNewline -Encoding ascii
+          New-Item -ItemType Directory -Force "C:\share" | Out-Null
+          Set-Content "C:\share\holiday.txt" "a note from the desktop" -Encoding utf8
+          Set-Content "C:\share\budget.txt" "another note" -Encoding utf8
+          # the colour and the picture as the picker stores them: the brown folder with the heart on it
+          $toml = @(
+            'theme = "light"',
+            'language = "en"',
+            'share_root = "C:/share"',
+            "share_code = `"$code`"",
+            'share_server = "https://freezer-share.elkhonizy6.workers.dev"',
+            'share_on = true',
+            'folder_looks = [["C:/share", "brown", "heart"]]'
+          ) -join "`n"
+          [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
+          Write-Host "settings: $((Get-Content C:\rfcfg\settings.toml) -join ' | ')"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          # the shared folder's page: its loop starts when the page is drawn, so that is the page to open
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "--settings=files/share" -PassThru -RedirectStandardOutput "C:\out.txt" -RedirectStandardError "C:\err.txt"
+          Write-Host "started pid=$($p.Id)"
+          Start-Sleep -Seconds 75
+          Write-Host "alive=$(-not $p.HasExited)"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          foreach ($f in @("C:\err.txt", "C:\out.txt")) {
+            Write-Host "--- $f"
+            if (Test-Path $f) { Get-Content $f -Tail 30 }
+          }
+          Write-Host "SUMMARY desktop wrote the folder and its look for code $code"
+
+  phone:
+    needs: desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: The phone's app
+        run: |
+          set -e
+          curl -sL -o app-debug.apk "https://github.com/mostafaelkhonezy0/freezer-app/releases/download/latest/Freezer.apk"
+          ls -l app-debug.apk
+      - name: Let the emulator have hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run it on a phone and take a picture of the folder
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CODE: ${{ inputs.code }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 1200
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -accel on
+          script: |
+            set +e
+            code="$CODE"
+            if [ -z "$code" ]; then code=0909090909090909090909090909090909090909090909090909090909090909; fi
+            echo "code $code"
+            adb wait-for-device
+            sleep 20
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global hide_error_dialogs 1
+            adb install -t -r app-debug.apk || adb install -t -r app-debug.apk
+            adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
+            sleep 25
+            adb shell input keyevent 4 || true
+            sleep 3
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no again"
+            sleep 8
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb shell input tap 323 1356 || true
+            sleep 2
+            adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
+            sleep 6
+            # join the way a person does, typing the code the desktop used
+            sh scripts/phone-join.sh "$code"
+            sleep 6
+            adb exec-out screencap -p > e2e-joined.png || echo "no screen"
+            # the front page, drawn after the join: the folder with the colour and the picture the desktop chose
+            adb shell am force-stop app.freezer || true
+            sleep 3
+            adb shell am start -W -n app.freezer/.MainActivity || true
+            sleep 12
+            adb exec-out screencap -p > e2e-home.png || echo "no home"
+            adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
+            adb logcat -d -t 500 | grep -iE "freezer|AndroidRuntime|FATAL|appearance" | tail -40 > e2e-logcat.txt || true
+            cat e2e-logcat.txt || true
+            ls -l e2e-joined.png e2e-home.png || true
+      - name: Put the pictures where they can be read
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          gh release view look-shots >/dev/null 2>&1 || gh release create look-shots --title "Look shots" --notes "The folder's own colour and picture, as the program shows them." --latest=false
+          for f in e2e-joined.png e2e-home.png e2e-logcat.txt; do
+            if [ -f "$f" ]; then gh release upload look-shots "$f" --clobber; fi
+          done
+          gh release view look-shots --json assets --jq '.assets[].name'
