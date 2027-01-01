@@ -1,0 +1,199 @@
+name: Atlas look shot
+
+# The folder's own look, as a person chooses it: right-click a folder, Customise folder, and the colours and pictures of the design
+# file are there. One real run of the program, and the menu is photographed.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a finished Atlas release run (artifact atlas-release); empty takes the newest"
+        required: false
+      menu_x:
+        description: "Where to right-click inside the window (client pixels)"
+        required: false
+        default: "180"
+      menu_y:
+        description: "Where to right-click inside the window (client pixels)"
+        required: false
+        default: "120"
+      pick_x:
+        description: "After the menu opens: where to click to open Customise folder (-1 skips)"
+        required: false
+        default: "-1"
+      pick_y:
+        description: "After the menu opens: where to click to open Customise folder (-1 skips)"
+        required: false
+        default: "-1"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          if (-not $env:RUN_ID) {
+            $env:RUN_ID = gh run list -R $env:REPO --workflow atlas-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+            Write-Host "no run id given, using $env:RUN_ID"
+          }
+          gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name | Format-Table
+
+      - name: Right-click a folder and photograph the menu
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)]
+          public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class S {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
+            public delegate bool EnumProc(IntPtr h, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
+            public static List<IntPtr> Of(uint pid) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, l) => {
+                uint p; GetWindowThreadProcessId(h, out p);
+                if (p == pid && IsWindowVisible(h)) found.Add(h);
+                return true;
+              }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [S]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [S]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          # three folders, so there is something to right-click, and one of them already given a colour and a picture
+          New-Item -ItemType Directory -Force "C:\looks" | Out-Null
+          foreach ($i in 1..3) { New-Item -ItemType Directory -Force "C:\looks\folder$i" | Out-Null }
+          $toml = @(
+            'theme = "light"',
+            'language = "en"',
+            'folder_looks = [["C:/looks/folder1", "brown", "heart"]]'
+          ) -join "`n"
+          [IO.File]::WriteAllText("C:\rfcfg\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
+          New-Item -ItemType Directory -Force "$env:APPDATA\Freezer" | Out-Null
+          Copy-Item "C:\rfcfg\settings.toml" "$env:APPDATA\Freezer\settings.toml" -Force
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $p = Start-Process -FilePath "app\current\Freezer.exe" -ArgumentList "C:\looks" -PassThru
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          $wins = [S]::Of([uint32]$p.Id)
+          Write-Host "windows: $($wins.Count) pid=$($p.Id)"
+          $hw = $p.MainWindowHandle
+          if ($hw -eq [IntPtr]::Zero -and $wins.Count -gt 0) { $hw = $wins[0] }
+          if ($hw -ne [IntPtr]::Zero) {
+            [S]::ShowWindow($hw, 3) | Out-Null
+            [S]::SetForegroundWindow($hw) | Out-Null
+            [S]::SetWindowPos($hw, [IntPtr]::Zero, 0, 0, 1100, 800, 0x0040) | Out-Null
+            Start-Sleep -Seconds 4
+            Shot $hw "50-looks-folder"
+            $r = New-Object RECT
+            [S]::GetWindowRect($hw, [ref]$r) | Out-Null
+            $mx = $r.Left + [int]$env:MENU_X
+            $my = $r.Top + [int]$env:MENU_Y
+            [S]::SetCursorPos($mx, $my) | Out-Null
+            Start-Sleep -Milliseconds 400
+            # right button down and up: 0x0008 / 0x0010
+            [S]::mouse_event(0x0008, 0, 0, 0, [IntPtr]::Zero)
+            Start-Sleep -Milliseconds 120
+            [S]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
+            Start-Sleep -Seconds 3
+            Shot $hw "51-look-menu"
+            # the submenu, when a place to click was given
+            if ([int]$env:PICK_X -ge 0) {
+              [S]::SetCursorPos($r.Left + [int]$env:PICK_X, $r.Top + [int]$env:PICK_Y) | Out-Null
+              Start-Sleep -Milliseconds 500
+              [S]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+              Start-Sleep -Milliseconds 100
+              [S]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+              Start-Sleep -Seconds 3
+              Shot $hw "52-look-submenu"
+            }
+          } else {
+            Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table
+          }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+        env:
+          MENU_X: ${{ inputs.menu_x }}
+          MENU_Y: ${{ inputs.menu_y }}
+          PICK_X: ${{ inputs.pick_x }}
+          PICK_Y: ${{ inputs.pick_y }}
+
+      - name: Print the pictures
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots -Filter *.png) {
+            $img = [System.Drawing.Image]::FromFile($f.FullName)
+            $bmp = New-Object System.Drawing.Bitmap($img.Width, $img.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.DrawImage($img, 0, 0, $img.Width, $img.Height)
+            $g.Dispose(); $img.Dispose()
+            $ms = New-Object System.IO.MemoryStream
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
+            $pr = New-Object System.Drawing.Imaging.EncoderParameters(1)
+            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 82L)
+            $bmp.Save($ms, $codec, $pr)
+            $bmp.Dispose()
+            $b = [Convert]::ToBase64String($ms.ToArray())
+            $ms.Dispose()
+            $parts = [Math]::Ceiling($b.Length / 20000)
+            Write-Host "<<<SIZE $($f.BaseName) $($b.Length) $parts>>>"
+            for ($i = 0; $i -lt $parts; $i++) {
+              Write-Host ("<<<SHOT " + $f.BaseName + " " + $i + ">>>" + $b.Substring($i * 20000, [Math]::Min(20000, $b.Length - $i * 20000)) + "<<<END>>>")
+            }
+          }
+
+      - name: Keep the pictures where they can be read
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          gh release view look-shots >/dev/null 2>&1 || gh release create look-shots --title "Look shots" --notes "The folder's own colour and picture, as the program shows them." --latest=false
+          for f in shots/*.png; do
+            if [ -f "$f" ]; then gh release upload look-shots "$f" --clobber; fi
+          done
+          gh release view look-shots --json assets --jq '.assets[].name'
