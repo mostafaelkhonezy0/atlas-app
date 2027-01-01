@@ -29,7 +29,9 @@ jobs:
         id: build
         working-directory: android
         continue-on-error: true
-        run: gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
 
       - name: Say what went wrong
         if: steps.build.outcome == 'failure'
