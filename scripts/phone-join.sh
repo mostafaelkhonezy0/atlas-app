@@ -68,6 +68,9 @@ dump
 tap_text "Shared folder"
 sleep 3
 dump
+# what the app said while the folder was opened: a crash leaves its trace here
+adb logcat -d -t 400 | grep -E "FATAL|AndroidRuntime|app.freezer" | tail -30 > crash.txt || true
+cat crash.txt || true
 tap_text "Connect"
 sleep 3
 dump
@@ -78,6 +81,8 @@ sleep 2
 dump
 tap_text "Join"
 sleep 6
+adb logcat -d -t 400 | grep -E "FATAL|AndroidRuntime|app.freezer" | tail -30 > crash.txt || true
+cat crash.txt || true
 dump
 # the window says what it matched; then it closes and the list is what is left
 adb exec-out screencap -p > android-window.png
