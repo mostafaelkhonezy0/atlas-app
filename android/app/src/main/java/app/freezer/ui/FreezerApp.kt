@@ -2,10 +2,8 @@ package app.freezer.ui
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -324,22 +321,10 @@ private fun SettingsPage(onConnect: () -> Unit) {
 
 
 
-/// The folder's own mark: the picture the other machine chose when it chose an image, otherwise the design's icon drawn in the
-/// folder's colour - and the design's own blue folder when nothing was chosen at all.
+/// The folder's own mark: an icon from the design's own set, drawn in the colour chosen for it, and the design's own blue folder
+/// when nothing was chosen at all. No picture from outside the set is drawn here.
 @Composable
 fun FolderMark(look: FolderLook?, size: Dp) {
-    val bytes = look?.image
-    if (bytes != null) {
-        val bitmap = remember(bytes) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier.size(size),
-            )
-            return
-        }
-    }
     val icon = look?.icon?.takeIf { it.isNotEmpty() } ?: "folder.svg"
     AtlasIcon(icon, size, tint = look?.colour?.let { Color(it) })
 }
