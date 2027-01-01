@@ -232,6 +232,14 @@ jobs:
       - name: Put the log in the run summary
         if: always()
         run: |
+          if [ -f crash.txt ]; then
+            {
+              echo '### What the app said while the folder opened'
+              echo '```'
+              cat crash.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f logcat-tail.txt ]; then
             {
               echo '### What the phone said'
