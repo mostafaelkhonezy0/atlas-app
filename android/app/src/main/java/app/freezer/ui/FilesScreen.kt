@@ -88,7 +88,7 @@ private fun FileRow(file: RemoteFile, onOpen: () -> Unit) {
 /// The folder's files, the way a phone's file manager shows them: a bar with the way up and the tools, the path under it,
 /// and one row per file.
 @Composable
-fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int = 0) {
+fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, onBack: () -> Unit = {}, refreshKey: Int = 0) {
     val context = LocalContext.current
     val main = remember { Handler(Looper.getMainLooper()) }
     var code by remember { mutableStateOf(Store.code(context)) }
@@ -153,8 +153,14 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
             Modifier.fillMaxWidth().padding(start = Atlas.gSM, end = Atlas.gSM, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)), contentAlignment = Alignment.Center) {
-                // (the folder's root has nothing above it yet: the arrow is here for the folders inside it)
+            val cdBack = stringResource(R.string.cd_back)
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium))
+                    .semantics { contentDescription = cdBack }
+                    .clickable { onBack() },
+                contentAlignment = Alignment.Center,
+            ) {
+                // the way back to the front page, the same chevron the settings page carries
                 AtlasIcon("chevron-left.svg", 18.dp, mirrorInRtl = true)
             }
             Box(Modifier.weight(1f))
@@ -192,7 +198,7 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
             Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX, vertical = Atlas.gSM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AtlasIcon("folder.svg", 16.dp)
+            AtlasIcon("folder.svg", 16.dp, tint = null)
             Box(Modifier.width(Atlas.gLG))
             Line(stringResource(R.string.crumb_root), Atlas.tBody, Atlas.text, FontWeight.Medium)
             Box(Modifier.width(Atlas.gXS))
