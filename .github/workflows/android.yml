@@ -162,10 +162,8 @@ jobs:
             adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk || adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
             # the folder's code goes in before the app is started: the list then has the three files the server holds
-            adb push app.freezer_preferences.xml /data/local/tmp/app.freezer_preferences.xml
-            adb shell run-as app.freezer mkdir -p shared_prefs
-            adb shell "run-as app.freezer sh -c 'cat /data/local/tmp/app.freezer_preferences.xml > shared_prefs/app.freezer_preferences.xml'"
-            adb shell "run-as app.freezer cat shared_prefs/app.freezer_preferences.xml" || echo "no settings"
+            # (nothing is pushed into the app's settings: a person joins by typing the code in the window, so the app starts
+            # unpaired and the field it types into is empty)
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
             sleep 25
             adb shell input keyevent 4 || true
