@@ -23,13 +23,9 @@ data class RemoteFile(
 /// One machine that has written to the folder.
 data class RemoteDevice(val id: String, val files: Int, val written: Long)
 
-/// How the folder looks, chosen where it lives: the desktop's own icon name, a colour, and - when the person picked an image of
-/// their own - the image itself, so a phone draws exactly what the desktop shows.
-data class FolderLook(val icon: String, val colour: Int?, val image: ByteArray?) {
-    override fun equals(other: Any?): Boolean = other is FolderLook && other.icon == icon && other.colour == colour &&
-        ((other.image == null && image == null) || (other.image != null && image != null && other.image.contentEquals(image)))
-    override fun hashCode(): Int = icon.hashCode() * 31 + (colour ?: 0) + (image?.size ?: 0)
-}
+/// How the folder looks, chosen where it lives: an icon from the design's own set and a colour from its own palette, so the same
+/// folder draws the same way on every device.
+data class FolderLook(val icon: String, val colour: Int?)
 
 /// What one read of the folder answered: its files by name, the machines, how the folder looks, and the error when there was one.
 data class FolderView(val files: List<RemoteFile>, val devices: List<RemoteDevice>, val error: String, val look: FolderLook? = null)
@@ -144,7 +140,7 @@ object ShareClient {
         }
     }
 
-    /// The folder's appearance as the machine that chose it wrote it: {"icon": ..., "color": "#RRGGBB", "image": "<base64>"}.
+    /// The folder's appearance as the machine that chose it wrote it: {"icon": "<a name from the design's set>", "color": "#RRGGBB"}.
     private fun readLook(server: String, folder: FolderKey, entry: RemoteFile): FolderLook? {
         val sealed = blob(server, folder, entry.id) ?: return null
         val plain = folder.openBlob(entry.id, entry.version, sealed) ?: return null
@@ -152,10 +148,7 @@ object ShareClient {
             val json = JSONObject(String(plain, Charsets.UTF_8))
             val colour = json.optString("color").trim().removePrefix("#").takeIf { it.length == 6 }
                 ?.toIntOrNull(16)?.let { 0xFF000000.toInt() or it }
-            val image = json.optString("image").takeIf { it.isNotEmpty() }?.let { b64 ->
-                try { android.util.Base64.decode(b64, android.util.Base64.DEFAULT) } catch (e: Exception) { null }
-            }
-            FolderLook(json.optString("icon"), colour, image)
+            FolderLook(json.optString("icon"), colour)
         } catch (e: Exception) {
             null
         }
