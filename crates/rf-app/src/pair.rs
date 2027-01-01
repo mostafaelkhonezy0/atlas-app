@@ -167,7 +167,11 @@ pub fn panel(p: &Palette, s: &Settings, _cx: &mut App) -> AnyElement {
                 .child(t!("Önce bir paylaşım kodu oluşturun: kod olmadan eşleşecek bir klasör yok.").to_string()),
         );
     } else {
-        let payload = crate::qr::payload(&code, &server, &crate::share_folder::device_id());
+        // the picture has to fit the encoder's 106 bytes: the code alone is 64 of them, so the server and this device are
+        // only carried when they differ from what the other side assumes (Mohamed, 2026-01-01: the desktop shows the
+        // picture the phone reads - a picture that cannot be drawn is no picture)
+        let server_for_qr = if server.trim_end_matches('/') == crate::share_folder::DEFAULT_SERVER { "" } else { server.as_str() };
+        let payload = crate::qr::payload(&code, server_for_qr, "");
         let shown = grouped(&code);
         let to_copy = code.clone();
         let copy = crate::design::button::text("pair-copy", t!("Kodu kopyala"), false, true, p)
