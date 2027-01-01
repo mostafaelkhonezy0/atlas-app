@@ -75,6 +75,12 @@ dump
 tap_text "Join"
 sleep 6
 dump
+# the window says what it matched; then it closes and the list is what is left
+adb exec-out screencap -p > android-window.png
+tap_text "Close"
+sleep 3
+dump
+adb exec-out screencap -p > android-list.png
 # every line of text on the screen, so the run's own log carries what the list says
 python3 - <<'PY'
 import re
