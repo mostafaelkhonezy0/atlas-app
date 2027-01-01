@@ -206,7 +206,7 @@ pub fn panel(p: &Palette, s: &Settings, _cx: &mut App) -> AnyElement {
                 right = right.child(div().text_xs().text_color(p.text).child(name));
             }
         }
-        body = body.child(h_flex().gap(px(14.)).child(code_picture(p, &payload, 4.0)).child(right));
+        body = body.child(h_flex().gap(px(14.)).child(code_picture(p, &payload, 6.0)).child(right));
         body = body.child(div().pt_2().text_xs().text_color(p.text_tertiary).child(
             t!("Kod anahtarı taşır: kodu yalnızca kendi cihazınıza verin. Ağda yalnızca cihazın adı görünür, kod görünmez.").to_string(),
         ));
