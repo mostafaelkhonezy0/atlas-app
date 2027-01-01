@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Freezer</string>
+    <string name="crumb_root">Freezer</string>
+    <string name="crumb_shared">Shared folder</string>
+    <string name="from_device">From: %1$s · %2$s</string>
+    <string name="search_hint">Search this folder</string>
 
     <!-- the folder's files: the page the app opens on, the way a phone's file manager opens on its files -->
     <string name="files_title">Files</string>
