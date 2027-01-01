@@ -191,6 +191,38 @@ impl Http for Net {
     }
 }
 
+
+/// The path the folder's own look lives under on the server: the same reserved name the phone reads.
+const LOOK_PATH: &str = ".freezer-appearance";
+
+/// The look this machine gave the shared folder in "Customise folder" (the context menu's colour and picture), as the three the
+/// design file composes with: the colour's place in its table, the picture's place, and the palette's deep shade the picture takes.
+/// A folder that was never given one publishes nothing, and the phone keeps the design's plain folder.
+fn look_record(settings: &Settings, root: &Path) -> Option<Vec<u8>> {
+    let (_, colour, pic) = settings.folder_looks.iter().find(|(p, _, _)| p == root)?;
+    let base = rf_ui::folder_look::PALETTES.iter().position(|p| p.key == colour.as_str())?;
+    let glyph = rf_ui::folder_look::PICTURES.iter().position(|p| p.key == pic.as_str())?;
+    let accent = rf_ui::folder_look::palette(colour).deep;
+    serde_json::to_vec(&serde_json::json!({ "base": base, "glyph": glyph, "accent": accent })).ok()
+}
+
+/// Puts the folder's look up when what the folder holds is not it: the colour and the picture chosen here, for the phone to draw.
+fn publish_look(key: &FolderKey, folder_id: &OpaqueId, transport: &Cloudflare, device: &str, settings: &Settings, root: &Path, remote: &rf_sync::index::Index, now: i64) {
+    let Some(record) = look_record(settings, root) else { return };
+    let id = key.id_of(LOOK_PATH);
+    let held = remote.get(&id);
+    if let Some(entry) = held
+        && let Ok(sealed) = transport.get(folder_id, &id)
+        && rf_sync::seal::open(key, &id, entry.version, &sealed).map(|plain| plain == record).unwrap_or(false)
+    {
+        return;
+    }
+    let version = held.map(|e| e.version + 1).unwrap_or(1);
+    let Ok(sealed) = rf_sync::seal::seal(key, &id, version, &record) else { return };
+    let Ok(sealed_path) = rf_sync::seal::seal_path(key, &id, LOOK_PATH) else { return };
+    let _ = transport.put(folder_id, &id, &sealed, &rf_sync::ids::hex(&sealed_path), device, now);
+}
+
 /// One run of the shared folder, from the settings as they are: reads the folder, asks the server what it holds, works out the plan
 /// and runs it. Blocking: the caller puts it on a thread of its own so the window never waits.
 pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
@@ -211,6 +243,8 @@ pub fn sync_now(settings: &Settings) -> Result<rf_sync::Outcome> {
     let device = device_id();
     let plan = Plan::make(&locals, &remote, &gone, now, &device);
     let out = engine::run(&plan, &key, &folder_id, &folder, &transport, &device, now)?;
+    // the folder's own colour and picture, so the same folder draws the same way on the phone
+    publish_look(&key, &folder_id, &transport, &device, settings, root, &remote, now);
     // what both sides agree on now: every file this device has, at the version the server holds after the run
     if let Ok(remote) = transport.index(&folder_id) {
         let mut now_agreed = BTreeMap::new();
