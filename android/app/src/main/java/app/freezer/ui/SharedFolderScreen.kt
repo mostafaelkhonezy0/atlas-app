@@ -83,6 +83,19 @@ fun readIndex(code: String): ShareIndex {
 /// A machine's own name, short: the desktop writes the computer's name, so a phone shows as its own id.
 fun shortName(id: String): String = if (id.length <= 12) id else id.take(10) + "…"
 
+/// A size the way the desktop writes one ("24.7 GB"): the same wording the file manager uses.
+fun humanSize(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val units = arrayOf("B", "KB", "MB", "GB", "TB")
+    var v = bytes.toDouble()
+    var i = 0
+    while (v >= 1024.0 && i < units.size - 1) {
+        v /= 1024.0
+        i++
+    }
+    return if (i == 0) "${v.toLong()} ${units[i]}" else String.format(Locale.US, "%.1f %s", v, units[i])
+}
+
 fun when_(ms: Long): String =
     if (ms <= 0L) "" else SimpleDateFormat("d MMM HH:mm", Locale("tr")).format(Date(ms))
 
@@ -273,7 +286,7 @@ fun SharedFolderScreen() {
                                     Column(Modifier.weight(1f)) {
                                         Line(shortName(f.id), Atlas.tBody, Atlas.text, FontWeight.Medium)
                                         Box(Modifier.height(Atlas.gXS))
-                                        Line("${size(f.size)} · ${when_(f.written)} · ${shortName(f.device)}", Atlas.tSmall, Atlas.tertiary)
+                                        Line("${humanSize(f.size)} · ${when_(f.written)} · ${shortName(f.device)}", Atlas.tSmall, Atlas.tertiary)
                                     }
                                 }
                             }
