@@ -49,6 +49,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
             public delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -118,8 +119,15 @@ jobs:
           if ($hw -ne [IntPtr]::Zero) {
             [S]::ShowWindow($hw, 3) | Out-Null
             [S]::SetForegroundWindow($hw) | Out-Null
+            # a taller window: the pairing picture (the QR the phone's camera reads) sits under the rows
+            [S]::SetWindowPos($hw, [IntPtr]::Zero, 0, 0, 1000, 1400, 0x0040) | Out-Null
             Start-Sleep -Seconds 4
             Shot $hw "40-share-devices"
+            Add-Type -AssemblyName System.Windows.Forms
+            [S]::SetForegroundWindow($hw) | Out-Null
+            [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
+            Start-Sleep -Seconds 3
+            Shot $hw "41-share-qr"
           } else {
             Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, MainWindowTitle | Format-Table
           }
