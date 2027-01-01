@@ -1,0 +1,217 @@
+name: Atlas sync proof
+
+# Two copies of the program on one machine, each with its own settings and its own folder, both talking to the real server:
+# a file made on A must arrive at B, an edit on B must come back to A with the same bytes, and a delete on A must reach B.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a finished Atlas release run (artifact atlas-release)"
+        required: false
+  push:
+    paths:
+      - ".github/workflows/atlas-sync-proof.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  proof:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          if (-not $env:RUN_ID) {
+            $env:RUN_ID = gh run list -R $env:REPO --workflow atlas-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+            Write-Host "no run id given, using $env:RUN_ID"
+          }
+          gh run download $env:RUN_ID -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app | Select-Object Name | Format-Table
+
+      - name: Two machines, one folder
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          $exe = (Resolve-Path "app\current\Freezer.exe").Path
+          Write-Host "exe: $exe"
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $code = "d214872858c24086b0f620cdb40a3cea873593b62e0ae1a971557a9594356491"
+          $server = "https://freezer-share.elkhonizy6.workers.dev"
+          foreach ($m in @("A", "B")) {
+            New-Item -ItemType Directory -Force "C:\cfg$m\sync" | Out-Null
+            New-Item -ItemType Directory -Force "C:\share$m" | Out-Null
+            Set-Content "C:\cfg$m\sync\device" "machine-$m" -NoNewline -Encoding ascii
+            $toml = @(
+              'theme = "light"',
+              'language = "en"',
+              "share_root = `"C:/share$m`"",
+              "share_code = `"$code`"",
+              "share_server = `"$server`"",
+              'share_on = true'
+            ) -join "`n"
+            [IO.File]::WriteAllText("C:\cfg$m\settings.toml", $toml + "`n", (New-Object System.Text.UTF8Encoding($false)))
+          }
+          Write-Host "settings: $((Get-Content C:\cfgA\settings.toml) -join ' | ')"
+          function Start-Machine($m) {
+            $env:RUSTYFILES_CONFIG_DIR = "C:\cfg$m"
+            $p = Start-Process -FilePath $exe -PassThru
+            Start-Sleep -Seconds 3
+            return $p
+          }
+          function Wait-File($path, $seconds) {
+            $start = Get-Date
+            for ($i = 0; $i -lt $seconds; $i++) {
+              if (Test-Path $path) { return [int]((Get-Date) - $start).TotalSeconds }
+              Start-Sleep -Seconds 1
+            }
+            return -1
+          }
+          function Wait-Text($path, $want, $seconds) {
+            $start = Get-Date
+            for ($i = 0; $i -lt $seconds; $i++) {
+              if (Test-Path $path) {
+                if ((Get-Content $path -Raw).Trim() -eq $want) { return [int]((Get-Date) - $start).TotalSeconds }
+              }
+              Start-Sleep -Seconds 1
+            }
+            return -1
+          }
+          function Wait-Gone($path, $seconds) {
+            $start = Get-Date
+            for ($i = 0; $i -lt $seconds; $i++) {
+              if (-not (Test-Path $path)) { return [int]((Get-Date) - $start).TotalSeconds }
+              Start-Sleep -Seconds 1
+            }
+            return -1
+          }
+          # --- machine A comes up, alone
+          $env:RUSTYFILES_CONFIG_DIR = "C:\cfgA"
+          $a = Start-Process -FilePath $exe -PassThru
+          Write-Host "A started pid=$($a.Id)"
+          Start-Sleep -Seconds 35
+          # 1. a new file on A
+          $t0 = Get-Date
+          Set-Content "C:\shareA\hello.txt" "hello from machine A" -Encoding utf8
+          Write-Host "STEP1 wrote C:\shareA\hello.txt at $($t0.ToString('HH:mm:ss'))"
+          # machine B comes up now
+          $env:RUSTYFILES_CONFIG_DIR = "C:\cfgB"
+          $b = Start-Process -FilePath $exe -PassThru
+          Write-Host "B started pid=$($b.Id)"
+          $s1 = Wait-File "C:\shareB\hello.txt" 120
+          Write-Host "STEP1 arrive: $s1 s (B saw the file); content=[$((Get-Content 'C:\shareB\hello.txt' -Raw).Trim())]"
+          # 2. an edit on B comes back to A
+          $t1 = Get-Date
+          Set-Content "C:\shareB\hello.txt" "hello from machine B, edited" -Encoding utf8
+          Write-Host "STEP2 edited on B at $($t1.ToString('HH:mm:ss'))"
+          $s2 = Wait-Text "C:\shareA\hello.txt" "hello from machine B, edited" 120
+          Write-Host "STEP2 arrive: $s2 s (A has the new bytes)"
+          # 3. a delete on A reaches B
+          $t2 = Get-Date
+          Remove-Item "C:\shareA\hello.txt" -Force
+          Write-Host "STEP3 deleted on A at $($t2.ToString('HH:mm:ss'))"
+          $s3 = Wait-Gone "C:\shareB\hello.txt" 120
+          Write-Host "STEP3 arrive: $s3 s (B lost the file)"
+          Write-Host "SUMMARY step1=$s1 step2=$s2 step3=$s3"
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+
+      - name: The devices the server has seen, and the folder both machines share
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          public class S {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            public delegate bool EnumProc(IntPtr h, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
+            public static List<IntPtr> Of(uint pid) {
+              var found = new List<IntPtr>();
+              EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == pid && IsWindowVisible(h)) found.Add(h); return true; }, IntPtr.Zero);
+              return found;
+            }
+          }
+          "@
+          function Shot($hwnd, $name) {
+            $r = New-Object RECT
+            [S]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+            $w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+            if ($w -le 0 -or $hh -le 0) { return }
+            $bmp = New-Object System.Drawing.Bitmap($w, $hh)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            $ok = [S]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name ok=$ok ${w}x${hh}"
+          }
+          $env:RUSTYFILES_RENDERER = "cpu"
+          # A's page: the Devices section lists every machine that has written to the folder
+          $env:RUSTYFILES_CONFIG_DIR = "C:\cfgA"
+          Set-Content "C:\shareA\kept-by-a.txt" "a file A keeps" -Encoding utf8
+          $pa = Start-Process -FilePath (Resolve-Path "app\current\Freezer.exe").Path -ArgumentList "--settings=files/share" -PassThru
+          Start-Sleep -Seconds 40
+          $wins = [S]::Of([uint32]$pa.Id)
+          $hw = $pa.MainWindowHandle
+          if ($hw -eq [IntPtr]::Zero -and $wins.Count -gt 0) { $hw = $wins[0] }
+          if ($hw -ne [IntPtr]::Zero) { [S]::ShowWindow($hw, 3) | Out-Null; [S]::SetForegroundWindow($hw) | Out-Null; Start-Sleep -Seconds 4; Shot $hw "70-devices-two-machines" }
+          Get-Process Freezer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          # B's own folder, as the desktop shows it
+          Start-Process explorer.exe -ArgumentList "C:\shareB" | Out-Null
+          Start-Sleep -Seconds 6
+          Add-Type -AssemblyName System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.X, $b.Y, 0, 0, $bmp.Size)
+          $g.Dispose()
+          $bmp.Save("shots\71-share-b-folder.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $bmp.Dispose()
+          Write-Host "B folder now: $((Get-ChildItem C:\shareB | Select-Object -ExpandProperty Name) -join ', ')"
+          Write-Host "A folder now: $((Get-ChildItem C:\shareA | Select-Object -ExpandProperty Name) -join ', ')"
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table
+
+      - name: Print the pictures
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots -Filter *.png) {
+            $img = [System.Drawing.Image]::FromFile($f.FullName)
+            $bmp = New-Object System.Drawing.Bitmap($img.Width, $img.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.DrawImage($img, 0, 0, $img.Width, $img.Height)
+            $g.Dispose(); $img.Dispose()
+            $ms = New-Object System.IO.MemoryStream
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
+            $pr = New-Object System.Drawing.Imaging.EncoderParameters(1)
+            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 80L)
+            $bmp.Save($ms, $codec, $pr)
+            $bmp.Dispose()
+            $b = [Convert]::ToBase64String($ms.ToArray())
+            $ms.Dispose()
+            $parts = [Math]::Ceiling($b.Length / 20000)
+            Write-Host "<<<SIZE $($f.BaseName) $($b.Length) $parts>>>"
+            for ($i = 0; $i -lt $parts; $i++) {
+              Write-Host ("<<<SHOT " + $f.BaseName + " " + $i + ">>>" + $b.Substring($i * 20000, [Math]::Min(20000, $b.Length - $i * 20000)) + "<<<END>>>")
+            }
+          }
