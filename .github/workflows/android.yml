@@ -184,10 +184,8 @@ jobs:
             adb exec-out screencap -p > android-main.png || echo "no screen"
             # pair the way a person does, with the button's own bounds read off the screen: no guessed coordinates
             sh scripts/phone-join.sh 0909090909090909090909090909090909090909090909090909090909090909
-            adb exec-out screencap -p > android-connect.png || echo "no connect window"
-            adb shell input keyevent 111 || true
-            sleep 2
-            adb exec-out screencap -p > android-list.png || echo "no list"
+            cp android-window.png android-connect.png 2>/dev/null || true
+            ls -l android-list.png android-window.png 2>/dev/null || true
             # the first file's row opens what can be done with it: copy, rename, delete
             adb shell input tap 540 430 || true
             sleep 4
