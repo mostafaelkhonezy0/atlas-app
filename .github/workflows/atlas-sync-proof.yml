@@ -95,7 +95,8 @@ jobs:
           # --- machine A comes up, alone
           $env:RUSTYFILES_CONFIG_DIR = "C:\cfgA"
           $env:RUSTYFILES_LOOK_INSTANCE = "A"
-          $a = Start-Process -FilePath $exe -PassThru -RedirectStandardOutput "C:\outA.txt" -RedirectStandardError "C:\errA.txt"
+          # (the shared folder's loop starts when its page is drawn: open that page, or nothing syncs at all)
+          $a = Start-Process -FilePath $exe -ArgumentList "--settings=files/share" -PassThru -RedirectStandardOutput "C:\outA.txt" -RedirectStandardError "C:\errA.txt"
           Write-Host "A started pid=$($a.Id) exited=$($a.HasExited)"
           Start-Sleep -Seconds 35
           # 1. a new file on A
@@ -105,7 +106,7 @@ jobs:
           # machine B comes up now
           $env:RUSTYFILES_CONFIG_DIR = "C:\cfgB"
           $env:RUSTYFILES_LOOK_INSTANCE = "B"
-          $b = Start-Process -FilePath $exe -PassThru -RedirectStandardOutput "C:\outB.txt" -RedirectStandardError "C:\errB.txt"
+          $b = Start-Process -FilePath $exe -ArgumentList "--settings=files/share" -PassThru -RedirectStandardOutput "C:\outB.txt" -RedirectStandardError "C:\errB.txt"
           Write-Host "B started pid=$($b.Id) exited=$($b.HasExited)"
           $s1 = Wait-File "C:\shareB\hello.txt" 90
           Write-Host "STEP1 arrive: $s1 s (B saw the file); content=[$((Get-Content 'C:\shareB\hello.txt' -Raw).Trim())]"
