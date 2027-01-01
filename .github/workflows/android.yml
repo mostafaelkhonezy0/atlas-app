@@ -182,20 +182,11 @@ jobs:
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no third time"
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
-            # pair the way a person does: the Connect button, the code typed into the window, Join
-            adb shell input tap 147 503 || true
-            sleep 5
-            adb shell input tap 458 950 || true
-            sleep 2
-            adb shell input text 0909090909090909090909090909090909090909090909090909090909090909 || true
-            sleep 2
+            # pair the way a person does, with the button's own bounds read off the screen: no guessed coordinates
+            sh scripts/phone-join.sh 0909090909090909090909090909090909090909090909090909090909090909
             adb exec-out screencap -p > android-connect.png || echo "no connect window"
-            adb shell input keyevent 61 || true
-            adb shell input keyevent 66 || true
-            sleep 6
-            # escape puts the keyboard away; back would leave the app altogether
             adb shell input keyevent 111 || true
-            sleep 3
+            sleep 2
             adb exec-out screencap -p > android-list.png || echo "no list"
             # the first file's row opens what can be done with it: copy, rename, delete
             adb shell input tap 540 430 || true
