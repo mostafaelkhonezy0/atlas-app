@@ -187,6 +187,11 @@ jobs:
                 [S]::mouse_event(0x0001, 2, 0, 0, [IntPtr]::Zero)
                 Start-Sleep -Milliseconds 300
                 [S]::mouse_event(0x0001, 0, 0, 0, [IntPtr]::Zero)
+                Start-Sleep -Milliseconds 800
+                # the next level opens on the item itself, so press it where it sits
+                [S]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+                Start-Sleep -Milliseconds 120
+                [S]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
                 Start-Sleep -Seconds 3
                 Screen "53-look-second"
               }
