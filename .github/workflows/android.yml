@@ -45,6 +45,24 @@ jobs:
           name: freezer-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Clear an empty phone release so the next step makes it with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: freezer-android-0.1.2
+        run: |
+          set +e
+          api="https://api.github.com/repos/$REPO"
+          auth="Authorization: Bearer $GH_TOKEN"
+          rel=$(curl -sS -H "$auth" "$api/releases/tags/$TAG")
+          id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          count=$(echo "$rel" | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('assets',[])))")
+          echo "existing id [$id] assets [$count]"
+          if [ -n "$id" ] && [ "$count" = "0" ]; then
+            curl -sS -X DELETE -H "$auth" "$api/releases/$id"
+            echo "deleted the empty release"
+          fi
+
       - name: Put the phone's APK on the release
         uses: softprops/action-gh-release@v2
         with:
