@@ -183,6 +183,20 @@ jobs:
             adb shell am start -W -n app.freezer/.MainActivity -e code "$code" || echo "start said no third time"
             sleep 6
             adb exec-out screencap -p > android-main.png || echo "no screen"
+            # pair the way a person does: the Connect button, the code typed into the window, Join
+            adb shell input tap 147 470 || true
+            sleep 5
+            adb shell input tap 458 1000 || true
+            sleep 2
+            adb shell input text "$code" || true
+            sleep 2
+            adb exec-out screencap -p > android-connect.png || echo "no connect window"
+            adb shell input keyevent 61 || true
+            adb shell input keyevent 66 || true
+            sleep 6
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb exec-out screencap -p > android-list.png || echo "no list"
             # the first file's row opens what can be done with it: copy, rename, delete
             adb shell input tap 540 430 || true
             sleep 4
@@ -190,13 +204,7 @@ jobs:
             adb shell input keyevent 4 || true
             sleep 2
             # the pairing window, from the gear and the shared folder row: the code, the QR, the switch
-            adb shell input tap 1010 197 || true
-            sleep 4
-            adb shell input tap 540 250 || true
-            sleep 5
-            adb exec-out screencap -p > android-connect.png || echo "no connect window"
-            adb shell input keyevent 4 || true
-            sleep 2
+
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
             adb shell am force-stop app.freezer || true
             sleep 3
@@ -216,7 +224,7 @@ jobs:
         run: |
           set +e
           gh release view phone-shots >/dev/null 2>&1 || gh release create phone-shots --title "Phone screens" --notes "The phone's own screens from the Android build: the files page, the pairing window, and the same in Arabic. Each run replaces them." --latest=false
-          for f in android-main.png android-actions.png android-connect.png android-ar.png; do
+          for f in android-main.png android-connect.png android-list.png android-actions.png android-ar.png; do
             if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
           done
           gh release view phone-shots --json assets --jq '.assets[].name'
