@@ -46,28 +46,15 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Put the phone's APK on the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: freezer-android-0.1.2
+          name: Freezer for Android 0.1.2
+          body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files."
+          prerelease: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          TAG: freezer-android-0.1.2
-        run: |
-          set +e
-          api="https://api.github.com/repos/$REPO"
-          auth="Authorization: Bearer $GH_TOKEN"
-          rel=$(curl -sS -H "$auth" -H "Accept: application/vnd.github+json" "$api/releases/tags/$TAG")
-          id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
-          if [ -z "$id" ]; then
-            rel=$(curl -sS -X POST -H "$auth" -H "Accept: application/vnd.github+json" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"Freezer for Android 0.1.2\",\"body\":\"The shared folder on the phone: pair with the code from the computer, see the devices and the files.\"}" \
-              "$api/releases")
-            id=$(echo "$rel" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
-          fi
-          echo "release id [$id]" >> "$GITHUB_STEP_SUMMARY"
-          echo "$rel" | head -c 400 >> "$GITHUB_STEP_SUMMARY"
-          up=$(curl -sS -X POST -H "$auth" -H "Content-Type: application/octet-stream" \
-            --data-binary @android/app/build/outputs/apk/debug/app-debug.apk \
-            "https://uploads.github.com/repos/$REPO/releases/$id/assets?name=Freezer-android-0.1.2.apk")
-          echo "upload: $up" | head -c 400 >> "$GITHUB_STEP_SUMMARY"
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Let the emulator have hardware acceleration
         run: |
