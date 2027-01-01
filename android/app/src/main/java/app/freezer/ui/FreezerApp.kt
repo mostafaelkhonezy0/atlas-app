@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -92,7 +93,7 @@ fun TopBar(title: String, onBack: () -> Unit) {
 
 /// An icon from the desktop's own set (crates/rf-app/assets/icon-themes/Atlas/scalable), drawn as the SVG it is there.
 @Composable
-fun AtlasIcon(name: String, size: Dp) {
+fun AtlasIcon(name: String, size: Dp, tint: Color? = null) {
     val context = LocalContext.current
     val loader = remember(context) {
         ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
@@ -101,6 +102,7 @@ fun AtlasIcon(name: String, size: Dp) {
         model = ImageRequest.Builder(context).data("file:///android_asset/icons/$name").build(),
         imageLoader = loader,
         contentDescription = null,
+        colorFilter = tint?.let { ColorFilter.tint(it) },
         modifier = Modifier.size(size),
     )
 }
