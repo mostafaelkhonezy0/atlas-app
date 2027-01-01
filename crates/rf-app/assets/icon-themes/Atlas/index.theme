@@ -1,6 +1,6 @@
 [Icon Theme]
-Name=Atlas
-Comment=The Atlas folder set
+Name=Freezer
+Comment=The Freezer folder set
 Inherits=hicolor
 Directories=scalable/places,scalable/mimetypes,scalable/devices,scalable/apps,scalable/tags
 
