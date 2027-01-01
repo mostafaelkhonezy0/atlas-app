@@ -1,6 +1,9 @@
 package app.freezer.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.Font
@@ -10,22 +13,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.freezer.R
 
-// The desktop's own tokens, copied number for number: crates/rf-app/src/theme.rs (Palette::dark) for the colours and
+/// The four appearances the desktop's own settings page offers (crates/rf-app/src/settings.rs, ThemePref): the phone's setting,
+/// light, dark and black for OLED. The phone keeps the same four, in the same order, with the desktop's own words.
+enum class ThemeMode { System, Light, Dark, Black }
+
+// The desktop's own tokens, copied number for number: crates/rf-app/src/theme.rs (Palette::dark, light, black) for the colours and
 // crates/rf-ui/src/tokens.rs for the corners and the pixel ladder. Nothing here is invented and nothing is Material's.
 object Atlas {
-    // ---- colour (dark is the default; the desktop's dark palette)
-    val bg = Color(0xFF16161A)          // window_bg / content_bg
-    val sidebar = Color(0xFF1A1A1F)     // sidebar_bg
-    val surface = Color(0xFF1F1F24)     // tile_bg, address_bg
-    val hover = Color(0xFF23232A)       // hover, divider, selection
-    val pressed = Color(0xFF2A2A32)     // pressed
-    val border = Color(0xFF34343C)      // border
-    val text = Color(0xFFF2F0EC)
-    val secondary = Color(0xFFB6B2AC)
-    val tertiary = Color(0xFF8A8680)
-    val accent = Color(0xFFFFFFFF)      // the theme's own ink: white in the dark theme
-    val onAccent = Color(0xFF16161A)
-    val danger = Color(0xFFFF9A8F)
+    /// The appearance chosen in settings; the phone's own when it is System.
+    var mode by mutableStateOf(ThemeMode.Dark)
+
+    /// The appearance actually drawn: System resolves to the phone's light or dark, and the tokens below follow this.
+    var resolved by mutableStateOf(ThemeMode.Dark)
+
+    private val onBlack: Boolean get() = resolved == ThemeMode.Black
+    private val onDark: Boolean get() = resolved != ThemeMode.Light
+
+    // ---- colour
+    val bg: Color get() = when { onBlack -> Color(0xFF000000); onDark -> Color(0xFF16161A); else -> Color(0xFFF3F3F3) }
+    val sidebar: Color get() = when { onBlack -> Color(0xFF000000); onDark -> Color(0xFF1A1A1F); else -> Color(0xFFFAFAFA) }
+    val surface: Color get() = when { onBlack -> Color(0xFF141414); onDark -> Color(0xFF1F1F24); else -> Color(0xFFFFFFFF) }
+    val hover: Color get() = when { onBlack -> Color(0xFF1A1A1A); onDark -> Color(0xFF23232A); else -> Color(0xFFEDEDED) }
+    val pressed: Color get() = when { onBlack -> Color(0xFF242424); onDark -> Color(0xFF2A2A32); else -> Color(0xFFE8E8E8) }
+    val border: Color get() = when { onBlack -> Color(0xFF2E2E2E); onDark -> Color(0xFF34343C); else -> Color(0xFFCCCCCC) }
+    val text: Color get() = when { onBlack -> Color(0xFFFFFFFF); onDark -> Color(0xFFF2F0EC); else -> Color(0xE6000000) }
+    val secondary: Color get() = when { onBlack -> Color(0xB8FFFFFF); onDark -> Color(0xFFB6B2AC); else -> Color(0x9E000000) }
+    val tertiary: Color get() = when { onBlack -> Color(0x80FFFFFF); onDark -> Color(0xFF8A8680); else -> Color(0x73000000) }
+    /// The theme's own ink: white in the dark and black themes, black in the light one - and the mark on it is the theme's page.
+    val accent: Color get() = if (onDark) Color(0xFFFFFFFF) else Color(0xFF000000)
+    val onAccent: Color get() = when { onBlack -> Color(0xFF000000); onDark -> Color(0xFF16161A); else -> Color(0xFFFFFFFF) }
+    val danger: Color get() = if (onDark) Color(0xFFFF9A8F) else Color(0xFFC42B1C)
 
     // ---- corners (radius module)
     val rSmall = 6.dp      // radius::SMALL
