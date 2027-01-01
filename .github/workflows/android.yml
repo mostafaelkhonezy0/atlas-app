@@ -122,6 +122,25 @@ jobs:
           name: android-screens
           path: android-main.png
 
+      # the picture also goes into the run summary, where it can be read as plain text without the artifact
+      - name: Put the picture in the run summary
+        if: always()
+        run: |
+          if [ -f android-main.png ]; then
+            {
+              echo '### The phone screen'
+              echo '```'
+              echo "SHOTSTART"
+              base64 -w0 android-main.png
+              echo
+              echo "SHOTEND"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "summary carries $(wc -c < android-main.png) bytes"
+          else
+            echo "no picture to put in the summary" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # the picture also travels in the log, in 20000-character pieces, so a reader can take it without the artifact
       - name: Print the picture in the log
         if: always()
