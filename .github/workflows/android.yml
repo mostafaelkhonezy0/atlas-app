@@ -109,9 +109,12 @@ jobs:
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no again"
             sleep 8
             adb exec-out screencap -p > android-main.png || echo "no screen"
-            adb shell input tap 450 435 || true
+            # the Connect button on the files page opens the pairing window: the code, the scan, the switch, the devices
+            adb shell input tap 140 360 || true
             sleep 5
-            adb exec-out screencap -p > android-shared.png || echo "no second screen"
+            adb exec-out screencap -p > android-connect.png || echo "no connect window"
+            adb shell input keyevent 4 || true
+            sleep 2
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
             adb shell am force-stop app.freezer || true
             sleep 3
@@ -120,7 +123,7 @@ jobs:
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
             adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
-            ls -la android-main.png || true
+            ls -la android-main.png android-connect.png android-ar.png || true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -149,11 +152,11 @@ jobs:
                 echo "SHOT3END"
                 echo '```'
               fi
-              if [ -f android-shared.png ]; then
-                echo '### The shared folder page'
+              if [ -f android-connect.png ]; then
+                echo '### The pairing window'
                 echo '```'
                 echo "SHOT2START"
-                base64 -w0 android-shared.png
+                base64 -w0 android-connect.png
                 echo
                 echo "SHOT2END"
                 echo '```'
