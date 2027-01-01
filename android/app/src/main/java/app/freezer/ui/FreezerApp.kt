@@ -1,5 +1,6 @@
 package app.freezer.ui
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +18,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.Dialog
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +46,8 @@ object Store {
     private const val CODE = "share_code"
     private const val SERVER = "share_server"
     private const val DEVICE = "device_id"
+    private const val THEME = "theme"
+    private const val LANGUAGE = "language"
 
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -55,7 +64,31 @@ object Store {
         prefs(context).edit().putString(SERVER, value).apply()
     }
 
-    fun device(context: Context): String = prefs(context).getString(DEVICE, "") ?: ""
+    /// The appearance chosen here: the desktop's four, kept by name so a change of order never changes what was picked.
+    fun theme(context: Context): ThemeMode =
+        when (prefs(context).getString(THEME, "")) {
+            "light" -> ThemeMode.Light
+            "dark" -> ThemeMode.Dark
+            "black" -> ThemeMode.Black
+            else -> ThemeMode.System
+        }
+    fun setTheme(context: Context, value: ThemeMode) {
+        val name = when (value) {
+            ThemeMode.System -> "system"
+            ThemeMode.Light -> "light"
+            ThemeMode.Dark -> "dark"
+            ThemeMode.Black -> "black"
+        }
+        prefs(context).edit().putString(THEME, name).apply()
+    }
+
+    /// The language chosen here ("en", "ar"), or empty for the phone's own.
+    fun language(context: Context): String = prefs(context).getString(LANGUAGE, "") ?: ""
+    fun setLanguage(context: Context, value: String) {
+        prefs(context).edit().putString(LANGUAGE, value).apply()
+    }
+
+    fun device(context: Context): String = prefs(context).getString(DEVICE, "") ?: """"
     fun setDevice(context: Context, value: String) {
         prefs(context).edit().putString(DEVICE, value).apply()
     }
@@ -137,12 +170,77 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-/// The app's own settings, in the desktop's shape: a name on the left, the value on the right.
+/// One row of settings: a name on the left, the value it holds on the right, and a tap that changes it.
+@Composable
+private fun SettingRow(name: String, value: String, onClick: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.surface)
+            .then(onClick?.let { act -> Modifier.clickable { act() } } ?: Modifier)
+            .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Line(name, Atlas.tBody, Atlas.text, FontWeight.Medium)
+        Box(Modifier.weight(1f))
+        Line(value, Atlas.tSmall, Atlas.tertiary)
+        if (onClick != null) {
+            Box(Modifier.width(Atlas.gLG))
+            AtlasIcon("chevron-right.svg", 16.dp)
+        }
+    }
+}
+
+/// The choices a row opens: the theme's four, or the two languages. The chosen one carries the theme's ink, the way the desktop's
+/// own bar marks the part that is on.
+@Composable
+private fun ChoiceSheet(title: String, options: List<String>, chosen: Int, onPick: (Int) -> Unit, onClose: () -> Unit) {
+    Dialog(onDismissRequest = onClose) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rSection)).background(Atlas.surface)
+                .padding(Atlas.padSection),
+            verticalArrangement = Arrangement.spacedBy(Atlas.gSM),
+        ) {
+            Line(title, Atlas.tTitle, Atlas.text, FontWeight.Bold)
+            Box(Modifier.height(Atlas.gXS))
+            options.forEachIndexed { i, label ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium))
+                        .background(if (i == chosen) Atlas.hover else Atlas.surface)
+                        .clickable { onPick(i) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Line(label, Atlas.tBody, Atlas.text, if (i == chosen) FontWeight.Medium else FontWeight.Normal)
+                    Box(Modifier.weight(1f))
+                    if (i == chosen) Line("\u2713", Atlas.tBody, Atlas.text)
+                }
+            }
+            Box(Modifier.height(Atlas.gXS))
+            Action(stringResource(R.string.action_close), false) { onClose() }
+        }
+    }
+}
+
+/// The app's own settings, in the desktop's shape: a name on the left, the value on the right. Appearance and language are the
+/// desktop's own two settings (crates/rf-app/src/settings.rs), with the desktop's four appearances and its two languages.
 @Composable
 private fun SettingsPage(onConnect: () -> Unit) {
     val context = LocalContext.current
     var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
+    var choosing by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { paired = Store.code(context).isNotEmpty() }
+
+    val mode = Atlas.mode
+    val language = Store.language(context)
+    val themeValue = stringResource(
+        when (mode) {
+            ThemeMode.System -> R.string.theme_system
+            ThemeMode.Light -> R.string.theme_light
+            ThemeMode.Dark -> R.string.theme_dark
+            ThemeMode.Black -> R.string.theme_black
+        },
+    )
+    val languageValue = stringResource(if (language == "ar") R.string.language_arabic else R.string.language_english)
+
     Column(Modifier.fillMaxSize().background(Atlas.bg).padding(horizontal = Atlas.rowX).verticalScroll(rememberScrollState())) {
         Box(Modifier.height(Atlas.gLG))
         Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
@@ -165,22 +263,45 @@ private fun SettingsPage(onConnect: () -> Unit) {
                 }
                 AtlasIcon("chevron-right.svg", 16.dp)
             }
-            listOf(
-                stringResource(R.string.settings_language) to stringResource(R.string.settings_language_value),
-                stringResource(R.string.settings_theme) to stringResource(R.string.settings_theme_value),
-                stringResource(R.string.settings_about) to stringResource(R.string.settings_version),
-            ).forEach { (name, value) ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.surface)
-                        .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Line(name, Atlas.tBody, Atlas.text, FontWeight.Medium)
-                    Box(Modifier.weight(1f))
-                    Line(value, Atlas.tSmall, Atlas.tertiary)
-                }
-            }
+            SettingRow(stringResource(R.string.settings_theme), themeValue) { choosing = "theme" }
+            SettingRow(stringResource(R.string.settings_language), languageValue) { choosing = "language" }
+            SettingRow(stringResource(R.string.settings_about), stringResource(R.string.settings_version), null)
         }
+    }
+
+    val modes = listOf(ThemeMode.System, ThemeMode.Light, ThemeMode.Dark, ThemeMode.Black)
+    if (choosing == "theme") {
+        ChoiceSheet(
+            stringResource(R.string.settings_theme),
+            listOf(
+                stringResource(R.string.theme_system),
+                stringResource(R.string.theme_light),
+                stringResource(R.string.theme_dark),
+                stringResource(R.string.theme_black),
+            ),
+            modes.indexOf(mode),
+            { i ->
+                Store.setTheme(context, modes[i])
+                Atlas.mode = modes[i]
+                choosing = ""
+            },
+            { choosing = "" },
+        )
+    }
+    if (choosing == "language") {
+        val tags = listOf("en", "ar")
+        ChoiceSheet(
+            stringResource(R.string.settings_language),
+            listOf(stringResource(R.string.language_english), stringResource(R.string.language_arabic)),
+            tags.indexOf(language),
+            { i ->
+                choosing = ""
+                Store.setLanguage(context, tags[i])
+                // the page is drawn in the new language from its first frame: the activity is built again
+                (context as? Activity)?.recreate()
+            },
+            { choosing = "" },
+        )
     }
 }
 
@@ -188,6 +309,22 @@ private fun SettingsPage(onConnect: () -> Unit) {
 @Composable
 fun FreezerApp() {
     val context = LocalContext.current
+    val systemDark = isSystemInDarkTheme()
+    val view = LocalView.current
+    // the appearance the settings hold, read once and kept in the tokens every page draws from
+    LaunchedEffect(Unit) { Atlas.mode = Store.theme(context) }
+    val drawn = when (Atlas.mode) {
+        ThemeMode.System -> if (systemDark) ThemeMode.Dark else ThemeMode.Light
+        else -> Atlas.mode
+    }
+    SideEffect { Atlas.resolved = drawn }
+    // the phone's own status and navigation bars follow the appearance too, or its icons vanish into the page
+    SideEffect {
+        val window = (view.context as? Activity)?.window ?: return@SideEffect
+        val light = drawn == ThemeMode.Light
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = light
+        WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = light
+    }
     val page = remember { mutableStateOf(Page.Files) }
     var connect by remember { mutableStateOf(false) }
     var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
