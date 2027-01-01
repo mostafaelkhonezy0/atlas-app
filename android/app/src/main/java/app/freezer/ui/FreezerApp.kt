@@ -88,7 +88,7 @@ object Store {
         prefs(context).edit().putString(LANGUAGE, value).apply()
     }
 
-    fun device(context: Context): String = prefs(context).getString(DEVICE, "") ?: """"
+    fun device(context: Context): String = prefs(context).getString(DEVICE, "") ?: ""
     fun setDevice(context: Context, value: String) {
         prefs(context).edit().putString(DEVICE, value).apply()
     }
