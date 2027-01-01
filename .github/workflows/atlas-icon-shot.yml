@@ -55,6 +55,10 @@ jobs:
           if ($app.HasExited) { Start-Process -FilePath $exe; Start-Sleep -Seconds 40 }
           Start-Process explorer.exe -ArgumentList $desktop
           Start-Sleep -Seconds 8
+          # (everything minimised: the desktop shows the shortcut and the bar shows the app's own button)
+          $shellApp = New-Object -ComObject Shell.Application
+          $shellApp.MinimizeAll()
+          Start-Sleep -Seconds 3
           function Shot($name) {
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
