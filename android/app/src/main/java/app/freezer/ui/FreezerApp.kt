@@ -2,8 +2,10 @@ package app.freezer.ui
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.freezer.R
 import app.freezer.share.FolderKey
+import app.freezer.share.FolderLook
 import app.freezer.share.FolderView
 import app.freezer.share.ShareClient
 import kotlin.concurrent.thread
@@ -319,6 +323,27 @@ private fun SettingsPage(onConnect: () -> Unit) {
 }
 
 
+
+/// The folder's own mark: the picture the other machine chose when it chose an image, otherwise the design's icon drawn in the
+/// folder's colour - and the design's own blue folder when nothing was chosen at all.
+@Composable
+fun FolderMark(look: FolderLook?, size: Dp) {
+    val bytes = look?.image
+    if (bytes != null) {
+        val bitmap = remember(bytes) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.size(size),
+            )
+            return
+        }
+    }
+    val icon = look?.icon?.takeIf { it.isNotEmpty() } ?: "folder.svg"
+    AtlasIcon(icon, size, tint = look?.colour?.let { Color(it) })
+}
+
 /// The app's front page: the shared folder as one place, with its own blue folder and how much is in it, the way the desktop's
 /// home lists its places. A tap opens the folder; the gear opens the settings.
 @Composable
@@ -363,7 +388,7 @@ private fun HomePage(onOpenFolder: () -> Unit, onSettings: () -> Unit, refreshKe
                 .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AtlasIcon("folder.svg", 40.dp, tint = null)
+            FolderMark(view.look, 40.dp)
             Box(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Line(stringResource(R.string.settings_connect), Atlas.tBody, Atlas.text, FontWeight.SemiBold)
