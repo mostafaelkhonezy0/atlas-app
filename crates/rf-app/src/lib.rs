@@ -2232,6 +2232,11 @@ pub fn main() {
             s
         });
         start_mark("settings loaded");
+        // (the shared folder syncs from the moment the program starts, not only while its page is drawn; the dock and the preview
+        // processes are windows of the same program, not another machine, so they do not run a second loop)
+        if !dock && !bar_preview && !desktop_preview && pick.is_none() {
+            share_page::start_loop(cx);
+        }
         // (an update may have written the shortcuts again: the chosen icon goes back on them)
         if !dock {
             app_icon::reapply(cx.global::<settings::Settings>().app_icon.clone());
