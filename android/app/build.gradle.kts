@@ -51,4 +51,6 @@ dependencies {
     implementation("io.coil-kt:coil-svg:2.6.0")
     // reading the desktop page's QR: the phone's camera, the code from the picture (no typing)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // the seal is checked against the bytes the desktop's own crate produces: app/src/test
+    testImplementation("junit:junit:4.13.2")
 }
