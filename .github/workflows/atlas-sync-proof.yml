@@ -131,7 +131,15 @@ jobs:
           # what the two copies themselves said: a panic or a refused server answer shows here, not in the file times
           foreach ($f in @("C:\errA.txt", "C:\outA.txt", "C:\errB.txt", "C:\outB.txt")) {
             Write-Host "--- $f"
-            if (Test-Path $f) { Get-Content $f -Tail 25 } else { Write-Host "(missing)" }
+            if (Test-Path $f) {
+              $lines = Get-Content $f -Tail 12
+              Get-Content $f -Tail 25
+              # (the run page shows annotations as plain text: a long step log is hard to read there)
+              foreach ($l in $lines) {
+                $t = ($l -replace "%", "%25") -replace "\r?\n", " "
+                if ($t.Trim().Length -gt 0) { Write-Host "::warning title=App $(Split-Path $f -Leaf)::$($t.Substring(0, [Math]::Min(180, $t.Length)))" }
+              }
+            } else { Write-Host "(missing)" }
           }
           Write-Host "A alive: $(-not $a.HasExited)  B alive: $(-not $b.HasExited)"
           if ($s1 -lt 0 -or $s2 -lt 0 -or $s3 -lt 0 -or $hashA -ne $hashB) { exit 1 }
