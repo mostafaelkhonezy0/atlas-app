@@ -37,9 +37,13 @@ jobs:
         if: steps.build.outcome == 'failure'
         working-directory: android
         run: |
-          grep -E "^e: |Unresolved|Type mismatch|Cannot|error:" build.log | head -25
+          # the first Kotlin error also goes into an annotation, which the run page shows as plain text
+          first=$(grep -E "^e: " build.log | head -1)
+          echo "first: $first"
+          echo "::error title=Kotlin::$first"
+          grep -E "^e: " build.log | head -8
           echo "--- what went wrong"
-          grep -A4 "What went wrong" build.log | head -14
+          grep -A6 "What went wrong" build.log | head -16
           exit 1
 
       - uses: actions/upload-artifact@v4
