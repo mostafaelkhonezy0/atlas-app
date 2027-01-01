@@ -1,4 +1,4 @@
-name: Atlas release
+name: Freezer release
 
 # Builds the installer package Atlas updates itself from: vpk turns the built exes into
 # releases.win.json + *-full.nupkg + Setup.exe.
