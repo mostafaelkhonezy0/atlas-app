@@ -1,0 +1,91 @@
+#!/bin/sh
+# Pairs the phone the way a person does, without guessing where anything is: the screen is read with uiautomator and the
+# bounds of the Connect button, the code field and Join come from that read. Usage: sh scripts/phone-join.sh <code>
+set +e
+CODE="$1"
+
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null
+}
+
+tap_text() {
+  python3 - "$1" <<'PY'
+import re, subprocess, sys
+want = sys.argv[1]
+try:
+    xml = open('ui.xml', encoding='utf-8', errors='ignore').read()
+except Exception:
+    sys.exit(1)
+best = None
+for m in re.finditer(r'<node[^>]*/?>', xml):
+    tag = m.group(0)
+    if ('text="%s"' % want) not in tag:
+        continue
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not b:
+        continue
+    x1, y1, x2, y2 = map(int, b.groups())
+    if x2 > x1 and y2 > y1:
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+if best is None:
+    print('no node for %r' % want)
+    sys.exit(1)
+print('%s at %d,%d' % (want, best[0], best[1]))
+subprocess.run(['adb', 'shell', 'input', 'tap', str(best[0]), str(best[1])])
+PY
+}
+
+tap_class() {
+  python3 - "$1" <<'PY'
+import re, subprocess, sys
+want = sys.argv[1]
+try:
+    xml = open('ui.xml', encoding='utf-8', errors='ignore').read()
+except Exception:
+    sys.exit(1)
+for m in re.finditer(r'<node[^>]*/?>', xml):
+    tag = m.group(0)
+    if ('class="%s"' % want) not in tag:
+        continue
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not b:
+        continue
+    x1, y1, x2, y2 = map(int, b.groups())
+    if x2 > x1 and y2 > y1:
+        x, y = (x1 + x2) // 2, (y1 + y2) // 2
+        print('%s at %d,%d' % (want, x, y))
+        subprocess.run(['adb', 'shell', 'input', 'tap', str(x), str(y)])
+        sys.exit(0)
+print('no node for %r' % want)
+sys.exit(1)
+PY
+}
+
+dump
+tap_text "Connect"
+sleep 3
+dump
+tap_class "android.widget.EditText"
+sleep 1
+adb shell input text "$CODE"
+sleep 2
+dump
+tap_text "Join"
+sleep 6
+dump
+# every line of text on the screen, so the run's own log carries what the list says
+python3 - <<'PY'
+import re
+try:
+    xml = open('ui.xml', encoding='utf-8', errors='ignore').read()
+except Exception:
+    raise SystemExit(0)
+seen = []
+for m in re.finditer(r'text="([^"]*)"', xml):
+    t = m.group(1).strip()
+    if t and t not in seen:
+        seen.append(t)
+print('SCREEN TEXT: ' + ' | '.join(seen))
+PY
