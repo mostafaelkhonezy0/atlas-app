@@ -9,6 +9,9 @@
     <string name="code_hint">64-character share code</string>
     <string name="action_join">Join</string>
     <string name="action_refresh">Refresh</string>
+    <string name="action_scan">Scan the code</string>
+    <string name="scan_hint">Point the camera at the code on the desktop</string>
+    <string name="scan_prompt">Scan the code on the desktop</string>
     <string name="status_checking">Looking at the server…</string>
     <string name="status_joined">Matched · %1$d files · %2$d devices</string>
     <string name="status_hint">Type the code the desktop shows</string>
@@ -32,7 +35,7 @@
     <string name="settings_theme">Appearance</string>
     <string name="settings_theme_value">Dark, like the desktop</string>
     <string name="settings_about">About</string>
-    <string name="settings_version">Freezer 0.1.2</string>
+    <string name="settings_version">Freezer 0.1.4</string>
     <string name="devices_hint">The machines that wrote to this folder</string>
     <string name="devices_none">No machine has written to this folder yet</string>
     <string name="devices_need_code">Join the folder first: type its code on the shared folder page</string>
