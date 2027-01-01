@@ -16,6 +16,14 @@ on:
   push:
     tags:
       - "v*"
+    # (a build for the shot workflows to download: the app itself changes, so the pictures follow the code)
+    branches:
+      - main
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/atlas-release.yml"
 
 permissions:
   contents: write
