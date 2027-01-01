@@ -50,9 +50,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          tag=$(gh release list -R "$env:REPO" --limit 1 --json tagName --jq '.[0].tagName')
+          tag=$(gh release list -R "$REPO" --limit 1 --json tagName --jq '.[0].tagName')
           echo "release: $tag"
-          gh release upload "$tag" "android/app/build/outputs/apk/debug/app-debug.apk#Freezer-android.apk" -R "$env:REPO" --clobber
+          gh release upload "$tag" "android/app/build/outputs/apk/debug/app-debug.apk#Freezer-android.apk" -R "$REPO" --clobber
 
       - name: Let the emulator have hardware acceleration
         run: |
