@@ -1,6 +1,8 @@
 package app.freezer.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -50,8 +52,27 @@ object Atlas {
     val tTiny = 11.sp
 }
 
-val Plex = FontFamily(
+/// The desktop's own font files, weight for weight (crates/rf-app/assets/fonts), the same bytes the program ships:
+/// IBM Plex Sans for the Latin text and IBM Plex Sans Arabic for the Arabic one. Neither is the phone's own font.
+val PlexLatin = FontFamily(
     Font(R.font.ibm_plex_sans_regular, FontWeight.Normal),
     Font(R.font.ibm_plex_sans_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_semibold, FontWeight.SemiBold),
     Font(R.font.ibm_plex_sans_bold, FontWeight.Bold),
 )
+
+val PlexArabic = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+)
+
+/// The family the text is drawn with: the Arabic Plex when the phone reads Arabic, the Latin one otherwise. A Latin Plex has no
+/// Arabic letters at all, so without this the system font would draw every Arabic word.
+@Composable
+fun plex(): FontFamily {
+    val locales = LocalConfiguration.current.locales
+    val language = if (locales.isEmpty) "" else locales[0].language
+    return if (language == "ar" || language == "fa" || language == "he") PlexArabic else PlexLatin
+}

@@ -19,9 +19,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.freezer.R
+import coil.ImageLoader
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import kotlin.concurrent.thread
 
 /// The pages the phone has, in the order the desktop's own sidebar lists them: the shared folder first (the page a person came
@@ -45,7 +50,7 @@ object Store {
 fun Text(text: String, size: androidx.compose.ui.unit.TextUnit, colour: Color, weight: FontWeight = FontWeight.Normal, lines: Int = 1) {
     BasicText(
         text = text,
-        style = TextStyle(color = colour, fontSize = size, fontFamily = Plex, fontWeight = weight),
+        style = TextStyle(color = colour, fontSize = size, fontFamily = plex(), fontWeight = weight),
         maxLines = lines,
         overflow = TextOverflow.Ellipsis,
     )
@@ -62,17 +67,32 @@ private fun TopBar(title: String, onBack: () -> Unit) {
             Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { onBack() },
             contentAlignment = Alignment.Center,
         ) {
-            // (the arrow is drawn, not an icon font: three strokes of the theme's ink)
-            Text("<", 20.sp, Atlas.text, FontWeight.Medium)
+            // (the desktop's own chevron-left, from crates/rf-ui/assets/icons)
+            AtlasIcon("chevron-left.svg", 18.dp)
         }
         Box(Modifier.width(Atlas.gSM))
         Text(title, Atlas.tTitle, Atlas.text, FontWeight.Bold)
     }
 }
 
+/// An icon from the desktop's own set (crates/rf-app/assets/icon-themes/Atlas/scalable), drawn as the SVG it is there.
+@Composable
+private fun AtlasIcon(name: String, size: Dp) {
+    val context = LocalContext.current
+    val loader = remember(context) {
+        ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
+    }
+    AsyncImage(
+        model = ImageRequest.Builder(context).data("file:///android_asset/icons/$name").build(),
+        imageLoader = loader,
+        contentDescription = null,
+        modifier = Modifier.size(size),
+    )
+}
+
 /// One row of the home list: the name, what it holds, and the way in.
 @Composable
-private fun SectionRow(title: String, note: String, onClick: () -> Unit) {
+private fun SectionRow(icon: String, title: String, note: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -82,6 +102,8 @@ private fun SectionRow(title: String, note: String, onClick: () -> Unit) {
             .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        AtlasIcon(icon, 20.dp)
+        Box(Modifier.width(Atlas.gXXL))
         Column(Modifier.weight(1f)) {
             Text(title, Atlas.tBody, Atlas.text, FontWeight.Medium)
             if (note.isNotEmpty()) {
@@ -89,7 +111,7 @@ private fun SectionRow(title: String, note: String, onClick: () -> Unit) {
                 Text(note, Atlas.tSmall, Atlas.tertiary)
             }
         }
-        Text(">", Atlas.tBody, Atlas.tertiary)
+        AtlasIcon("chevron-right.svg", 16.dp)
     }
 }
 
@@ -105,9 +127,9 @@ private fun Home(onOpen: (Page) -> Unit) {
         Text(stringResource(R.string.shared_subtitle), Atlas.tSmall, Atlas.tertiary)
         Box(Modifier.height(Atlas.gXXL * 2))
         Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
-            SectionRow(stringResource(R.string.nav_shared), stringResource(R.string.status_hint)) { onOpen(Page.Shared) }
-            SectionRow(stringResource(R.string.nav_devices), stringResource(R.string.devices_hint)) { onOpen(Page.Devices) }
-            SectionRow(stringResource(R.string.nav_settings), "") { onOpen(Page.Settings) }
+            SectionRow("folder.svg", stringResource(R.string.nav_shared), stringResource(R.string.status_hint)) { onOpen(Page.Shared) }
+            SectionRow("device.svg", stringResource(R.string.nav_devices), stringResource(R.string.devices_hint)) { onOpen(Page.Devices) }
+            SectionRow("settings.svg", stringResource(R.string.nav_settings), "") { onOpen(Page.Settings) }
         }
     }
 }
@@ -151,7 +173,7 @@ private fun DevicesPage() {
                         .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(999.dp)).background(Atlas.text))
+                    AtlasIcon("device.svg", 18.dp)
                     Box(Modifier.width(Atlas.gLG))
                     Column(Modifier.weight(1f)) {
                         Text(shortName(d.id), Atlas.tBody, Atlas.text, FontWeight.Medium)

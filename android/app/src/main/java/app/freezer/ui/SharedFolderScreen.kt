@@ -113,7 +113,7 @@ fun when_(ms: Long): String =
 private fun Line(text: String, size: androidx.compose.ui.unit.TextUnit, colour: Color, weight: FontWeight = FontWeight.Normal, maxLines: Int = 1) {
     BasicText(
         text = text,
-        style = TextStyle(color = colour, fontSize = size, fontFamily = Plex, fontWeight = weight),
+        style = TextStyle(color = colour, fontSize = size, fontFamily = plex(), fontWeight = weight),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
@@ -237,7 +237,7 @@ fun SharedFolderScreen(showTitle: Boolean = true) {
                             value = code,
                             onValueChange = { code = it.trim().take(64) },
                             singleLine = true,
-                            textStyle = TextStyle(color = Atlas.text, fontSize = Atlas.tBody, fontFamily = Plex),
+                            textStyle = TextStyle(color = Atlas.text, fontSize = Atlas.tBody, fontFamily = plex()),
                             cursorBrush = SolidColor(Atlas.text),
                             modifier = Modifier.fillMaxWidth(),
                         )
