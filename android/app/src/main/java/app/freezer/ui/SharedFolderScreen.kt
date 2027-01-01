@@ -17,11 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.freezer.R
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -46,7 +48,7 @@ data class ShareIndex(val rows: List<ShareRow>, val devices: List<ShareDevice>, 
 /// Reads the folder's index: the phone's own half of the shared folder, on the same server the desktop uses.
 fun readIndex(code: String): ShareIndex {
     val folder = code.trim().lowercase()
-    if (folder.length != 64) return ShareIndex(emptyList(), emptyList(), "Kod 64 karakter olmalı")
+    if (folder.length != 64) return ShareIndex(emptyList(), emptyList(), "err_code_length")
     return try {
         val url = URL("$SERVER/f/$folder/index")
         val conn = (url.openConnection() as HttpURLConnection).apply {
@@ -76,8 +78,15 @@ fun readIndex(code: String): ShareIndex {
         }
         ShareIndex(rows.sortedByDescending { it.written }, devices.values.sortedByDescending { it.written }, "")
     } catch (e: Exception) {
-        ShareIndex(emptyList(), emptyList(), "Sunucuya ulaşılamadı")
+        ShareIndex(emptyList(), emptyList(), "err_server")
     }
+}
+
+
+/// The two errors the server read can produce, as resources: the page never writes a sentence of its own.
+fun errorId(key: String): Int = when (key) {
+    "err_code_length" -> R.string.err_code_length
+    else -> R.string.err_server
 }
 
 /// A machine's own name, short: the desktop writes the computer's name, so a phone shows as its own id.
@@ -97,7 +106,7 @@ fun humanSize(bytes: Long): String {
 }
 
 fun when_(ms: Long): String =
-    if (ms <= 0L) "" else SimpleDateFormat("d MMM HH:mm", Locale("tr")).format(Date(ms))
+    if (ms <= 0L) "" else SimpleDateFormat("d MMM HH:mm", Locale.getDefault()).format(Date(ms))
 
 @Composable
 private fun Line(text: String, size: androidx.compose.ui.unit.TextUnit, colour: Color, weight: FontWeight = FontWeight.Normal, maxLines: Int = 1) {
@@ -196,9 +205,9 @@ fun SharedFolderScreen() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.fillMaxWidth()) {
-                Line("Paylaşılan klasör", Atlas.tTitle, Atlas.text, FontWeight.Bold)
+                Line(stringResource(R.string.shared_title), Atlas.tTitle, Atlas.text, FontWeight.Bold)
                 Box(Modifier.height(Atlas.gXS))
-                Line("Aynı klasörü iki makinede eşitleme, uçtan uca şifreli", Atlas.tSmall, Atlas.tertiary)
+                Line(stringResource(R.string.shared_subtitle), Atlas.tSmall, Atlas.tertiary)
             }
         }
         Column(
@@ -206,7 +215,7 @@ fun SharedFolderScreen() {
                 .padding(horizontal = Atlas.rowX, vertical = Atlas.gLG),
             verticalArrangement = Arrangement.spacedBy(Atlas.gXXL),
         ) {
-            Block("Kod") {
+            Block(stringResource(R.string.block_code)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
@@ -217,7 +226,7 @@ fun SharedFolderScreen() {
                             .padding(horizontal = 10.dp, vertical = 9.dp),
                     ) {
                         if (code.isEmpty()) {
-                            Line("64 karakterlik paylaşım kodu", Atlas.tBody, Atlas.tertiary)
+                            Line(stringResource(R.string.code_hint), Atlas.tBody, Atlas.tertiary)
                         }
                         BasicTextField(
                             value = code,
@@ -229,28 +238,28 @@ fun SharedFolderScreen() {
                         )
                     }
                     Box(Modifier.width(Atlas.gLG))
-                    Action(if (joined) "Yenile" else "Katıl", true) {
+                    Action(stringResource(if (joined) R.string.action_refresh else R.string.action_join), true) {
                         joined = true
                         reload(code)
                     }
                 }
                 Box(Modifier.height(Atlas.gLG))
                 Line(
-                    if (busy) "Sunucuya bakılıyor…"
-                    else if (index.error.isNotEmpty()) index.error
-                    else if (joined) "Eşleşti · ${index.rows.size} dosya · ${index.devices.size} cihaz"
-                    else "Masadaki bilgisayarda görünen kodu buraya yaz",
+                    if (busy) stringResource(R.string.status_checking)
+                    else if (index.error.isNotEmpty()) stringResource(errorId(index.error))
+                    else if (joined) stringResource(R.string.status_joined, index.rows.size, index.devices.size)
+                    else stringResource(R.string.status_hint),
                     Atlas.tSmall,
                     if (index.error.isNotEmpty()) Atlas.danger else Atlas.tertiary,
                 )
             }
-            Block("Eşitleme") {
+            Block(stringResource(R.string.block_sync)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Line("Eşitleme", Atlas.tBody, Atlas.text, FontWeight.Medium)
+                        Line(stringResource(R.string.block_sync), Atlas.tBody, Atlas.text, FontWeight.Medium)
                         Box(Modifier.height(Atlas.gXS))
                         Line(
-                            if (on) "Açık: değişiklikler kendiliğinden gider ve gelir" else "Kapalı",
+                            if (on) stringResource(R.string.sync_on) else stringResource(R.string.sync_off),
                             Atlas.tSmall,
                             Atlas.tertiary,
                         )
@@ -259,7 +268,7 @@ fun SharedFolderScreen() {
                 }
             }
             if (joined && index.devices.isNotEmpty()) {
-                Block("Cihazlar") {
+                Block(stringResource(R.string.block_devices)) {
                     Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
                         index.devices.forEach { d ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +277,7 @@ fun SharedFolderScreen() {
                                 Column(Modifier.weight(1f)) {
                                     Line(shortName(d.id), Atlas.tBody, Atlas.text, FontWeight.Medium)
                                     Box(Modifier.height(Atlas.gXS))
-                                    Line("${d.files} dosya · ${when_(d.written)}", Atlas.tSmall, Atlas.tertiary)
+                                    Line(stringResource(R.string.device_row, d.files, when_(d.written)), Atlas.tSmall, Atlas.tertiary)
                                 }
                             }
                         }
@@ -276,9 +285,9 @@ fun SharedFolderScreen() {
                 }
             }
             if (joined) {
-                Block("Dosyalar") {
+                Block(stringResource(R.string.block_files)) {
                     if (index.rows.isEmpty()) {
-                        Line("Bu klasörde henüz dosya yok", Atlas.tSmall, Atlas.tertiary)
+                        Line(stringResource(R.string.files_empty), Atlas.tSmall, Atlas.tertiary)
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
                             index.rows.take(30).forEach { f ->
@@ -286,7 +295,7 @@ fun SharedFolderScreen() {
                                     Column(Modifier.weight(1f)) {
                                         Line(shortName(f.id), Atlas.tBody, Atlas.text, FontWeight.Medium)
                                         Box(Modifier.height(Atlas.gXS))
-                                        Line("${humanSize(f.size)} · ${when_(f.written)} · ${shortName(f.device)}", Atlas.tSmall, Atlas.tertiary)
+                                        Line(stringResource(R.string.file_row, humanSize(f.size), when_(f.written), shortName(f.device)), Atlas.tSmall, Atlas.tertiary)
                                     }
                                 }
                             }
@@ -300,7 +309,7 @@ fun SharedFolderScreen() {
             Modifier.fillMaxWidth().padding(horizontal = Atlas.rowX, vertical = Atlas.gLG),
             horizontalArrangement = Arrangement.End,
         ) {
-            Action("Dosya paylaş", true) { }
+            Action(stringResource(R.string.action_share_file), true) { }
         }
     }
 }
