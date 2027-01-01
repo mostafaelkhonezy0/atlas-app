@@ -63,17 +63,44 @@ sys.exit(1)
 PY
 }
 
+steps() {
+  python3 - "$1" <<'PY'
+import re, sys
+try:
+    xml = open('ui.xml', encoding='utf-8', errors='ignore').read()
+except Exception:
+    xml = ''
+seen = []
+for m in re.finditer(r'(?:text|content-desc)="([^"]*)"', xml):
+    t = m.group(1).strip()
+    if t and t not in seen:
+        seen.append(t)
+with open('ui-steps.txt', 'a') as f:
+    f.write('%s: %s\n' % (sys.argv[1], ' | '.join(seen)))
+PY
+}
+
+front() {
+  adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*app.freezer" || adb shell am start -n app.freezer/.MainActivity >/dev/null 2>&1
+  sleep 2
+}
+
+rm -f ui-steps.txt
+front
 dump
 # the app opens on its front page: the shared folder's row is the way in
 tap_text "Shared folder"
 sleep 3
+front
 dump
+steps "after the folder row"
 # what the app said while the folder was opened: a crash leaves its trace here
 adb logcat -d -t 400 | grep -E "FATAL|AndroidRuntime|app.freezer" | tail -30 > crash.txt || true
 cat crash.txt || true
 tap_text "Connect"
 sleep 3
 dump
+steps "after Connect"
 tap_class "android.widget.EditText"
 sleep 1
 # the field may hold what was there before: empty it, so the code in it is the one typed here
@@ -86,6 +113,7 @@ sleep 2
 dump
 tap_text "Join"
 sleep 6
+steps "after Join"
 adb logcat -d -t 400 | grep -E "FATAL|AndroidRuntime|app.freezer" | tail -30 > crash.txt || true
 cat crash.txt || true
 dump
@@ -93,7 +121,9 @@ dump
 adb exec-out screencap -p > android-window.png
 tap_text "Close"
 sleep 3
+front
 dump
+steps "after Close"
 adb exec-out screencap -p > android-list.png
 # and back to the front page, which now says what the folder holds
 tap_text "Back"
