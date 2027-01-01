@@ -1,0 +1,106 @@
+name: Freezer icon shot
+
+# The program's own icon, from the built exe: a desktop shortcut beside the app's taskbar button, so the two can be compared
+# with the file the person sent. The picture goes into the run summary as base64, which the run page shows as plain text.
+on:
+  push:
+    paths:
+      - ".github/workflows/atlas-icon-shot.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  shot:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download the built artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $run = gh run list -R $env:REPO --workflow atlas-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+          Write-Host "release run $run"
+          gh run download $run -R $env:REPO -n atlas-release -D dist
+          Expand-Archive dist/Freezer-win-Portable.zip -DestinationPath app -Force
+          Get-ChildItem app\current | Select-Object Name | Format-Table
+
+      - name: A shortcut on the desktop, and the app running
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $exe = (Resolve-Path "app\current\Freezer.exe").Path
+          $desktop = [Environment]::GetFolderPath("Desktop")
+          $lnk = Join-Path $desktop "Freezer.lnk"
+          $sh = New-Object -ComObject WScript.Shell
+          $s = $sh.CreateShortcut($lnk)
+          $s.TargetPath = $exe
+          $s.IconLocation = "$exe,0"
+          $s.WorkingDirectory = Split-Path $exe
+          $s.Save()
+          Write-Host "shortcut: $lnk -> $exe"
+          # the desktop, then the app itself, so its taskbar button sits beside the shortcut
+          $env:RUSTYFILES_RENDERER = "cpu"
+          $env:RUSTYFILES_CONFIG_DIR = "C:\rfcfg"
+          New-Item -ItemType Directory -Force "C:\rfcfg" | Out-Null
+          Start-Process -FilePath $exe
+          Start-Sleep -Seconds 30
+          Start-Process explorer.exe -ArgumentList $desktop
+          Start-Sleep -Seconds 8
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.X, $b.Y, 0, 0, $bmp.Size)
+            $g.Dispose()
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "$name taken"
+          }
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Shot "80-shortcut-and-taskbar"
+          # the icon the exe carries, as Windows draws it at 256 px, next to the file that was sent
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe)
+          if ($icon) {
+            $bmp = $icon.ToBitmap()
+            $bmp.Save("shots\81-exe-icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+            Write-Host "exe icon $($icon.Width)x$($icon.Height)"
+          }
+
+      - name: Put the pictures in the run summary
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots -Filter *.png -ErrorAction SilentlyContinue) {
+            $img = [System.Drawing.Image]::FromFile($f.FullName)
+            $bmp = New-Object System.Drawing.Bitmap($img.Width, $img.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.DrawImage($img, 0, 0, $img.Width, $img.Height)
+            $g.Dispose(); $img.Dispose()
+            $ms = New-Object System.IO.MemoryStream
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
+            $pr = New-Object System.Drawing.Imaging.EncoderParameters(1)
+            $pr.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 85L)
+            $bmp.Save($ms, $codec, $pr)
+            $bmp.Dispose()
+            $b64 = [Convert]::ToBase64String($ms.ToArray())
+            $ms.Dispose()
+            $mark = if ($f.BaseName -like "80*") { "SHOTSTART" } else { "SHOT2START" }
+            $end = if ($f.BaseName -like "80*") { "SHOTEND" } else { "SHOT2END" }
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### $($f.BaseName)"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $mark
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $b64
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $end
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
+            Write-Host "$($f.BaseName): $($b64.Length) chars"
+          }
