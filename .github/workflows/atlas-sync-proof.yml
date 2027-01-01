@@ -52,7 +52,7 @@ jobs:
             Set-Content "C:\cfg$m\sync\device" "machine-$m" -NoNewline -Encoding ascii
             $toml = @(
               'theme = "light"',
-              'language = "en"',
+              'language = "ar"',
               "share_root = `"C:/share$m`"",
               "share_code = `"$code`"",
               "share_server = `"$server`"",
