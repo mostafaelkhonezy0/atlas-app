@@ -27,38 +27,53 @@ import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
-import kotlin.concurrent.thread
 
-/// The pages the phone has, in the order the desktop's own sidebar lists them: the shared folder first (the page a person came
-/// for), then the machines that wrote to it, then the app's own settings. A page is opened from the home list and comes back with
-/// the arrow at its top left - the desktop's sidebar and page, in the phone's shape, never a bottom bar or a drawer.
-enum class Page { Home, Shared, Devices, Settings }
+/// The phone's pages: the folder's files first (what a file manager is opened for), then the app's own settings - the same order
+/// the desktop's sidebar keeps, and pairing lives inside settings as a page of its own, not on the way in.
+enum class Page { Files, Settings }
 
-/// The code a person typed, kept between runs: the shared page, the devices page and the next start all read the same one.
+/// What the app keeps between runs: the folder's code, the server it talks to, and this phone's own name in the folder.
 object Store {
     private const val FILE = "freezer"
     private const val CODE = "share_code"
-    fun code(context: Context): String =
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(CODE, "") ?: ""
+    private const val SERVER = "share_server"
+    private const val DEVICE = "device_id"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun code(context: Context): String = prefs(context).getString(CODE, "") ?: ""
     fun setCode(context: Context, value: String) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(CODE, value).apply()
+        prefs(context).edit().putString(CODE, value).apply()
+    }
+
+    fun server(context: Context): String {
+        val kept = prefs(context).getString(SERVER, "") ?: ""
+        return if (kept.isEmpty()) app.freezer.share.DEFAULT_SERVER else kept
+    }
+    fun setServer(context: Context, value: String) {
+        prefs(context).edit().putString(SERVER, value).apply()
+    }
+
+    fun device(context: Context): String = prefs(context).getString(DEVICE, "") ?: ""
+    fun setDevice(context: Context, value: String) {
+        prefs(context).edit().putString(DEVICE, value).apply()
     }
 }
 
 /// One line of text with the design's own type.
 @Composable
-fun Text(text: String, size: androidx.compose.ui.unit.TextUnit, colour: Color, weight: FontWeight = FontWeight.Normal, lines: Int = 1) {
+fun Line(text: String, size: androidx.compose.ui.unit.TextUnit, colour: Color, weight: FontWeight = FontWeight.Normal, maxLines: Int = 1) {
     BasicText(
         text = text,
         style = TextStyle(color = colour, fontSize = size, fontFamily = plex(), fontWeight = weight),
-        maxLines = lines,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
 }
 
 /// A page's top line: the arrow back and the page's name, the way the desktop's own pages carry their title.
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
+fun TopBar(title: String, onBack: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = Atlas.gSM, end = Atlas.rowX, top = 10.dp, bottom = Atlas.gSM),
         verticalAlignment = Alignment.CenterVertically,
@@ -71,13 +86,13 @@ private fun TopBar(title: String, onBack: () -> Unit) {
             AtlasIcon("chevron-left.svg", 18.dp)
         }
         Box(Modifier.width(Atlas.gSM))
-        Text(title, Atlas.tTitle, Atlas.text, FontWeight.Bold)
+        Line(title, Atlas.tTitle, Atlas.text, FontWeight.Bold)
     }
 }
 
 /// An icon from the desktop's own set (crates/rf-app/assets/icon-themes/Atlas/scalable), drawn as the SVG it is there.
 @Composable
-private fun AtlasIcon(name: String, size: Dp) {
+fun AtlasIcon(name: String, size: Dp) {
     val context = LocalContext.current
     val loader = remember(context) {
         ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
@@ -90,96 +105,30 @@ private fun AtlasIcon(name: String, size: Dp) {
     )
 }
 
-/// One row of the home list: the name, what it holds, and the way in.
+/// The desktop's own switch, number for number: crates/rf-app/src/design/switch.rs - a 54 x 30 track at radius 7.5, the knob
+/// 24 x 24 at radius 5.5 sitting 3 px in, and the three lines on it. The theme's ink when on, the border when off, the knob the
+/// surface colour, the lines the second ink. Not a capsule and not Android's own switch.
 @Composable
-private fun SectionRow(icon: String, title: String, note: String, onClick: () -> Unit) {
-    Row(
+fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
+    Box(
         Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Atlas.rMedium))
-            .background(Atlas.surface)
-            .clickable { onClick() }
-            .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
-        verticalAlignment = Alignment.CenterVertically,
+            .width(54.dp)
+            .height(30.dp)
+            .clip(RoundedCornerShape(7.5.dp))
+            .background(if (on) Atlas.text else Atlas.border)
+            .clickable { onChange(!on) },
     ) {
-        AtlasIcon(icon, 20.dp)
-        Box(Modifier.width(Atlas.gXXL))
-        Column(Modifier.weight(1f)) {
-            Text(title, Atlas.tBody, Atlas.text, FontWeight.Medium)
-            if (note.isNotEmpty()) {
-                Box(Modifier.height(Atlas.gXS))
-                Text(note, Atlas.tSmall, Atlas.tertiary)
-            }
-        }
-        AtlasIcon("chevron-right.svg", 16.dp)
-    }
-}
-
-/// The start: the app's name and the pages, as the desktop's sidebar lists them.
-@Composable
-private fun Home(onOpen: (Page) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = Atlas.rowX).verticalScroll(rememberScrollState()),
-    ) {
-        Box(Modifier.height(18.dp))
-        Text(stringResource(R.string.app_name), 22.sp, Atlas.text, FontWeight.Bold)
-        Box(Modifier.height(Atlas.gXS))
-        Text(stringResource(R.string.shared_subtitle), Atlas.tSmall, Atlas.tertiary)
-        Box(Modifier.height(Atlas.gXXL * 2))
-        Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
-            SectionRow("folder.svg", stringResource(R.string.nav_shared), stringResource(R.string.status_hint)) { onOpen(Page.Shared) }
-            SectionRow("device.svg", stringResource(R.string.nav_devices), stringResource(R.string.devices_hint)) { onOpen(Page.Devices) }
-            SectionRow("settings.svg", stringResource(R.string.nav_settings), "") { onOpen(Page.Settings) }
-        }
-    }
-}
-
-/// The machines the server has seen in this folder: the same rows the shared page shows, on a page of their own.
-@Composable
-private fun DevicesPage() {
-    val context = LocalContext.current
-    var index by remember { mutableStateOf(ShareIndex(emptyList(), emptyList(), "")) }
-    var busy by remember { mutableStateOf(true) }
-    val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
-    val code = Store.code(context)
-    LaunchedEffect(code) {
-        if (code.isEmpty()) {
-            busy = false
-        } else {
-            thread {
-                val answer = readIndex(code)
-                main.post { index = answer; busy = false }
-            }
-        }
-    }
-    Column(Modifier.fillMaxSize().padding(horizontal = Atlas.rowX).verticalScroll(rememberScrollState())) {
-        Box(Modifier.height(Atlas.gLG))
-        if (code.isEmpty()) {
-            Text(stringResource(R.string.devices_need_code), Atlas.tSmall, Atlas.tertiary, lines = 3)
-            return@Column
-        }
-        if (busy) {
-            Text(stringResource(R.string.status_checking), Atlas.tSmall, Atlas.tertiary)
-            return@Column
-        }
-        if (index.devices.isEmpty()) {
-            Text(stringResource(R.string.devices_none), Atlas.tSmall, Atlas.tertiary)
-            return@Column
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
-            index.devices.forEach { d ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.surface)
-                        .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AtlasIcon("device.svg", 18.dp)
-                    Box(Modifier.width(Atlas.gLG))
-                    Column(Modifier.weight(1f)) {
-                        Text(shortName(d.id), Atlas.tBody, Atlas.text, FontWeight.Medium)
-                        Box(Modifier.height(Atlas.gXS))
-                        Text(stringResource(R.string.device_row, d.files, when_(d.written)), Atlas.tSmall, Atlas.tertiary)
-                    }
+        Box(
+            Modifier
+                .padding(start = if (on) 27.dp else 3.dp, top = 3.dp)
+                .size(24.dp)
+                .clip(RoundedCornerShape(5.5.dp))
+                .background(Atlas.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(3) {
+                    Box(Modifier.width(2.dp).height(10.5.dp).clip(RoundedCornerShape(1.dp)).background(Atlas.secondary))
                 }
             }
         }
@@ -188,10 +137,32 @@ private fun DevicesPage() {
 
 /// The app's own settings, in the desktop's shape: a name on the left, the value on the right.
 @Composable
-private fun SettingsPage() {
-    Column(Modifier.fillMaxSize().padding(horizontal = Atlas.rowX).verticalScroll(rememberScrollState())) {
+private fun SettingsPage(onConnect: () -> Unit) {
+    val context = LocalContext.current
+    var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
+    LaunchedEffect(Unit) { paired = Store.code(context).isNotEmpty() }
+    Column(Modifier.fillMaxSize().background(Atlas.bg).padding(horizontal = Atlas.rowX).verticalScroll(rememberScrollState())) {
         Box(Modifier.height(Atlas.gLG))
         Column(verticalArrangement = Arrangement.spacedBy(Atlas.gLG)) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(Atlas.rMedium)).background(Atlas.surface)
+                    .clickable { onConnect() }
+                    .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AtlasIcon("folder.svg", 18.dp)
+                Box(Modifier.width(Atlas.gLG))
+                Column(Modifier.weight(1f)) {
+                    Line(stringResource(R.string.settings_connect), Atlas.tBody, Atlas.text, FontWeight.Medium)
+                    Box(Modifier.height(Atlas.gXS))
+                    Line(
+                        stringResource(if (paired) R.string.settings_connect_paired else R.string.settings_connect_none),
+                        Atlas.tSmall,
+                        Atlas.tertiary,
+                    )
+                }
+                AtlasIcon("chevron-right.svg", 16.dp)
+            }
             listOf(
                 stringResource(R.string.settings_language) to stringResource(R.string.settings_language_value),
                 stringResource(R.string.settings_theme) to stringResource(R.string.settings_theme_value),
@@ -202,34 +173,52 @@ private fun SettingsPage() {
                         .padding(horizontal = Atlas.rowX, vertical = Atlas.rowY),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(name, Atlas.tBody, Atlas.text, FontWeight.Medium)
+                    Line(name, Atlas.tBody, Atlas.text, FontWeight.Medium)
                     Box(Modifier.weight(1f))
-                    Text(value, Atlas.tSmall, Atlas.tertiary)
+                    Line(value, Atlas.tSmall, Atlas.tertiary)
                 }
             }
         }
     }
 }
 
-/// The app: one page at a time, each with its own name and the way back.
+/// The app: the folder's files, and settings behind the way in at the top.
 @Composable
 fun FreezerApp() {
-    val page = remember { mutableStateOf(Page.Home) }
+    val context = LocalContext.current
+    val page = remember { mutableStateOf(Page.Files) }
+    var connect by remember { mutableStateOf(false) }
+    var paired by remember { mutableStateOf(Store.code(context).isNotEmpty()) }
+
     Column(Modifier.fillMaxSize().background(Atlas.bg).systemBarsPadding()) {
         when (page.value) {
-            Page.Home -> Home { page.value = it }
-            Page.Shared -> {
-                TopBar(stringResource(R.string.nav_shared)) { page.value = Page.Home }
-                SharedFolderScreen(showTitle = false)
-            }
-            Page.Devices -> {
-                TopBar(stringResource(R.string.nav_devices)) { page.value = Page.Home }
-                DevicesPage()
+            Page.Files -> {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = Atlas.gSM, end = Atlas.gSM, top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)).clickable { page.value = Page.Settings },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AtlasIcon("settings.svg", 18.dp)
+                    }
+                }
+                FilesScreen(onConnect = { connect = true })
             }
             Page.Settings -> {
-                TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Home }
-                SettingsPage()
+                TopBar(stringResource(R.string.nav_settings)) { page.value = Page.Files }
+                SettingsPage(onConnect = { connect = true })
             }
         }
+    }
+
+    if (connect) {
+        ConnectSheet(
+            onClose = {
+                connect = false
+                paired = Store.code(context).isNotEmpty()
+            },
+        )
     }
 }
