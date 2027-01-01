@@ -23,9 +23,9 @@ data class RemoteFile(
 /// One machine that has written to the folder.
 data class RemoteDevice(val id: String, val files: Int, val written: Long)
 
-/// How the folder looks, chosen where it lives: an icon from the design's own set and a colour from its own palette, so the same
-/// folder draws the same way on every device.
-data class FolderLook(val icon: String, val colour: Int?)
+/// How the folder looks, chosen where it lives: one of the design's own folder bases, one of its glyphs, and the accent the glyph
+/// is drawn in - the same three the design file composes, so the same folder draws the same way on every device.
+data class FolderLook(val base: Int, val glyph: Int, val accent: String?, val icon: String?, val colour: Int?)
 
 /// What one read of the folder answered: its files by name, the machines, how the folder looks, and the error when there was one.
 data class FolderView(val files: List<RemoteFile>, val devices: List<RemoteDevice>, val error: String, val look: FolderLook? = null)
@@ -140,7 +140,8 @@ object ShareClient {
         }
     }
 
-    /// The folder's appearance as the machine that chose it wrote it: {"icon": "<a name from the design's set>", "color": "#RRGGBB"}.
+    /// The folder's appearance as the machine that chose it wrote it: {"base": <design folder>, "glyph": <design glyph>, "accent":
+    /// "#RRGGBB"} - the three the design file composes.
     private fun readLook(server: String, folder: FolderKey, entry: RemoteFile): FolderLook? {
         val sealed = blob(server, folder, entry.id) ?: return null
         val plain = folder.openBlob(entry.id, entry.version, sealed) ?: return null
@@ -148,7 +149,13 @@ object ShareClient {
             val json = JSONObject(String(plain, Charsets.UTF_8))
             val colour = json.optString("color").trim().removePrefix("#").takeIf { it.length == 6 }
                 ?.toIntOrNull(16)?.let { 0xFF000000.toInt() or it }
-            FolderLook(json.optString("icon"), colour)
+            FolderLook(
+                base = json.optInt("base", -1),
+                glyph = json.optInt("glyph", -1),
+                accent = json.optString("accent").takeIf { it.length == 7 },
+                icon = json.optString("icon").takeIf { it.isNotEmpty() },
+                colour = colour,
+            )
         } catch (e: Exception) {
             null
         }
