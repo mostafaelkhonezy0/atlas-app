@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -174,7 +175,7 @@ private fun Action(text: String, primary: Boolean, onClick: () -> Unit) {
 /// The shared folder on the phone: the desktop's page (Files > Shared folder) in the phone's shape - the folder's code, the
 /// switch, the machines the server has seen, and the files in it.
 @Composable
-fun SharedFolderScreen() {
+fun SharedFolderScreen(showTitle: Boolean = true) {
     var code by remember { mutableStateOf("") }
     var joined by remember { mutableStateOf(false) }
     var on by remember { mutableStateOf(true) }
@@ -200,15 +201,19 @@ fun SharedFolderScreen() {
             .systemBarsPadding(),
     ) {
         // the page's name, the way the desktop's page names itself
-        Row(
-            Modifier.fillMaxWidth().padding(start = Atlas.rowX, end = Atlas.rowX, top = 18.dp, bottom = Atlas.gSM),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.fillMaxWidth()) {
-                Line(stringResource(R.string.shared_title), Atlas.tTitle, Atlas.text, FontWeight.Bold)
-                Box(Modifier.height(Atlas.gXS))
-                Line(stringResource(R.string.shared_subtitle), Atlas.tSmall, Atlas.tertiary)
+        if (showTitle) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = Atlas.rowX, end = Atlas.rowX, top = 18.dp, bottom = Atlas.gSM),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    Line(stringResource(R.string.shared_title), Atlas.tTitle, Atlas.text, FontWeight.Bold)
+                    Box(Modifier.height(Atlas.gXS))
+                    Line(stringResource(R.string.shared_subtitle), Atlas.tSmall, Atlas.tertiary)
+                }
             }
+        } else {
+            Box(Modifier.height(Atlas.gLG))
         }
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
@@ -238,8 +243,10 @@ fun SharedFolderScreen() {
                         )
                     }
                     Box(Modifier.width(Atlas.gLG))
+                    val context = LocalContext.current
                     Action(stringResource(if (joined) R.string.action_refresh else R.string.action_join), true) {
                         joined = true
+                        Store.setCode(context, code)
                         reload(code)
                     }
                 }
