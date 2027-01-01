@@ -76,6 +76,12 @@ jobs:
             $bmp.Dispose()
             Write-Host "$name taken"
           }
+          # Windows 11 shows its compact menu first; this key makes the classic menu the one that opens, so the row is in the picture
+          $clsid = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
+          New-Item -Path $clsid -Force | Out-Null
+          Set-ItemProperty -Path $clsid -Name "(Default)" -Value ""
+          Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 6
           Start-Process explorer.exe -ArgumentList "/select,C:\outside\report.txt"
           Start-Sleep -Seconds 8
           [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
