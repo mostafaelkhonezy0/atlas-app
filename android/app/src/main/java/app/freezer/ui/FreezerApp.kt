@@ -50,6 +50,8 @@ import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import org.json.JSONObject
+import java.nio.ByteBuffer
 
 /// The phone's pages: the folder's files first (what a file manager is opened for), then the app's own settings - the same order
 /// the desktop's sidebar keeps, and pairing lives inside settings as a page of its own, not on the way in.
@@ -326,29 +328,63 @@ private fun SettingsPage(onConnect: () -> Unit) {
 
 
 
-/// The folder's own mark: an icon from the design's own set, drawn in the colour chosen for it, and the design's own blue folder
-/// when nothing was chosen at all. No picture from outside the set is drawn here.
-///
-/// A chosen colour keeps the icon's shading: the icon is drawn as its own shape, and the colour is laid over that shape as a
-/// light-to-dark wash, the way the design's folder carries its own gradient - not one flat fill over the whole glyph.
+
+/// The design file's own folder set, as it ships in the page Mohamed sent: 13 coloured folder bases with their gradients, 71
+/// glyphs, and the accent each base carries. A folder's look is one base, one glyph and an accent - composed exactly the way the
+/// page composes them, so the phone draws the design's picture and not an approximation of it.
+class FolderDesign(private val defs: String, val bases: List<String>, val glyphs: List<String>, private val accents: List<String>) {
+
+    /// The page's own svg(): the base, with the glyph inside it filled with the accent and its light shadow, and the gradients.
+    fun compose(base: Int, glyph: Int, accent: String?): String {
+        val path = glyphs.getOrElse(glyph) { "" }
+        val fill = accent ?: accents.getOrElse(base) { "#4ba3e3" }
+        val drawn = if (path.isEmpty()) {
+            bases[base]
+        } else {
+            bases[base].replace("</svg>", "<path class=\"gl\" style=\"filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))\" fill=\"$fill\" d=\"$path\"/></svg>")
+        }
+        return drawn.replaceFirst(">", "><defs>$defs</defs>")
+    }
+
+    companion object {
+        fun load(context: android.content.Context): FolderDesign? = try {
+            val text = context.assets.open("folder-design.json").bufferedReader().use { it.readText() }
+            val json = JSONObject(text)
+            val bases = json.getJSONArray("BASE")
+            val glyphs = json.getJSONArray("I")
+            val colours = json.getJSONArray("T")
+            FolderDesign(
+                defs = json.getString("defs"),
+                bases = (0 until bases.length()).map { bases.getString(it) },
+                glyphs = (0 until glyphs.length()).map { glyphs.getJSONArray(it).getString(1) },
+                accents = (0 until colours.length()).map { colours.getJSONArray(it).getString(4) },
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+}
+/// The folder's own mark: the design file's composed picture (a coloured folder base with a glyph in its accent), and the design's
+/// own blue folder when nothing was chosen at all.
 @Composable
 fun FolderMark(look: FolderLook?, size: Dp) {
-    val icon = look?.icon?.takeIf { it.isNotEmpty() } ?: "folder.svg"
-    val colour = look?.colour?.let { Color(it) }
-    if (colour == null) {
-        AtlasIcon(icon, size, tint = null)
+    val context = LocalContext.current
+    val design = remember { FolderDesign.load(context) }
+    if (design != null && look != null && look.base in design.bases.indices && look.glyph in design.glyphs.indices) {
+        val svg = remember(look.base, look.glyph, look.accent) { design.compose(look.base, look.glyph, look.accent) }
+        val bytes = remember(svg) { svg.toByteArray(Charsets.UTF_8) }
+        val loader = remember(context) {
+            ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
+        }
+        AsyncImage(
+            model = ImageRequest.Builder(context).data(ByteBuffer.wrap(bytes)).build(),
+            imageLoader = loader,
+            contentDescription = null,
+            modifier = Modifier.size(size),
+        )
         return
     }
-    val top = colour.copy(alpha = 1f)
-    val bottom = colour.copy(red = colour.red * 0.74f, green = colour.green * 0.74f, blue = colour.blue * 0.74f, alpha = 1f)
-    Box(Modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        AtlasIcon(icon, size, tint = Color.White)
-        Spacer(
-            Modifier.matchParentSize().drawBehind {
-                drawRect(Brush.verticalGradient(listOf(top, bottom)), blendMode = BlendMode.SrcAtop)
-            },
-        )
-    }
+    AtlasIcon(look?.icon ?: "folder.svg", size, tint = look?.colour?.let { Color(it) })
 }
 
 /// The app's front page: the shared folder as one place, with its own blue folder and how much is in it, the way the desktop's
