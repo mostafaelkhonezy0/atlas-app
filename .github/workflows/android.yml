@@ -45,6 +45,11 @@ jobs:
           name: freezer-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Say where the APKs are
+        run: |
+          find android -name "*.apk" -printf "%p %s\n" 2>/dev/null | head -5
+          ls -la android/app/build/outputs/apk/debug 2>/dev/null | head -5
+
       - name: Clear an empty phone release so the next step makes it with the APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +75,7 @@ jobs:
           name: Freezer for Android 0.1.2
           body: "The shared folder on the phone: pair with the code from the computer, see the devices and the files."
           prerelease: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: android/app/build/outputs/apk/**/*.apk
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
