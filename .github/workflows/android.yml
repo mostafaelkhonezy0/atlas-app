@@ -217,6 +217,8 @@ jobs:
           for f in android-main.png android-connect.png android-list.png android-actions.png android-ar.png; do
             if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
           done
+          # the list's own tree, so the rows can be read as text and not only as pixels
+          if [ -f ui.xml ]; then cp ui.xml android-list.xml; gh release upload phone-shots android-list.xml --clobber; fi
           gh release view phone-shots --json assets --jq '.assets[].name'
 
       - uses: actions/upload-artifact@v4
