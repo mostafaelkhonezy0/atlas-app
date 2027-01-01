@@ -190,18 +190,7 @@ fun ConnectSheet(onClose: () -> Unit) {
                 Box(Modifier.width(Atlas.gLG))
                 Line(stringResource(R.string.scan_hint), Atlas.tSmall, Atlas.tertiary, maxLines = 2)
             }
-            val picture = remember(code) {
-                if (code.isEmpty()) null else qrBitmap(pairPayload(code, server, device), 480)
-            }
-            if (picture != null) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Image(
-                        bitmap = picture.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.size(180.dp).clip(RoundedCornerShape(Atlas.rMedium)),
-                    )
-                }
-            }
+            // (no QR drawn here: the desktop shows the picture and the phone's camera reads it - the phone is the scanner)
             Line(
                 if (busy) stringResource(R.string.status_checking)
                 else if (view.error.isNotEmpty()) stringResource(R.string.err_server)
