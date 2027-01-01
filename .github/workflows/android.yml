@@ -212,7 +212,8 @@ jobs:
             sleep 12
             adb exec-out screencap -p > android-ar.png || echo "no arabic screen"
             adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
-            adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
+            adb logcat -d -t 400 | grep -iE "freezer|AndroidRuntime|FATAL" | tail -40 > logcat-tail.txt || true
+            cat logcat-tail.txt || true
             ls -la android-main.png android-actions.png android-connect.png android-ar.png || true
 
       # the pictures also go somewhere a reader can fetch them without a token: a release of their own, replaced each run
@@ -235,6 +236,20 @@ jobs:
           path: android-main.png
 
       # the picture also goes into the run summary, where it can be read as plain text without the artifact
+      - name: Put the log in the run summary
+        if: always()
+        run: |
+          if [ -f logcat-tail.txt ]; then
+            {
+              echo '### What the phone said'
+              echo '```'
+              echo "LOGSTART"
+              cat logcat-tail.txt
+              echo "LOGEND"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Put the picture in the run summary
         if: always()
         run: |
