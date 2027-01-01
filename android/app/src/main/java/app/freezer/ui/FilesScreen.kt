@@ -155,7 +155,7 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int =
         ) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(Atlas.rMedium)), contentAlignment = Alignment.Center) {
                 // (the folder's root has nothing above it yet: the arrow is here for the folders inside it)
-                AtlasIcon("chevron-left.svg", 18.dp)
+                AtlasIcon("chevron-left.svg", 18.dp, mirrorInRtl = true)
             }
             Box(Modifier.weight(1f))
             if (code.isNotEmpty()) {
