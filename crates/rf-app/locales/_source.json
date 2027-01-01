@@ -27638,5 +27638,17 @@
   "key": "İki makinenin buluştuğu adres. Boş bırakılırsa Freezer'ın kendi adresi kullanılır.",
   "tr": "İki makinenin buluştuğu adres. Boş bırakılırsa Freezer'ın kendi adresi kullanılır.",
   "en": "Where the two machines meet. Left empty, Freezer's own address is used."
+ },
+ {
+  "id": "b9c44254",
+  "key": "Telefonda Freezer",
+  "tr": "Telefonda Freezer",
+  "en": "Freezer on the phone"
+ },
+ {
+  "id": "645f39f8",
+  "key": "Aynı klasör telefonda da açılır: Android uygulaması",
+  "tr": "Aynı klasör telefonda da açılır: Android uygulaması",
+  "en": "The same folder opens on the phone: the Android app"
  }
 ]
