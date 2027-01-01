@@ -240,4 +240,13 @@ jobs:
             for ($i = 0; $i -lt $parts; $i++) {
               Write-Host ("<<<SHOT " + $f.BaseName + " " + $i + ">>>" + $b.Substring($i * 20000, [Math]::Min(20000, $b.Length - $i * 20000)) + "<<<END>>>")
             }
+            # (the run summary is plain text on the run page, so a picture can be read from it without the artifact)
+            $mark = if ($f.BaseName -like "70*") { "SHOTSTART" } else { "SHOT2START" }
+            $end = if ($f.BaseName -like "70*") { "SHOTEND" } else { "SHOT2END" }
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### $($f.BaseName)"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $mark
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $b
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $end
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '```'
           }
