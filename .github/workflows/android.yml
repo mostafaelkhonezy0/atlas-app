@@ -103,25 +103,19 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -accel on
           script: |
-            # (the emulator's script runs under `set -e`: one failing adb must not end the step before the picture)
+            # (each line here is its own `sh -c`: a multi-line for/do/done loop is a syntax error, so no loops)
             set +e
             adb wait-for-device
-            # (the device answers before its package manager does: give it a moment, then retry the install)
             sleep 20
             adb shell settings put global window_animation_scale 0
-            for i in 1 2 3 4 5; do
-              adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk && break
-              echo "install attempt $i said no"; sleep 5
-            done
-            adb shell pm list packages 2>/dev/null | grep -i freezer || echo "freezer is not installed"
+            adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk || adb install -t -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
-            sleep 12
+            sleep 15
             adb exec-out screencap -p > android-main.png || echo "no screen"
-            adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | head -2 || true
-            adb logcat -d -t 60 2>/dev/null | grep -iE "freezer|AndroidRuntime" | tail -12 || true
+            adb shell dumpsys window | grep -i mCurrentFocus | head -2 || true
+            adb logcat -d -t 80 | grep -iE "freezer|AndroidRuntime" | tail -20 || true
             ls -la android-main.png || true
-            exit 0
-            exit 0
 
       - uses: actions/upload-artifact@v4
         with:
