@@ -192,6 +192,8 @@ jobs:
             adb exec-out screencap -p > android-actions.png || echo "no actions sheet"
             adb shell input keyevent 4 || true
             sleep 2
+            # the settings: the appearance and the language, both chosen on the phone and photographed
+            sh scripts/phone-settings.sh
             # the pairing window, from the gear and the shared folder row: the code, the QR, the switch
 
             adb shell cmd locale set-app-locales app.freezer --user 0 --locales ar-EG || adb shell setprop persist.sys.locale ar-EG
@@ -214,7 +216,7 @@ jobs:
         run: |
           set +e
           gh release view phone-shots >/dev/null 2>&1 || gh release create phone-shots --title "Phone screens" --notes "The phone's own screens from the Android build: the files page, the pairing window, and the same in Arabic. Each run replaces them." --latest=false
-          for f in android-main.png android-connect.png android-list.png android-actions.png android-ar.png; do
+          for f in android-main.png android-connect.png android-list.png android-actions.png android-ar.png android-settings.png android-theme.png android-light.png android-settings-ar.png android-language.png; do
             if [ -f "$f" ]; then gh release upload phone-shots "$f" --clobber; fi
           done
           # the list's own tree, so the rows can be read as text and not only as pixels
