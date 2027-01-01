@@ -59,6 +59,15 @@
     <string name="settings_theme_value">غامق زي الديسكتوب</string>
     <string name="settings_about">عن البرنامج</string>
     <string name="settings_version">Freezer 0.1.4</string>
+    <string name="theme_system">حسب إعداد التليفون</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">غامق</string>
+    <string name="theme_black">أسود (OLED)</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="cd_upload">رفع ملف</string>
+    <string name="cd_search">بحث في المجلد</string>
+    <string name="cd_settings">الإعدادات</string>
     <string name="devices_hint">الأجهزة اللي كتبت في المجلد ده</string>
     <string name="devices_none">مفيش جهاز كتب في المجلد ده لسه</string>
     <string name="devices_need_code">انضم للمجلد الأول: اكتب الكود في صفحة المجلد المشترك</string>
