@@ -86,7 +86,7 @@ private fun FileRow(file: RemoteFile, onOpen: () -> Unit) {
 /// The folder's files, the way a phone's file manager shows them: a bar with the way up and the tools, the path under it,
 /// and one row per file.
 @Composable
-fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit) {
+fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit, refreshKey: Int = 0) {
     val context = LocalContext.current
     val main = remember { Handler(Looper.getMainLooper()) }
     var code by remember { mutableStateOf(Store.code(context)) }
@@ -110,7 +110,9 @@ fun FilesScreen(onConnect: () -> Unit, onSettings: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) {
+    // the page is composed before the pairing window opens: joining writes the code while this screen is already here, so
+    // the parent bumps refreshKey when the window closes and the list reads the folder again
+    LaunchedEffect(refreshKey) {
         code = Store.code(context)
         if (code.isNotEmpty()) refresh()
     }
