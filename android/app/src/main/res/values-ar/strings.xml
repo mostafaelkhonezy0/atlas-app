@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Freezer</string>
+    <string name="crumb_root">Freezer</string>
+    <string name="crumb_shared">المجلد المشترك</string>
+    <string name="from_device">من: %1$s · %2$s</string>
+    <string name="search_hint">دوّر في المجلد ده</string>
 
     <!-- the folder's files, in Arabic: the same words the desktop uses -->
     <string name="files_title">الملفات</string>
