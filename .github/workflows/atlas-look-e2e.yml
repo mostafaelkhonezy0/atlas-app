@@ -103,9 +103,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -accel on
           script: |
             set +e
-            code="$CODE"
-            if [ -z "$code" ]; then code=0909090909090909090909090909090909090909090909090909090909090909; fi
-            echo "code $code"
+            # (every line here is its own sh -c: a variable set on one line is gone on the next, so the code is written out
+            # in full on each line that needs it)
+            echo "code 0909090909090909090909090909090909090909090909090909090909090909"
             adb wait-for-device
             sleep 20
             adb shell settings put global window_animation_scale 0
@@ -114,7 +114,7 @@ jobs:
             adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
             # the code the desktop used, in the app's own settings before it is ever started: the debug build is debuggable, so
             # run-as can write the same shared_preferences file the app writes when a person joins
-            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="share_code">%s</string>\n</map>\n' "$code" > prefs.xml
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="share_code">0909090909090909090909090909090909090909090909090909090909090909</string>\n</map>\n' > prefs.xml
             cat prefs.xml
             adb push prefs.xml /data/local/tmp/prefs.xml
             # (the app keeps its settings in shared_prefs/freezer.xml - Store.FILE = "freezer" - not the package-named file)
@@ -136,9 +136,9 @@ jobs:
             # join the way a person does, typing the code the desktop used (twice: the first pass can land on the folder page
             # before its Connect button is drawn, and the second pass carries on from wherever the first left off)
             sleep 5
-            sh scripts/phone-join.sh "$code"
+            sh scripts/phone-join.sh 0909090909090909090909090909090909090909090909090909090909090909
             sleep 8
-            sh scripts/phone-join.sh "$code"
+            sh scripts/phone-join.sh 0909090909090909090909090909090909090909090909090909090909090909
             sleep 8
             adb exec-out screencap -p > e2e-joined.png || echo "no screen"
             # the front page, drawn after the join: the folder with the colour and the picture the desktop chose
