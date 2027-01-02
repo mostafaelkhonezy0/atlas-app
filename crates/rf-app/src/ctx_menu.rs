@@ -146,15 +146,14 @@ fn customise_folder_item(me: &Me, dir: &std::path::Path, cx: &App) -> Item {
         crate::folder_look::clear_look(&plain, cx);
         v.repaint_folder_looks(cx);
     }));
-    Item::sub(
-        t!("Klasörü özelleştir"),
-        icon(L::Palette),
-        vec![
-            Item::sub(t!("Renk"), icon(L::Palette), colours),
-            Item::sub(t!("Resim"), icon(L::Image), pictures),
-            clear,
-        ],
-    )
+    // (one menu, two parts: the colours first, then the pictures - the first of them "No picture", so a folder can carry a
+    // colour and nothing on it - as the drawing lays them out under one heading, not one submenu inside another)
+    let mut items = colours;
+    items.push(Item::Separator);
+    items.extend(pictures);
+    items.push(Item::Separator);
+    items.push(clear);
+    Item::sub(t!("Klasörü özelleştir"), icon(L::Palette), items)
 }
 
 fn icon(l: L) -> MenuIcon {
