@@ -6,7 +6,7 @@ Version:        %{rfver}
 Release:        1%{?dist}
 Summary:        A file manager that never waits on the disk
 License:        MIT
-URL:            https://github.com/mostafaelkhonezy0/atlas
+URL:            https://github.com/1oneapps/freezer-app
 Source0:        atlas
 Source2:        atlas.desktop
 Source3:        atlas.png

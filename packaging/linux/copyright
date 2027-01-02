@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: atlas
-Upstream-Contact: Atlas <https://github.com/mostafaelkhonezy0/atlas>
-Source: https://github.com/mostafaelkhonezy0/atlas
+Upstream-Contact: Atlas <https://github.com/1oneapps/freezer-app>
+Source: https://github.com/1oneapps/freezer-app
 
 Files: *
 Copyright: 2026 Atlas
