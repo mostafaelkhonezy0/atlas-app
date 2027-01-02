@@ -82,7 +82,7 @@ jobs:
       - name: The phone's app
         run: |
           set -e
-          curl -sL -o app-debug.apk "https://github.com/mostafaelkhonezy0/freezer-app/releases/download/latest/Freezer.apk"
+          curl -sL -o app-debug.apk "https://github.com/1oneapps/freezer-app/releases/download/latest/Freezer.apk"
           ls -l app-debug.apk
       - name: Let the emulator have hardware acceleration
         run: |
