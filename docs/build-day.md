@@ -3,6 +3,9 @@
 Written 2026-12-28 by the task agent whose task ends at 00:21 on the 29th. It is meant to be read alone: everything a new agent needs to
 take the first build on 1 January is here, and the long session history is in `HANDOFF.md` beside this file.
 
+**Note, 2027-01-02:** this brief is historical. The repo is now `1oneapps/freezer-app` (public, and Actions runs again), so the
+`mostafaelkhonezy0/atlas` paths and the Actions blocker below are the state on 28 December and no longer apply.
+
 ---
 
 ## 0. The ground
