@@ -112,6 +112,14 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb install -t -r app-debug.apk || adb install -t -r app-debug.apk
             adb shell pm list packages | grep -i freezer || echo "freezer is not installed"
+            # the code the desktop used, in the app's own settings before it is ever started: the debug build is debuggable, so
+            # run-as can write the same shared_preferences file the app writes when a person joins
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="share_code">%s</string>\n</map>\n' "$code" > prefs.xml
+            cat prefs.xml
+            adb push prefs.xml /data/local/tmp/prefs.xml
+            adb shell "run-as app.freezer mkdir -p shared_prefs" || true
+            adb shell "run-as app.freezer cp /data/local/tmp/prefs.xml shared_prefs/app.freezer_preferences.xml" || true
+            adb shell "run-as app.freezer cat shared_prefs/app.freezer_preferences.xml" || echo "prefs not written"
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
             sleep 25
             adb shell input keyevent 4 || true
