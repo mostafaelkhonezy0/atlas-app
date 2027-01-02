@@ -8,11 +8,11 @@
 <p align="center"><sub>A fast file manager for Windows, written in Rust.</sub></p>
 
 <p align="center">
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30c/Freezer-win-Setup.exe"><img src="docs/btn-setup-4.svg" width="250" alt="Download setup"></a>
+  <a href="https://github.com/1oneapps/freezer-app/releases/download/latest/Freezer-Setup.exe"><img src="docs/btn-setup-4.svg" width="250" alt="Download setup"></a>
   &nbsp;
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30c/Freezer-win.msi"><img src="docs/btn-installer-4.svg" width="250" alt="Download installer"></a>
+  <a href="https://github.com/1oneapps/freezer-app/releases/download/latest/Freezer.msi"><img src="docs/btn-installer-4.svg" width="250" alt="Download installer"></a>
   &nbsp;
-  <a href="https://github.com/mostafaelkhonezy0/freezer-app/releases/download/freezer-test-2026-12-30c/Freezer-win-Portable.zip"><img src="docs/btn-portable-4.svg" width="250" alt="Download portable"></a>
+  <a href="https://github.com/1oneapps/freezer-app/releases/download/latest/Freezer-windows.zip"><img src="docs/btn-portable-4.svg" width="250" alt="Download portable"></a>
 </p>
 
 <p align="center">Windows 10 or 11, 64-bit.</p>
@@ -41,7 +41,7 @@ sync behind it is what comes next.
 
 ## Download
 
-Two ways, both on the [releases page](https://github.com/mostafaelkhonezy0/freezer-app/releases):
+Two ways, both on the [releases page](https://github.com/1oneapps/freezer-app/releases):
 
 | File | What it is |
 | --- | --- |
@@ -55,7 +55,7 @@ Rust (stable), the Visual Studio C++ build tools and the Windows SDK are needed;
 toolchain is the one to use.
 
 ```powershell
-git clone https://github.com/mostafaelkhonezy0/freezer-app.git
+git clone https://github.com/1oneapps/freezer-app.git
 cd freezer-app
 cargo build --release -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
 ```
