@@ -17,7 +17,7 @@ use crate::theme::Palette;
 
 /// Where the phone's app is always downloaded from: the one release every build keeps up to date, under a fixed name, so the
 /// button on this page never points at a build that has gone.
-pub(crate) const APK_URL: &str = "https://github.com/mostafaelkhonezy0/freezer-app/releases/download/latest/Freezer.apk";
+pub(crate) const APK_URL: &str = "https://github.com/1oneapps/freezer-app/releases/download/latest/Freezer.apk";
 
 /// What the page knows between two draws: a run going on, and what the last one said (a word and whether it is a problem).
 struct State {

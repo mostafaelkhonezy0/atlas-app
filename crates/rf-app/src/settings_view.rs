@@ -9138,15 +9138,15 @@ fn download_update_now(cx: &mut App) {
 }
 
 #[allow(dead_code)]
-const REPO_URL: &str = "https://github.com/mostafaelkhonezy0/atlas";
+const REPO_URL: &str = "https://github.com/1oneapps/freezer-app";
 #[allow(dead_code)]
-const SITE_URL: &str = "https://github.com/mostafaelkhonezy0/atlas";
-pub(crate) const DISCORD_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/issues";
-pub(crate) const SOURCEFORGE_REVIEW_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/issues";
+const SITE_URL: &str = "https://github.com/1oneapps/freezer-app";
+pub(crate) const DISCORD_URL: &str = "https://github.com/1oneapps/freezer-app/issues";
+pub(crate) const SOURCEFORGE_REVIEW_URL: &str = "https://github.com/1oneapps/freezer-app/issues";
 pub(crate) const STORE_REVIEW_URL: &str = "ms-windows-store://review/?ProductId=9N240DPGLG00";
-const ISSUES_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/issues/new";
+const ISSUES_URL: &str = "https://github.com/1oneapps/freezer-app/issues/new";
 #[allow(dead_code)]
-const IDEAS_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/issues/new";
+const IDEAS_URL: &str = "https://github.com/1oneapps/freezer-app/issues/new";
 
 /// The bug form on GitHub with what a reporter rarely writes and we always ask for filled in: the version and build, and the
 /// setup around it (Windows build, architecture, scale, mode, material, language). Many reports waited for a "which version?"
@@ -9196,7 +9196,7 @@ fn query_value(v: &str) -> String {
     out
 }
 #[allow(dead_code)]
-const RELEASES_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/releases";
+const RELEASES_URL: &str = "https://github.com/1oneapps/freezer-app/releases";
 
 
 /// The app's own icon above the wordmark (Mohamed's mark, 2026-12-29): the folder with the snowflake, without its dark tile, so it
@@ -10891,7 +10891,7 @@ mod bug_report_tests {
         let setup = super::setup_line(true, 26300, "x86_64", 150, "shell mode", "Glass", "tr");
         assert_eq!(setup, "Windows 11, build 26300, x86_64, 150 %, shell mode, Glass, tr");
         let url = super::bug_report_url_with("1.3.4-beta.1 · e19b908 · 2026.12.23 05:10", &setup);
-        assert!(url.starts_with("https://github.com/mostafaelkhonezy0/atlas/issues/new?template=bug_report.yml&version=1.3.4-beta.1%20%C2%B7%20e19b908"), "{url}");
+        assert!(url.starts_with("https://github.com/1oneapps/freezer-app/issues/new?template=bug_report.yml&version=1.3.4-beta.1%20%C2%B7%20e19b908"), "{url}");
         assert!(url.contains("&windows=Windows%2011%2C%20build%2026300%2C%20x86_64%2C%20150%20%25%2C%20shell%20mode"), "{url}");
         assert!(!url.contains(' ') && !url.contains('·'), "everything is encoded: {url}");
         assert_eq!(super::query_value("a-b_c.d~e"), "a-b_c.d~e");

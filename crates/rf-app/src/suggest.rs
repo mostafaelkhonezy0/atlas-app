@@ -389,7 +389,7 @@ mod tests {
 
     #[test]
     fn only_the_review_link_changes_in_the_store_edition() {
-        assert_eq!(Review.url(false), "https://github.com/mostafaelkhonezy0/atlas/issues");
+        assert_eq!(Review.url(false), "https://github.com/1oneapps/freezer-app/issues");
         assert_eq!(Review.url(true), "ms-windows-store://review/?ProductId=9N240DPGLG00");
         assert_eq!(Discord.url(false), crate::settings_view::DISCORD_URL);
         assert_eq!(Discord.url(true), Discord.url(false));

@@ -49,7 +49,7 @@ const PICTURE_H: u32 = 712;
 #[cfg(test)]
 const PICTURE_MAX_BYTES: usize = 100 * 1024;
 
-const NOTES_URL: &str = "https://github.com/mostafaelkhonezy0/atlas/releases/tag/v";
+const NOTES_URL: &str = "https://github.com/1oneapps/freezer-app/releases/tag/v";
 
 /// A text in both languages.
 #[derive(Debug, Deserialize)]
