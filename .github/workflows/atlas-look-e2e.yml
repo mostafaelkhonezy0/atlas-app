@@ -117,9 +117,10 @@ jobs:
             printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="share_code">%s</string>\n</map>\n' "$code" > prefs.xml
             cat prefs.xml
             adb push prefs.xml /data/local/tmp/prefs.xml
+            # (the app keeps its settings in shared_prefs/freezer.xml - Store.FILE = "freezer" - not the package-named file)
             adb shell "run-as app.freezer mkdir -p shared_prefs" || true
-            adb shell "run-as app.freezer cp /data/local/tmp/prefs.xml shared_prefs/app.freezer_preferences.xml" || true
-            adb shell "run-as app.freezer cat shared_prefs/app.freezer_preferences.xml" || echo "prefs not written"
+            adb shell "run-as app.freezer cp /data/local/tmp/prefs.xml shared_prefs/freezer.xml" || true
+            adb shell "run-as app.freezer cat shared_prefs/freezer.xml" || echo "prefs not written"
             adb shell am start -W -n app.freezer/.MainActivity || echo "start said no"
             sleep 25
             adb shell input keyevent 4 || true
